@@ -153,8 +153,7 @@ onBeforeUnmount(() => {
         </p>
 
         <p class="hero-role reveal" style="--d: 0.35s">
-          Information System Student at the Faculty of Computer Science, turning data into clear
-          insights and ideas into reliable applications.
+          Information Systems student turning data into clear insights and ideas into reliable applications.
         </p>
 
         <div class="hero-actions reveal" style="--d: 0.45s">
@@ -162,10 +161,6 @@ onBeforeUnmount(() => {
           <a class="btn btn-primary" href="/cv/cv.pdf" download>
             <AppIcon name="download" :size="18" />
             Download CV
-          </a>
-          <a class="btn btn-ghost" href="#about" @click.prevent="scrollTo('about')">
-            <AppIcon name="users" :size="18" />
-            About Me
           </a>
 
           <div class="hero-socials">
@@ -381,18 +376,6 @@ onBeforeUnmount(() => {
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 18px 34px -10px rgba(47, 91, 234, 0.7);
-}
-
-.btn-ghost {
-  border: 1px solid var(--border-strong);
-  color: var(--text-primary);
-  background: var(--bg-surface);
-}
-
-.btn-ghost:hover {
-  transform: translateY(-2px);
-  border-color: var(--blue-accent);
-  color: var(--blue-accent);
 }
 
 /* ---------- Socials (sebaris dengan tombol) ---------- */

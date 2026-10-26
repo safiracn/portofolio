@@ -10,45 +10,61 @@ import PublicationBlogSection from './components/PublicationBlogSection.vue'
 import OrganizationCommitteeSection from './components/OrganizationCommitteeSection.vue'
 import ContactSection from './components/ContactSection.vue'
 
-// NOTE: add more entries here as new sections are built
-// (Projects, Publication & Blog, Organization & Committee, Contact)
+// Urutan semua section di halaman (dipakai untuk menentukan section aktif)
+const sectionIds = ['home', 'about', 'education', 'skills', 'projects', 'publication', 'organization', 'contact']
+
+// Menu header dibuat ringkas: satu menu bisa mewakili beberapa section (`covers`).
+// Home sengaja tidak ada di menu; di hero tidak ada menu yang menyala.
 const navSections = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'education', label: 'Education' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'publication', label: 'Publication & Blog' },
-  { id: 'organization', label: 'Organization & Committee' },
-  { id: 'contact', label: 'Contact' }  
+  { id: 'about', label: 'About', covers: ['about', 'education'] },
+  { id: 'skills', label: 'Skills', covers: ['skills'] },
+  { id: 'projects', label: 'Projects', covers: ['projects', 'publication'] },
+  { id: 'organization', label: 'Experience', covers: ['organization'] },
+  { id: 'contact', label: 'Contact', covers: ['contact'] }
 ]
 
-const activeSection = ref('home')
-let observer = null
+const activeSection = ref('')
+let ticking = false
 
-onMounted(() => {
-  const options = {
-    root: null,
-    rootMargin: '-40% 0px -55% 0px',
-    threshold: 0
+// Section aktif = section terakhir yang bagian atasnya sudah melewati 40% tinggi layar.
+// Dihitung langsung dari posisi scroll, jadi tetap benar setelah reload / scroll cepat.
+function updateActive() {
+  ticking = false
+  const y = window.scrollY
+  const probe = y + window.innerHeight * 0.4
+  const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 4
+
+  let section = sectionIds[0]
+  if (atBottom) {
+    section = sectionIds[sectionIds.length - 1]
+  } else {
+    for (const id of sectionIds) {
+      const el = document.getElementById(id)
+      if (el && el.offsetTop <= probe) section = id
+    }
   }
 
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        activeSection.value = entry.target.id
-      }
-    })
-  }, options)
+  // petakan section ke menu yang mewakilinya ('' = tidak ada, misalnya di hero)
+  const item = navSections.find((s) => s.covers.includes(section))
+  activeSection.value = item ? item.id : ''
+}
 
-  navSections.forEach((s) => {
-    const el = document.getElementById(s.id)
-    if (el) observer.observe(el)
-  })
+function onScroll() {
+  if (!ticking) {
+    ticking = true
+    requestAnimationFrame(updateActive)
+  }
+}
+
+onMounted(() => {
+  updateActive()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
 })
 
 onBeforeUnmount(() => {
-  if (observer) observer.disconnect()
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onScroll)
 })
 </script>
 
@@ -58,13 +74,13 @@ onBeforeUnmount(() => {
 
     <main>
       <HomeSection />
-      <AboutSection />
-      <EducationSection />
-      <SkillsSection />
-       <ProjectsSection />
-       <PublicationBlogSection />
-       <OrganizationCommitteeSection />
-       <ContactSection />
+      <AboutSection v-reveal />
+      <EducationSection v-reveal />
+      <SkillsSection v-reveal />
+      <ProjectsSection v-reveal />
+      <PublicationBlogSection v-reveal />
+      <OrganizationCommitteeSection v-reveal />
+      <ContactSection v-reveal />
     </main>
 
     <footer class="footer">

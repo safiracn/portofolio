@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  name: { type: String, default: null },   // ikon UI (lucide): download, users, mail, mappin, external, database, office, stats, sun, moon, briefcase, code, award, arrowupright
+  name: { type: String, default: null },   // ikon UI (lucide): download, users, mail, mappin, external, database, office, stats, sun, moon, briefcase, code, award, arrowupright, graduation
   brand: { type: String, default: null },  // logo asli: instagram, linkedin, whatsapp, gmail, github, git, java, visualbasic, html5, css3, javascript, vscode, figma, mysql, laravel, php
   size: { type: Number, default: 24 }
 })
@@ -23,7 +23,8 @@ const lineIcons = {
   briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" />',
   code: '<path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" />',
   award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /><circle cx="12" cy="8" r="6" />',
-  arrowupright: '<path d="M7 7h10v10" /><path d="M7 17 17 7" />'
+  arrowupright: '<path d="M7 7h10v10" /><path d="M7 17 17 7" />',
+  graduation: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />'
 }
 
 // Logo brand asli — bersumber dari Devicon, Simple Icons & Iconify "logos" collection

@@ -5,6 +5,13 @@ const socials = [
   { brand: 'github', label: 'GitHub', href: 'https://github.com/safiracn' },
   { brand: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/safiracn' }
 ]
+
+// Info singkat yang biasanya dicari rekruter (sumber: data di EducationSection)
+const facts = [
+  { icon: 'graduation', label: 'University', value: 'UPN "Veteran" Jawa Timur' },
+  { icon: 'award', label: 'GPA', value: '3.87 / 4.00' },
+  { icon: 'mappin', label: 'Based in', value: 'Surabaya, Indonesia' }
+]
 </script>
 
 <template>
@@ -14,9 +21,34 @@ const socials = [
         <p class="eyebrow">About</p>
         <h2 class="section-title">A little about me</h2>
 
-        <p class="about-desc">
-          Undergraduate Information System Student, Faculty of Computer Science, with a genuine passion for data analytics and fullstack development, backed by a solid foundation in database systems, application development, and business process analysis built through hands on projects and real world problem solving. I actively seek new challenges rather than waiting for them to come, adapting quickly to unfamiliar tools, technologies, and team environments, and approaching every unfamiliar dataset or situation with curiosity and a strong willingness to learn. Actively involved in campus organizations and committees, I have sharpened my communication, teamwork, and problem solving abilities alongside my technical skills, and I believe real impact comes from combining strong execution with openness to feedback and continuous growth. For me, every project and every new environment is an opportunity to turn data into clear insights, build functional and reliable applications, and deliver measurable impact.
-        </p>
+        <div class="about-desc">
+          <p>
+            Undergraduate Information System Student, Faculty of Computer Science, with a genuine passion for
+            <strong>data analytics and fullstack development</strong>, backed by a solid foundation in database systems,
+            application development, and business process analysis built through hands on projects and real world problem solving.
+          </p>
+          <p>
+            I actively seek new challenges rather than waiting for them to come, adapting quickly to unfamiliar tools,
+            technologies, and team environments, and approaching every unfamiliar dataset or situation with
+            <strong>curiosity and a strong willingness to learn</strong>. Actively involved in campus organizations and committees,
+            I have sharpened my <strong>communication, teamwork, and problem solving</strong> abilities alongside my technical skills.
+          </p>
+          <p>
+            I believe real impact comes from combining strong execution with openness to feedback and continuous growth.
+            For me, every project and every new environment is an opportunity to <strong>turn data into clear insights</strong>,
+            build functional and reliable applications, and deliver measurable impact.
+          </p>
+        </div>
+
+        <ul class="about-facts">
+          <li v-for="f in facts" :key="f.label" class="fact">
+            <span class="fact-icon"><AppIcon :name="f.icon" :size="18" /></span>
+            <span class="fact-text">
+              <small>{{ f.label }}</small>
+              <strong>{{ f.value }}</strong>
+            </span>
+          </li>
+        </ul>
 
       <div class="socials">
         <a
@@ -70,10 +102,78 @@ const socials = [
 }
 
 .about-desc {
-  font-size: 1rem;
-  line-height: 1.85;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 580px;
+}
+
+.about-desc p {
+  font-size: 0.98rem;
+  line-height: 1.8;
   color: var(--text-secondary);
-  max-width: 560px;
+}
+
+.about-desc strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ---------- Quick facts ---------- */
+.about-facts {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 580px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.fact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-elevated-2);
+  color: var(--blue-accent);
+}
+
+.fact-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.fact-text small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.fact-text strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .about-facts {
+    grid-template-columns: 1fr;
+  }
 }
 
 .socials {
