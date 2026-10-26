@@ -342,7 +342,7 @@ async function sendMessage() {
   border-radius: 999px;
   border: none;
   background: var(--blue-accent);
-  color: #06101f;
+  color: #fff;
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;
@@ -365,8 +365,8 @@ async function sendMessage() {
   font-weight: 500;
 }
 
-.form-status.success { color: #6ee7a0; }
-.form-status.error { color: #f18c8c; }
+.form-status.success { color: #15803d; }
+.form-status.error { color: #dc2626; }
 
 @media (max-width: 860px) {
   .contact-grid {

@@ -1,26 +1,27 @@
 :root {
-  /* ---- Color tokens: dark, blue-dominant ---- */
-  --bg-deep: #060b17;       /* page background, near-black navy */
-  --bg-surface: #0e1830;    /* card surface */
-  --bg-elevated: #142242;   /* hover / elevated surface */
-  --bg-elevated-2: #1b2c54; /* pill / tag background */
+  /* ---- Color tokens: light, white + royal blue ---- */
+  --bg-deep: #f7f9ff;       /* page background, near-white with a hint of blue */
+  --bg-surface: #ffffff;    /* card surface */
+  --bg-elevated: #eef3ff;   /* hover / elevated surface */
+  --bg-elevated-2: #e2eaff; /* pill / tag background */
 
-  --blue-accent: #4c7eff;   /* primary accent */
-  --blue-accent-soft: #8fb4ff; /* lighter accent for highlights */
-  --blue-dim: #2a3f73;      /* dim blue for borders / dividers */
+  --blue-accent: #2f5bea;   /* primary accent, royal blue */
+  --blue-accent-soft: #3b5fe0; /* accent used for highlighted text */
+  --blue-dim: #c9d6f7;      /* light blue for borders / dividers / dot grid */
+  --cyan-accent: #0ea5e9;   /* secondary accent (sky blue), paired with blue in gradients */
 
-  --text-primary: #eaf0fc;
-  --text-secondary: #9fb0cc;
-  --text-muted: #6b7c9e;
+  --text-primary: #0f1b3d;
+  --text-secondary: #4a5878;
+  --text-muted: #7a87a3;
 
-  --border-subtle: rgba(140, 170, 255, 0.14);
-  --border-strong: rgba(140, 170, 255, 0.28);
+  --border-subtle: rgba(47, 91, 234, 0.12);
+  --border-strong: rgba(47, 91, 234, 0.24);
 
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
 
-  --shadow-glow: 0 0 0 1px rgba(76, 126, 255, 0.08), 0 20px 60px -20px rgba(76, 126, 255, 0.25);
+  --shadow-glow: 0 1px 2px rgba(15, 27, 61, 0.04), 0 20px 50px -24px rgba(47, 91, 234, 0.28);
 
   --nav-height: 72px;
 }

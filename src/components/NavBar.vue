@@ -90,7 +90,7 @@ function toggleMenu() {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(6, 11, 23, 0.78);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
@@ -189,7 +189,7 @@ function toggleMenu() {
     flex-direction: column;
     padding: 8px 5vw 18px;
     gap: 2px;
-    background: rgba(6, 11, 23, 0.97);
+    background: rgba(255, 255, 255, 0.97);
     border-bottom: 1px solid var(--border-subtle);
   }
 
