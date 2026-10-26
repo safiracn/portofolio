@@ -22,8 +22,72 @@
   --radius-lg: 24px;
 
   --shadow-glow: 0 1px 2px rgba(15, 27, 61, 0.04), 0 20px 50px -24px rgba(47, 91, 234, 0.28);
+  --shadow-soft: 0 14px 30px -14px rgba(15, 27, 61, 0.28);
+
+  --on-accent: #ffffff;     /* text on top of --blue-accent */
+  --ok-bg: #dcfce7;         /* "available" status pill */
+  --ok-fg: #15803d;
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --nav-bg-solid: rgba(255, 255, 255, 0.97);
+
+  /* soft background glows in the hero */
+  --glow-1: #c7d6ff;
+  --glow-2: #bae6fd;
+  --glow-3: #dbe4ff;
+
+  /* project category colors */
+  --cat-data: #0369a1;
+  --cat-web: #2f5bea;
+  --cat-mobile: #7c3aed;
+  --cat-uiux: #db2777;
+  --cat-desktop: #c2410c;
+  --cat-pm: #047857;
 
   --nav-height: 72px;
+
+  color-scheme: light;
+}
+
+/* ---- Dark theme: deep navy + royal blue ---- */
+:root[data-theme="dark"] {
+  --bg-deep: #070d1c;
+  --bg-surface: #0f182e;
+  --bg-elevated: #16223f;
+  --bg-elevated-2: #1d2b50;
+
+  --blue-accent: #5b82ff;
+  --blue-accent-soft: #93b2ff;
+  --blue-dim: #2a3a66;
+  --cyan-accent: #38bdf8;
+
+  --text-primary: #e8eefc;
+  --text-secondary: #a3b2cf;
+  --text-muted: #6f7f9f;
+
+  --border-subtle: rgba(147, 178, 255, 0.14);
+  --border-strong: rgba(147, 178, 255, 0.28);
+
+  --shadow-glow: 0 0 0 1px rgba(91, 130, 255, 0.08), 0 20px 50px -24px rgba(91, 130, 255, 0.4);
+  --shadow-soft: 0 14px 30px -14px rgba(0, 0, 0, 0.6);
+
+  --ok-bg: rgba(34, 197, 94, 0.16);
+  --ok-fg: #86efac;
+
+  --nav-bg: rgba(7, 13, 28, 0.75);
+  --nav-bg-solid: rgba(7, 13, 28, 0.97);
+
+  --glow-1: #1e3a8a;
+  --glow-2: #0c4a6e;
+  --glow-3: #172554;
+
+  --cat-data: #7dd3fc;
+  --cat-web: #93b2ff;
+  --cat-mobile: #c4b5fd;
+  --cat-uiux: #f9a8d4;
+  --cat-desktop: #fdba74;
+  --cat-pm: #6ee7b7;
+
+  color-scheme: dark;
 }
 
 * {
@@ -38,6 +102,7 @@ body {
   margin: 0;
   background: var(--bg-deep);
   color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
   font-family: 'Poppins', system-ui, -apple-system, sans-serif;
   font-weight: 400;
   line-height: 1.6;

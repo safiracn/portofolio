@@ -6,6 +6,18 @@
     <title>Safira Choirun Nisa' — Portfolio</title>
     <meta name="description" content="Safira Choirun Nisa' — Undergraduate Information System Student. Data Analytics & Fullstack Development." />
 
+    <!-- Set the theme before first paint so there is no light/dark flash -->
+    <script>
+      (function () {
+        var theme = null
+        try { theme = localStorage.getItem('theme') } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

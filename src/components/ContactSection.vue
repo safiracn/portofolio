@@ -342,7 +342,7 @@ async function sendMessage() {
   border-radius: 999px;
   border: none;
   background: var(--blue-accent);
-  color: #fff;
+  color: var(--on-accent);
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;

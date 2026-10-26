@@ -11,8 +11,8 @@ function scrollTo(id) {
 const roles = ['Data Analytics Enthusiast', 'Fullstack Developer']
 
 const stats = [
-  { target: 10, suffix: '+', label: 'Projects Built', href: 'projects' },
-  { target: 15, suffix: '+', label: 'Non-Academic Experiences', href: 'organization' }
+  { target: 10, suffix: '+', label: 'Projects Built', href: 'projects', icon: 'code' },
+  { target: 15, suffix: '+', label: 'Non-Academic Experiences', href: 'organization', icon: 'award' }
 ]
 
 const socials = [
@@ -23,6 +23,7 @@ const socials = [
 
 const typed = ref('')
 const counts = ref(stats.map(() => 0))
+const statsEl = ref(null)
 
 let roleIdx = 0
 let charIdx = 0
@@ -30,6 +31,8 @@ let deleting = false
 let typeTimer = null
 let countDelay = null
 let raf = null
+let statsObserver = null
+let firstCount = true
 
 function typeTick() {
   const word = roles[roleIdx]
@@ -56,12 +59,41 @@ function typeTick() {
   }
 }
 
+// Efek magnet: badge tertarik ke arah kursor begitu kursor mendekat
+// (dipasang di area foto, jadi tidak harus menyentuh badge-nya)
+const badgeEl = ref(null)
+const MAGNET_RADIUS = 260
+const MAGNET_PULL = 0.35
+
+function magnet(e) {
+  const el = badgeEl.value
+  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const r = el.getBoundingClientRect()
+  const x = e.clientX - (r.left + r.width / 2)
+  const y = e.clientY - (r.top + r.height / 2)
+  const dist = Math.hypot(x, y)
+  if (dist > MAGNET_RADIUS) {
+    el.style.transform = ''
+    return
+  }
+  // makin dekat kursor, makin kuat tarikannya
+  const strength = (1 - dist / MAGNET_RADIUS) * MAGNET_PULL
+  el.style.transform = `translate(${x * strength}px, ${y * strength}px)`
+}
+
+function magnetReset() {
+  if (badgeEl.value) badgeEl.value.style.transform = ''
+}
+
 function countUp() {
+  cancelAnimationFrame(raf)
+  counts.value = stats.map(() => 0)
   const start = performance.now()
-  const duration = 1400
+  const duration = 2000
 
   const step = (now) => {
-    const p = Math.min((now - start) / duration, 1)
+    // timestamp rAF bisa sedikit lebih awal dari `start`, jadi jaga tetap di 0..1
+    const p = Math.min(Math.max((now - start) / duration, 0), 1)
     const eased = 1 - Math.pow(1 - p, 3)
     counts.value = stats.map((s) => Math.round(s.target * eased))
     if (p < 1) raf = requestAnimationFrame(step)
@@ -79,13 +111,23 @@ onMounted(() => {
   }
 
   typeTimer = setTimeout(typeTick, 900)
-  countDelay = setTimeout(countUp, 700)
+
+  // Hitung ulang tiap kali kartu angka terlihat. Pertama kali ditunda
+  // sampai animasi muncul selesai supaya hitungannya kelihatan dari 0.
+  statsObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    clearTimeout(countDelay)
+    countDelay = setTimeout(countUp, firstCount ? 1300 : 150)
+    firstCount = false
+  }, { threshold: 0.6 })
+  if (statsEl.value) statsObserver.observe(statsEl.value)
 })
 
 onBeforeUnmount(() => {
   clearTimeout(typeTimer)
   clearTimeout(countDelay)
   cancelAnimationFrame(raf)
+  if (statsObserver) statsObserver.disconnect()
 })
 </script>
 
@@ -125,21 +167,6 @@ onBeforeUnmount(() => {
             <AppIcon name="users" :size="18" />
             About Me
           </a>
-        </div>
-
-        <div class="hero-meta reveal" style="--d: 0.55s">
-          <div class="hero-stats">
-            <a
-              v-for="(s, i) in stats"
-              :key="s.label"
-              class="stat"
-              :href="'#' + s.href"
-              @click.prevent="scrollTo(s.href)"
-            >
-              <span class="stat-number">{{ counts[i] }}{{ s.suffix }}</span>
-              <span class="stat-label">{{ s.label }}</span>
-            </a>
-          </div>
 
           <div class="hero-socials">
             <a
@@ -150,37 +177,49 @@ onBeforeUnmount(() => {
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="s.label"
+              :title="s.label"
             >
               <img v-if="s.image" :src="s.image" :alt="s.label" />
-              <AppIcon v-else :brand="s.brand" :size="34" />
+              <AppIcon v-else :brand="s.brand" :size="30" />
             </a>
           </div>
         </div>
+
+        <div ref="statsEl" class="hero-stats reveal" style="--d: 0.55s">
+          <a
+            v-for="(s, i) in stats"
+            :key="s.label"
+            class="stat-card"
+            :href="'#' + s.href"
+            @click.prevent="scrollTo(s.href)"
+          >
+            <span class="stat-icon"><AppIcon :name="s.icon" :size="22" /></span>
+            <span class="stat-body">
+              <span class="stat-number">{{ counts[i] }}{{ s.suffix }}</span>
+              <span class="stat-label">{{ s.label }}</span>
+            </span>
+            <span class="stat-arrow"><AppIcon name="arrowupright" :size="16" /></span>
+          </a>
+        </div>
       </div>
 
-      <div class="hero-visual reveal" style="--d: 0.2s">
+      <div class="hero-visual reveal" style="--d: 0.2s" @mousemove="magnet" @mouseleave="magnetReset">
         <div class="orbit" aria-hidden="true"><span></span></div>
         <div class="photo-blob" aria-hidden="true"></div>
         <div class="photo-blob-soft" aria-hidden="true"></div>
 
         <img class="hero-photo" src="/images/foto.png" alt="Safira Choirun Nisa'" />
 
-        <div class="status-card">
-          <span class="pulse-dot"></span>
-          <span class="status-text">
-            <strong>Open to Internship</strong>
-            <small>as Data Analyst</small>
-          </span>
-        </div>
-
-        <div class="float-chip chip-data" aria-hidden="true">
-          <span class="chip-icon"><AppIcon name="stats" :size="16" /></span>
-          Data Analytics
-        </div>
-        <div class="float-chip chip-dev" aria-hidden="true">
-          <span class="chip-icon"><AppIcon name="database" :size="16" /></span>
-          Fullstack Dev
-        </div>
+        <a
+          ref="badgeEl"
+          class="status-badge"
+          href="#contact"
+          @click.prevent="scrollTo('contact')"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-copy">Open for <strong>Data Analyst Internship</strong></span>
+          <span class="status-cta" aria-hidden="true"><AppIcon name="arrowupright" :size="13" /></span>
+        </a>
       </div>
     </div>
 
@@ -193,7 +232,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .hero {
   overflow: hidden;
-  background: linear-gradient(180deg, #ffffff 0%, var(--bg-deep) 100%);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-deep) 100%);
 }
 
 /* ---------- Background ---------- */
@@ -214,7 +253,7 @@ onBeforeUnmount(() => {
 .glow-a {
   width: 520px;
   height: 520px;
-  background: #c7d6ff;
+  background: var(--glow-1);
   top: -200px;
   left: -140px;
   opacity: 0.7;
@@ -223,7 +262,7 @@ onBeforeUnmount(() => {
 .glow-b {
   width: 460px;
   height: 460px;
-  background: #bae6fd;
+  background: var(--glow-2);
   bottom: -200px;
   right: 4%;
   opacity: 0.6;
@@ -233,7 +272,7 @@ onBeforeUnmount(() => {
 .glow-c {
   width: 320px;
   height: 320px;
-  background: #dbe4ff;
+  background: var(--glow-3);
   top: 30%;
   left: 40%;
   opacity: 0.6;
@@ -317,6 +356,7 @@ onBeforeUnmount(() => {
 .hero-actions {
   margin-top: 32px;
   display: flex;
+  align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
@@ -334,7 +374,7 @@ onBeforeUnmount(() => {
 
 .btn-primary {
   background: linear-gradient(100deg, var(--blue-accent), #4a7bff);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 12px 28px -10px rgba(47, 91, 234, 0.6);
 }
 
@@ -346,7 +386,7 @@ onBeforeUnmount(() => {
 .btn-ghost {
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
-  background: #fff;
+  background: var(--bg-surface);
 }
 
 .btn-ghost:hover {
@@ -355,72 +395,25 @@ onBeforeUnmount(() => {
   color: var(--blue-accent);
 }
 
-/* ---------- Stats + socials ---------- */
-.hero-meta {
-  margin-top: 40px;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
-}
-
-.hero-stats {
-  display: flex;
-  align-items: stretch;
-  border-radius: var(--radius-md);
-  background: #fff;
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-glow);
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 24px;
-  transition: background 0.2s ease;
-}
-
-.stat + .stat {
-  border-left: 1px solid var(--border-subtle);
-}
-
-.stat:hover {
-  background: var(--bg-elevated);
-}
-
-.stat:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
-.stat:last-child  { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
-
-.stat-number {
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--blue-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-label {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
+/* ---------- Socials (sebaris dengan tombol) ---------- */
 .hero-socials {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding-left: 20px;
+  border-left: 1px solid var(--border-strong);
 }
 
 .social {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 6px 16px -10px rgba(15, 27, 61, 0.3);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -430,9 +423,89 @@ onBeforeUnmount(() => {
 }
 
 .social img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
+}
+
+/* ---------- Stats ---------- */
+.hero-stats {
+  margin-top: 36px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 230px;
+  padding: 16px 44px 16px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-glow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--blue-accent);
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--bg-elevated-2);
+  color: var(--blue-accent);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.stat-card:hover .stat-icon {
+  background: var(--blue-accent);
+  color: var(--on-accent);
+}
+
+.stat-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.stat-arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover .stat-arrow {
+  color: var(--blue-accent);
+  transform: translate(2px, -2px);
 }
 
 /* ---------- Photo visual ---------- */
@@ -506,109 +579,83 @@ onBeforeUnmount(() => {
   box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
 }
 
-.float-chip {
-  position: absolute;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px 8px 8px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 14px 30px -12px rgba(15, 27, 61, 0.28);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  animation: float 5s ease-in-out infinite;
-}
-
-.chip-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue-accent), var(--cyan-accent));
-  color: #fff;
-}
-
-.chip-data { top: 34%; left: -8%; }
-.chip-dev  { bottom: 16%; right: -8%; animation-delay: -2.5s; }
-
-/* ---------- Status card (Open to Internship) ---------- */
-.status-card {
+/* ---------- Status badge (Open to Internship) ----------
+   Warna solid biru supaya langsung tertangkap mata, ukuran tetap ringkas.
+   Animasi "pop" sekali saja waktu halaman dibuka (pakai `scale`, bukan
+   `transform`, supaya tidak bentrok dengan efek magnet). */
+.status-badge {
   position: absolute;
   z-index: 4;
-  top: -2%;
+  top: 3%;
   left: 0;
   right: 0;
   width: max-content;
   margin: 0 auto;
-  overflow: hidden;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 22px 12px 16px;
-  border-radius: var(--radius-md);
-  background: #fff;
-  border: 1.5px solid rgba(22, 163, 74, 0.35);
-  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.1), 0 18px 40px -16px rgba(15, 27, 61, 0.35);
+  gap: 9px;
+  padding: 7px 7px 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--blue-accent) 0%, #4a7bff 55%, var(--cyan-accent) 130%);
+  box-shadow: 0 14px 30px -12px rgba(47, 91, 234, 0.75);
   white-space: nowrap;
-  animation: float 4s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  /* pop sekali, lalu naik-turun pelan terus (pakai `translate`, jadi tidak bentrok dengan magnet) */
+  animation:
+    pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.1s both,
+    bob 3.2s ease-in-out 1.8s infinite;
 }
 
-/* kilau yang lewat pelan di atas kartu */
-.status-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(34, 197, 94, 0.14), transparent);
-  transform: skewX(-20deg);
-  animation: sweep 3.5s ease-in-out infinite;
-  pointer-events: none;
+.status-badge:hover {
+  box-shadow: 0 18px 36px -12px rgba(47, 91, 234, 0.9);
 }
 
-.pulse-dot {
+.status-dot {
   position: relative;
   flex-shrink: 0;
-  width: 11px;
-  height: 11px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #22c55e;
+  background: #4ade80;
 }
 
-.pulse-dot::after {
+/* cincin hijau yang mengembang lalu hilang, tanda "live" */
+.status-dot::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #22c55e;
-  animation: pulse 2s ease-out infinite;
+  background: #4ade80;
+  animation: ripple 1.8s ease-out infinite;
 }
 
-.status-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-  text-align: left;
-}
-
-.status-text strong {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #15803d;
-}
-
-.status-text small {
-  font-size: 0.78rem;
+.status-copy {
+  font-size: 0.82rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.status-copy strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+.status-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.3s ease;
+}
+
+.status-badge:hover .status-cta {
+  background: #fff;
+  color: var(--blue-accent);
+  transform: rotate(45deg);
 }
 
 /* ---------- Scroll hint ---------- */
@@ -652,6 +699,21 @@ onBeforeUnmount(() => {
 }
 
 /* ---------- Keyframes ---------- */
+@keyframes ripple {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(3.2); opacity: 0; }
+}
+
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8px; }
+}
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.6; }
+  to   { opacity: 1; scale: 1; }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -664,11 +726,6 @@ onBeforeUnmount(() => {
 
 @keyframes blink {
   50% { opacity: 0; }
-}
-
-@keyframes pulse {
-  from { transform: scale(1); opacity: 0.7; }
-  to   { transform: scale(3); opacity: 0; }
 }
 
 @keyframes float {
@@ -689,11 +746,6 @@ onBeforeUnmount(() => {
 @keyframes drift {
   from { transform: translate(0, 0) scale(1); }
   to   { transform: translate(60px, 40px) scale(1.1); }
-}
-
-@keyframes sweep {
-  0%        { left: -60%; }
-  60%, 100% { left: 130%; }
 }
 
 @keyframes wheel {
@@ -719,7 +771,7 @@ onBeforeUnmount(() => {
   }
 
   .hero-actions,
-  .hero-meta {
+  .hero-stats {
     justify-content: center;
   }
 
@@ -739,51 +791,26 @@ onBeforeUnmount(() => {
     max-width: 250px;
   }
 
-  .float-chip {
-    font-size: 0.72rem;
-    padding: 6px 12px 6px 6px;
-  }
-
-  .chip-icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .chip-data { left: -12%; }
-  .chip-dev  { right: -12%; }
-
-  .status-card {
-    padding: 10px 16px 10px 13px;
-    gap: 10px;
-  }
-
-  .status-text strong {
-    font-size: 0.85rem;
-  }
-
-  .status-text small {
+  .status-copy {
     font-size: 0.72rem;
   }
 
-  .hero-meta {
-    flex-direction: column;
-    gap: 20px;
+  .hero-socials {
     width: 100%;
+    justify-content: center;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
   }
 
   .hero-stats {
     width: 100%;
+    flex-direction: column;
   }
 
-  .stat {
-    flex: 1;
-    align-items: center;
-    padding: 14px 10px;
-  }
-
-  .stat-label {
-    font-size: 0.72rem;
-    text-align: center;
+  .stat-card {
+    width: 100%;
+    text-align: left;
   }
 }
 
@@ -793,11 +820,9 @@ onBeforeUnmount(() => {
   .photo-blob,
   .photo-blob-soft,
   .name-accent,
-  .float-chip,
-  .status-card,
-  .status-card::before,
+  .status-badge,
+  .status-dot::after,
   .wheel,
-  .pulse-dot::after,
   .caret {
     animation: none;
   }

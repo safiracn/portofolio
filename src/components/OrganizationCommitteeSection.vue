@@ -108,7 +108,7 @@ const kepanitiaan = [
 
 .tab-btn.active {
   background: var(--blue-accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .card-grid {
