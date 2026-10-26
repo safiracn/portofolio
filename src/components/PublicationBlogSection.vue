@@ -1,6 +1,14 @@
 <script setup>
 const publications = [
   {
+    type: 'Conference Paper',
+    title: 'Aplikasi Mobile Layanan Gadai Koperasi Simpan Pinjam Menggunakan Metode Extreme Programming',
+    source: 'Prosiding Seminar Nasional Teknologi dan Sistem Informasi (SITASI)',
+    date: 'Aug 17, 2026',
+    href: 'https://sitasi.upnjatim.ac.id/index.php/sitasi/article/view/2848'
+  },
+  {
+    type: 'Journal Article',
     title: 'Pemanfaatan Chatbot Berbasis Learning Analytics Dalam Meningkatkan Kualitas Pembelajaran Digital',
     source: 'Jurnal Profesi Insinyur Universitas Lampung',
     date: 'Dec 26, 2025',
@@ -40,7 +48,7 @@ const blogPosts = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span class="pub-tag">Journal Article</span>
+            <span class="pub-tag">{{ p.type }}</span>
             <h4 class="pub-title">{{ p.title }}</h4>
             <div class="pub-meta">
               <span>{{ p.source }}</span>
