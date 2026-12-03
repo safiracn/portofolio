@@ -69,6 +69,7 @@ export const committees = [
 export const internships = [
   {
     company: 'PT. ORDO Teknologi Karya',
+    logo: '/images/ordo-mark.png',
     role: { en: 'Full Stack Developer Intern', id: 'Magang Full Stack Developer' },
     period: { en: 'Jul to Dec 2026', id: 'Jul sampai Des 2026' },
     location: 'Surabaya',

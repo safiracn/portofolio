@@ -35,7 +35,12 @@ export const featuredProjects = [
       }
     ],
     stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
-    images: [{ src: '/images/projects/tulus-bahagia-login.webp', kind: 'desktop' }]
+    // dari Panduan Pengguna yang saya tulis; datanya data demo
+    images: [
+      { src: '/images/projects/tulus-bahagia-dashboard.webp', kind: 'desktop' },
+      { src: '/images/projects/tulus-bahagia-cashflow.webp', kind: 'desktop' },
+      { src: '/images/projects/tulus-bahagia-login.webp', kind: 'desktop' }
+    ]
   },
   {
     id: 'varia-accounting',

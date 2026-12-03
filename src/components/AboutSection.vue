@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { profile } from '../data/profile'
 import { education } from '../data/education'
-import { tools, softSkills, languages } from '../data/skills'
+import { softSkills, languages } from '../data/skills'
 import { parseBold } from '../utils/richText'
 import { t, tr } from '../i18n'
 
@@ -58,14 +58,16 @@ const logoError = ref({})
           </div>
         </div>
 
+        <!-- Pendidikan sebagai route map: titik-titik perjalanan disambung garis putus-putus -->
         <aside class="edu card">
           <h3 class="sub edu-title">
             <AppIcon name="graduation" :size="18" />
             {{ t('about.education') }}
           </h3>
-          <ol class="edu-list">
-            <li v-for="e in education" :key="e.school" class="edu-item">
-              <div class="edu-logo">
+
+          <ol class="route">
+            <li v-for="e in education" :key="e.school" class="stop" :class="{ current: e.current }">
+              <div class="node">
                 <img
                   v-if="e.logo && !logoError[e.school]"
                   :src="e.logo"
@@ -74,7 +76,7 @@ const logoError = ref({})
                 />
                 <span v-else>{{ e.initials }}</span>
               </div>
-              <div>
+              <div class="stop-body">
                 <p class="edu-period">
                   {{ tr(e.period) }}
                   <span v-if="e.current" class="ongoing">{{ t('about.ongoing') }}</span>
@@ -83,22 +85,13 @@ const logoError = ref({})
                 <p class="degree">{{ tr(e.degree) }}</p>
                 <p class="edu-meta">
                   <span v-if="e.meta" class="chip">{{ tr(e.meta) }}</span>
-                  <span class="label">{{ e.location }}</span>
+                  <span class="label"><AppIcon name="mappin" :size="13" /> {{ e.location }}</span>
                 </p>
               </div>
             </li>
           </ol>
         </aside>
       </div>
-
-      <h3 class="sub tools-title">{{ t('about.tools') }}</h3>
-      <ul class="tools">
-        <li v-for="tool in tools" :key="tool.label" class="tool card">
-          <img v-if="tool.image" :src="tool.image" alt="" class="tool-img" />
-          <AppIcon v-else :brand="tool.brand" :size="34" />
-          <span>{{ tool.label }}</span>
-        </li>
-      </ul>
     </div>
   </section>
 </template>
@@ -204,45 +197,89 @@ const logoError = ref({})
   font-size: 0.9rem;
 }
 
-/* ---------- Pendidikan ---------- */
+/* ---------- Pendidikan: route map ---------- */
 .edu {
   padding: 24px;
 }
 
 .edu-title {
+  margin-bottom: 20px;
   color: var(--accent);
 }
 
-.edu-list {
+.route {
+  position: relative;
   display: grid;
-  gap: 22px;
+  gap: 28px;
 }
 
-.edu-item {
-  display: flex;
-  gap: 14px;
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
 }
 
-.edu-logo {
+/* garis rute putus-putus dari titik ini ke titik berikutnya */
+.stop:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 60px;
+  bottom: -28px;
+  border-left: 2px dashed var(--border-strong);
+}
+
+.stop.current:not(:last-child)::before {
+  border-left-color: var(--accent);
+}
+
+.node {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  padding: 6px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
   background: #fff;
   font-size: 0.72rem;
   font-weight: 800;
   color: var(--accent);
 }
 
-.edu-logo img {
+.node img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* posisi sekarang: lingkar biru dengan gelombang */
+.stop.current .node {
+  border-color: var(--accent);
+}
+
+.stop.current .node::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: pulse 2.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
 }
 
 .edu-period {
@@ -281,40 +318,10 @@ const logoError = ref({})
   margin-top: 8px;
 }
 
-/* ---------- Tools ---------- */
-.tools-title {
-  margin-top: 48px;
-}
-
-.tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 12px;
-}
-
-.tool {
-  display: flex;
-  flex-direction: column;
+.edu-meta .label {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 16px 8px 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-2);
-  text-align: center;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.tool:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.tool-img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
+  gap: 3px;
 }
 
 @media (max-width: 900px) {
@@ -328,9 +335,11 @@ const logoError = ref({})
   .extras {
     grid-template-columns: 1fr;
   }
+}
 
-  .tools {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (prefers-reduced-motion: reduce) {
+  .stop.current .node::after {
+    animation: none;
   }
 }
 </style>

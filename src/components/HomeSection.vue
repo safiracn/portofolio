@@ -1,4 +1,5 @@
 <script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { profile, socials } from '../data/profile'
 import { featuredProjects, projects } from '../data/projects'
@@ -14,6 +15,46 @@ const stats = [
 function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
+
+// Efek ketik: peran diketik, ditahan, dihapus, lalu ganti peran berikutnya.
+// Kalau pengguna mematikan animasi, peran pertama langsung tampil utuh.
+const typed = ref('')
+let timer = null
+let roleIdx = 0
+let charIdx = 0
+let deleting = false
+
+function tick() {
+  const word = profile.roles[roleIdx]
+  if (!deleting) {
+    typed.value = word.slice(0, ++charIdx)
+    if (charIdx === word.length) {
+      deleting = true
+      timer = setTimeout(tick, 1800)
+      return
+    }
+    timer = setTimeout(tick, 75)
+  } else {
+    typed.value = word.slice(0, --charIdx)
+    if (charIdx === 0) {
+      deleting = false
+      roleIdx = (roleIdx + 1) % profile.roles.length
+      timer = setTimeout(tick, 350)
+      return
+    }
+    timer = setTimeout(tick, 35)
+  }
+}
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    typed.value = profile.roles[0]
+    return
+  }
+  timer = setTimeout(tick, 500)
+})
+
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -24,7 +65,11 @@ function go(id) {
         <h1 class="name">
           {{ profile.firstName }} <span>{{ profile.lastName }}</span>
         </h1>
-        <p class="role">{{ tr(profile.role) }}</p>
+        <!-- pembaca layar mendapat semua peran sekaligus, bukan huruf yang sedang diketik -->
+        <p class="role">
+          <span class="sr-only">{{ profile.roles.join(', ') }}</span>
+          <span aria-hidden="true">{{ typed }}<span class="caret"></span></span>
+        </p>
         <p class="tagline">{{ tr(profile.tagline) }}</p>
 
         <div class="actions">
@@ -67,9 +112,9 @@ function go(id) {
       </div>
 
       <div class="visual">
-        <p class="status">
+        <p v-if="profile.status.show" class="status">
           <span class="dot" aria-hidden="true"></span>
-          {{ tr(profile.status) }}
+          {{ tr(profile.status.text) }}
         </p>
         <div class="circle" aria-hidden="true"></div>
         <img class="photo" :src="profile.photo" :alt="profile.fullName" width="420" height="470" />
@@ -111,10 +156,27 @@ function go(id) {
 }
 
 .role {
+  min-height: 1.5em;
   margin-top: 16px;
-  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
   font-weight: 700;
-  color: var(--text);
+  color: var(--accent);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .tagline {
@@ -150,7 +212,7 @@ function go(id) {
 }
 
 .social:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
   transform: translateY(-2px);
 }
 
@@ -176,7 +238,7 @@ function go(id) {
 }
 
 .stat:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
 }
 
 .stat-icon {
@@ -251,11 +313,40 @@ function go(id) {
   white-space: nowrap;
 }
 
+/* titik hijau dengan gelombang yang mengembang: tanda "sedang aktif" */
 .dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #22a35a;
+  background: #22c55e;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: ripple 1.8s ease-out infinite;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot::after,
+  .caret {
+    animation: none;
+  }
 }
 
 @media (max-width: 880px) {

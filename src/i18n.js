@@ -69,9 +69,11 @@ const ui = {
   'proj.other': { en: 'Other projects', id: 'Proyek lainnya' },
   'proj.all': { en: 'All', id: 'Semua' },
   'proj.did': { en: 'What I did', id: 'Yang saya kerjakan' },
-  'proj.details': { en: 'View details', id: 'Lihat detail' },
   'proj.noShots': { en: 'Screenshots coming soon', id: 'Screenshot menyusul' },
-  'proj.close': { en: 'Close', id: 'Tutup' },
+  'proj.shot': { en: 'Screenshot', id: 'Screenshot' },
+  'proj.open': { en: 'Open full size', id: 'Buka ukuran penuh' },
+  'proj.stack': { en: 'Stack', id: 'Stack' },
+  'tools.title': { en: 'Tools I work with', id: 'Tools yang saya gunakan' },
 
   'pub.title': { en: 'Publications and blog', id: 'Publikasi dan blog' },
   'pub.publications': { en: 'Publications', id: 'Publikasi' },

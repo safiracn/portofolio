@@ -170,9 +170,23 @@ ol {
 }
 
 .btn-outline:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
   color: var(--accent);
   filter: none;
+}
+
+/* teks hanya untuk pembaca layar */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.card {
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .chip {

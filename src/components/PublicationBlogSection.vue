@@ -65,7 +65,7 @@ import { t, tr } from '../i18n'
 }
 
 .entry:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
   transform: translateY(-2px);
 }
 

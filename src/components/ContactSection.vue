@@ -144,7 +144,7 @@ async function sendMessage() {
 }
 
 a.channel:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
 }
 
 .channel-icon {

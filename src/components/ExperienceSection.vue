@@ -18,7 +18,10 @@ function go(id) {
 
       <article v-for="job in internships" :key="job.company" class="job card">
         <header class="job-head">
-          <span class="job-icon"><AppIcon name="briefcase" :size="22" /></span>
+          <span class="job-logo">
+            <img v-if="job.logo" :src="job.logo" :alt="job.company + ' logo'" />
+            <AppIcon v-else name="briefcase" :size="22" />
+          </span>
           <div class="job-who">
             <h3>{{ tr(job.role) }}</h3>
             <p class="company">{{ job.company }}</p>
@@ -66,15 +69,24 @@ function go(id) {
   gap: 16px;
 }
 
-.job-icon {
+/* logo perusahaan di kotak putih supaya terbaca juga di tema gelap */
+.job-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
+  width: 60px;
+  height: 60px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--accent);
+}
+
+.job-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .job-who {
@@ -166,7 +178,7 @@ function go(id) {
 }
 
 .project-link:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
   color: var(--accent);
 }
 

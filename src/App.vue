@@ -9,6 +9,7 @@ import PublicationBlogSection from './components/PublicationBlogSection.vue'
 import OrganizationCommitteeSection from './components/OrganizationCommitteeSection.vue'
 import ContactSection from './components/ContactSection.vue'
 import BackToTop from './components/BackToTop.vue'
+import ToolMarquee from './components/ToolMarquee.vue'
 import { profile } from './data/profile'
 
 // Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
@@ -73,6 +74,7 @@ onBeforeUnmount(() => {
 
   <main>
     <HomeSection />
+    <ToolMarquee />
     <AboutSection />
     <ExperienceSection />
     <ProjectsSection />

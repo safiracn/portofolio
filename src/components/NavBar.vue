@@ -203,9 +203,14 @@ onBeforeUnmount(() => {
   transition: color 0.2s ease;
 }
 
-.link:hover,
 .link.active {
   color: var(--accent);
+}
+
+/* hover: pill lembut di dalam link, tanpa garis tepi */
+.link:not(.active):hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .divider {

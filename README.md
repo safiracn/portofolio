@@ -22,10 +22,11 @@ The site is in English and Indonesian. The `EN | ID` switch in the navbar change
 
 | Section | Description |
 |---|---|
-| **Home** | Name, role, CV download, social links, and project and activity counts |
-| **About** | Summary, quick facts, soft skills, languages, education, and tools |
+| **Home** | Name, typed roles, status badge (`profile.status.show` turns it on or off), CV download, social links, and counts |
+| **Tools strip** | Two rows of tool logos scrolling in opposite directions; pauses on hover |
+| **About** | Summary, quick facts, soft skills, languages, and education as a route map |
 | **Work experience** | Internship at PT. ORDO Teknologi Karya, with links to its projects |
-| **Projects** | Four internship projects with real screenshots, then other projects with filters; both open a detail dialog |
+| **Projects** | Internship projects as a showcase with a screenshot switcher, then other projects with filters, links shown on each card (no popups) |
 | **Publications and blog** | Published research and articles |
 | **Organization and committees** | Organization and committee cards with photos |
 | **Contact** | WhatsApp, email, address with map, and a working message form |
@@ -76,7 +77,8 @@ src/
     HomeSection.vue
     AboutSection.vue
     ExperienceSection.vue
-    ProjectsSection.vue            -> internship projects, other projects, detail dialog
+    ProjectsSection.vue            -> internship showcase and other projects catalog
+    ToolMarquee.vue                -> scrolling tool logos
     PublicationBlogSection.vue
     OrganizationCommitteeSection.vue
     ContactSection.vue

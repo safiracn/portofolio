@@ -6,12 +6,17 @@ export const profile = {
   fullName: "Safira Choirun Nisa'",
   photo: '/images/foto.png',
   cv: '/cv/cv.pdf',
-  role: { en: 'Full Stack Developer', id: 'Full Stack Developer' },
+  // Diketik bergantian di hero
+  roles: ['Full Stack Developer', 'Data Analyst'],
   tagline: {
     en: 'Information Systems student who builds back office systems and mobile apps, and enjoys turning data into clear insights.',
     id: 'Mahasiswa Sistem Informasi yang membangun sistem back office dan aplikasi mobile, dan senang mengolah data menjadi insight yang jelas.'
   },
-  status: { en: 'Open for Data Analyst internship', id: 'Terbuka untuk magang Data Analyst' },
+  // Badge status di hero. `show: false` untuk menyembunyikan (nanti diatur dari backoffice).
+  status: {
+    show: true,
+    text: { en: 'Open for Data Analyst internship', id: 'Terbuka untuk magang Data Analyst' }
+  },
   about: [
     {
       en: 'Information Systems student passionate about **data analytics and fullstack development**, with hands-on experience in database systems, application development, and business process analysis.',
