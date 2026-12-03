@@ -19,9 +19,8 @@ This portfolio is built as a single, continuously scrollable page. The navigatio
 | Section | Description |
 |---|---|
 | **Home** | Introduction, quick links to download my CV and jump to the About section |
-| **About** | A short summary of who I am, with links to my social profiles |
-| **Education** | Academic background presented as a timeline |
-| **Skills** | Soft skills, hard skills, and languages |
+| **Tools strip** | Scrolling strip of the tools and technologies I use |
+| **About** | Short summary, quick facts, education timeline, soft skills, and languages |
 | **Projects** | A collection of projects with descriptions, tools used, and links to source/design files |
 | **Publication & Blog** | Published research and articles |
 | **Organization & Committee** | Organizational roles and event committee experience |
@@ -79,15 +78,14 @@ src/
     NavBar.vue
     AppIcon.vue                    -> reusable icon component (UI icons + brand logos)
     HomeSection.vue
-    AboutSection.vue
-    EducationSection.vue
-    SkillsSection.vue
+    AboutSection.vue               -> intro, education, soft skills, languages
     ProjectsSection.vue
     PublicationBlogSection.vue
     OrganizationCommitteeSection.vue
     ContactSection.vue
     SectionHeading.vue             -> numbered section title
     ToolMarquee.vue                -> scrolling strip of tools
+    BackToTop.vue                  -> floating back-to-top button with scroll-progress ring
   data/                            -> all portfolio content (edit these to add projects, etc.)
   directives.js                    -> v-reveal (scroll reveal) and v-spotlight (cursor glow)
   utils/richText.js                -> renders **bold** text without v-html

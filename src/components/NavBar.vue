@@ -1,16 +1,11 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { profile } from '../data/profile'
 
 const props = defineProps({
-  sections: {
-    type: Array,
-    required: true
-  },
-  active: {
-    type: String,
-    required: true
-  }
+  sections: { type: Array, required: true },
+  active: { type: String, required: true }
 })
 
 const isOpen = ref(false)
@@ -18,7 +13,7 @@ const scrolled = ref(false)
 // Tema awal sudah dipasang oleh script kecil di index.html (sebelum halaman tampil)
 const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
-// Pill biru yang bergeser mengikuti link aktif
+// Latar lembut yang bergeser mengikuti link aktif
 const linkEls = {}
 const indicator = ref({ left: 0, width: 0, visible: false })
 
@@ -32,13 +27,13 @@ function moveIndicator() {
 }
 
 function scrollTo(id) {
+  isOpen.value = false
+  if (id === 'home') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
   const el = document.getElementById(id)
   if (el) el.scrollIntoView({ behavior: 'smooth' })
-  isOpen.value = false
-}
-
-function toggleMenu() {
-  isOpen.value = !isOpen.value
 }
 
 function toggleTheme() {
@@ -55,12 +50,17 @@ function onScroll() {
   scrolled.value = window.scrollY > 12
 }
 
+function onKey(e) {
+  if (e.key === 'Escape') isOpen.value = false
+}
+
 watch(() => props.active, () => nextTick(moveIndicator))
 
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', moveIndicator)
+  window.addEventListener('keydown', onKey)
   nextTick(moveIndicator)
   // lebar link berubah setelah web font selesai dimuat
   if (document.fonts) document.fonts.ready.then(moveIndicator)
@@ -69,17 +69,19 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', moveIndicator)
+  window.removeEventListener('keydown', onKey)
 })
 </script>
 
 <template>
   <header class="nav" :class="{ scrolled: scrolled || isOpen }">
-    <span class="progress" aria-hidden="true"></span>
-    <div class="nav-inner">
-      <span class="nav-spacer" aria-hidden="true"></span>
+    <div class="bar">
+      <a class="brand" href="#home" @click.prevent="scrollTo('home')">
+        <span class="brand-mark" aria-hidden="true">{{ profile.firstName.charAt(0) }}</span>
+        <span class="brand-name">{{ profile.firstName }}<span class="brand-dot">.</span></span>
+      </a>
 
-      <!-- Links versi desktop -->
-      <nav class="links" :class="{ 'has-indicator': indicator.visible }">
+      <nav class="links" aria-label="Main">
         <span
           class="indicator"
           :class="{ visible: indicator.visible }"
@@ -93,13 +95,14 @@ onBeforeUnmount(() => {
           :href="'#' + s.id"
           class="link"
           :class="{ active: active === s.id }"
+          :aria-current="active === s.id ? 'true' : undefined"
           @click.prevent="scrollTo(s.id)"
         >
           {{ s.label }}
         </a>
       </nav>
 
-      <div class="nav-actions">
+      <div class="actions">
         <button
           class="icon-btn theme-toggle"
           :class="theme"
@@ -112,38 +115,42 @@ onBeforeUnmount(() => {
           <span class="theme-icon icon-sun"><AppIcon name="sun" :size="18" /></span>
         </button>
 
-        <!-- Tombol hamburger, hanya muncul di layar kecil -->
+        <a class="cta" href="#contact" @click.prevent="scrollTo('contact')">
+          Let's talk
+          <AppIcon name="arrowupright" :size="15" />
+        </a>
+
         <button
           class="icon-btn menu-toggle"
-          @click="toggleMenu"
+          :class="{ open: isOpen }"
           :aria-expanded="isOpen"
+          aria-controls="mobile-menu"
           aria-label="Toggle menu"
+          @click="isOpen = !isOpen"
         >
-          <svg v-if="!isOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-          <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="5" y1="5" x2="19" y2="19" />
-            <line x1="19" y1="5" x2="5" y2="19" />
-          </svg>
+          <span class="burger" aria-hidden="true"><span></span><span></span></span>
         </button>
       </div>
     </div>
 
-    <!-- Dropdown menu untuk layar kecil -->
-    <transition name="fade-slide">
-      <nav v-if="isOpen" class="links-mobile">
+    <!-- Menu layar kecil -->
+    <transition name="drop">
+      <nav v-if="isOpen" id="mobile-menu" class="mobile-menu" aria-label="Main">
         <a
-          v-for="s in sections"
+          v-for="(s, i) in sections"
           :key="s.id"
           :href="'#' + s.id"
-          class="link-mobile"
+          class="mobile-link"
           :class="{ active: active === s.id }"
+          :style="{ '--i': i }"
           @click.prevent="scrollTo(s.id)"
         >
           {{ s.label }}
+          <AppIcon name="arrowupright" :size="16" />
+        </a>
+        <a class="cta cta-block" href="#contact" @click.prevent="scrollTo('contact')">
+          Let's talk
+          <AppIcon name="arrowupright" :size="15" />
         </a>
       </nav>
     </transition>
@@ -153,59 +160,71 @@ onBeforeUnmount(() => {
 <style scoped>
 .nav {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 12px;
+  left: 50%;
   z-index: 100;
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  width: min(1160px, calc(100% - 32px));
+  transform: translateX(-50%);
 }
 
-.nav.scrolled {
-  background: var(--nav-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: var(--border-subtle);
-  box-shadow: 0 10px 30px -24px rgba(15, 27, 61, 0.5);
-}
-
-/* Garis progres baca di bawah navbar. Digerakkan murni oleh CSS scroll-driven
-   animation; browser yang belum mendukung cukup tidak menampilkannya. */
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--blue-accent), var(--cyan-accent));
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-@supports (animation-timeline: scroll()) {
-  .progress {
-    animation: progress-grow linear both;
-    animation-timeline: scroll(root);
-  }
-}
-
-@keyframes progress-grow {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* 3 kolom: spacer | menu (tengah) | tombol (kanan) */
-.nav-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  height: var(--nav-height);
-  padding: 0 5vw;
+/* ---------- Bar ---------- */
+.bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
+  height: 60px;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+}
+
+/* sesudah mulai scroll, bar jadi kaca buram yang mengambang */
+.scrolled .bar {
+  background: var(--nav-bg);
+  border-color: var(--border-subtle);
+  box-shadow: 0 18px 40px -24px rgba(15, 27, 61, 0.45);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue-accent), var(--cyan-accent));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 18px -8px rgba(47, 91, 234, 0.8);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-12deg) scale(1.06);
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand-dot {
+  color: var(--blue-accent);
 }
 
 /* ---------- Links ---------- */
@@ -214,23 +233,17 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 5px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-soft);
 }
 
 .indicator {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
+  top: 0;
+  bottom: 0;
   left: 0;
   border-radius: 999px;
-  background: var(--blue-accent);
-  box-shadow: 0 6px 16px -8px var(--blue-accent);
+  background: var(--bg-elevated-2);
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
 .indicator.visible {
@@ -240,11 +253,11 @@ onBeforeUnmount(() => {
 .link {
   position: relative;
   z-index: 1;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  padding: 8px 15px;
+  padding: 9px 16px;
   border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   white-space: nowrap;
   transition: color 0.25s ease;
 }
@@ -254,21 +267,15 @@ onBeforeUnmount(() => {
 }
 
 .link.active {
-  color: var(--on-accent);
-  font-weight: 600;
+  color: var(--blue-accent);
 }
 
-/* cadangan kalau indicator belum terukur, supaya teks putih tidak hilang */
-.links:not(.has-indicator) .link.active {
-  background: var(--blue-accent);
-}
-
-/* ---------- Buttons ---------- */
-.nav-actions {
+/* ---------- Actions ---------- */
+.actions {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .icon-btn {
@@ -276,22 +283,20 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  background: var(--bg-surface);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-soft);
   cursor: pointer;
   overflow: hidden;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .icon-btn:hover {
-  border-color: var(--blue-accent);
+  background: var(--bg-elevated-2);
   color: var(--blue-accent);
-  transform: translateY(-1px);
 }
 
 .theme-icon {
@@ -300,7 +305,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.25s ease, transform 0.35s ease;
+  transition: opacity 0.25s ease, transform 0.4s ease;
 }
 
 /* tema terang: tampilkan bulan (ajak ke gelap); tema gelap: tampilkan matahari */
@@ -310,22 +315,147 @@ onBeforeUnmount(() => {
   transform: rotate(90deg) scale(0.5);
 }
 
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta:hover {
+  background: var(--blue-accent);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px var(--blue-accent);
+}
+
+.cta :deep(svg) {
+  transition: transform 0.25s ease;
+}
+
+.cta:hover :deep(svg) {
+  transform: rotate(45deg);
+}
+
+/* ---------- Hamburger ---------- */
 .menu-toggle {
   display: none;
 }
 
-.links-mobile {
-  display: none;
+.burger {
+  position: relative;
+  width: 18px;
+  height: 12px;
 }
 
-/* Link desktop mulai sempit di bawah ~1100px, jadi ganti hamburger */
-@media (max-width: 1100px) {
-  .nav-inner {
+.burger span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s ease, top 0.3s ease;
+}
+
+.burger span:first-child {
+  top: 1px;
+}
+
+.burger span:last-child {
+  top: 9px;
+}
+
+.menu-toggle.open .burger span:first-child {
+  top: 5px;
+  transform: rotate(45deg);
+}
+
+.menu-toggle.open .burger span:last-child {
+  top: 5px;
+  transform: rotate(-45deg);
+}
+
+/* ---------- Mobile menu ---------- */
+.mobile-menu {
+  margin-top: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 24px;
+  border: 1px solid var(--border-subtle);
+  background: var(--nav-bg-solid);
+  box-shadow: 0 24px 50px -24px rgba(15, 27, 61, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  animation: link-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.mobile-link :deep(svg) {
+  opacity: 0.4;
+}
+
+.mobile-link.active {
+  background: var(--bg-elevated);
+  color: var(--blue-accent);
+}
+
+.mobile-link.active :deep(svg) {
+  opacity: 1;
+}
+
+.cta-block {
+  justify-content: center;
+  margin-top: 8px;
+  height: 50px;
+}
+
+@keyframes link-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.drop-enter-active,
+.drop-leave-active {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drop-enter-from,
+.drop-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+@media (max-width: 960px) {
+  .bar {
     grid-template-columns: 1fr auto;
   }
 
-  .nav-spacer,
-  .links {
+  .links,
+  .actions > .cta {
     display: none;
   }
 
@@ -333,46 +463,34 @@ onBeforeUnmount(() => {
     display: inline-flex;
   }
 
-  .links-mobile {
-    display: flex;
-    flex-direction: column;
-    padding: 8px 5vw 18px;
-    gap: 2px;
-    background: var(--nav-bg-solid);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .link-mobile {
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    transition: color 0.2s ease, background 0.2s ease;
-  }
-
-  .link-mobile.active {
-    color: var(--blue-accent);
-    background: var(--bg-elevated);
-    font-weight: 600;
+  /* di HP bar selalu berlatar supaya tetap terbaca di atas konten */
+  .bar {
+    background: var(--nav-bg);
+    border-color: var(--border-subtle);
+    backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
   }
 }
 
-/* ---------- Transitions ---------- */
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.fade-slide-enter-from,
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
+@media (max-width: 480px) {
+  .nav {
+    top: 8px;
+    width: calc(100% - 20px);
+  }
+
+  .bar {
+    height: 56px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .indicator,
-  .theme-icon {
+  .theme-icon,
+  .brand-mark,
+  .burger span,
+  .mobile-link {
     transition: none;
+    animation: none;
   }
 }
 </style>

@@ -26,7 +26,7 @@ function selectTab(key) {
 <template>
   <section id="organization" class="section org-committee">
     <div class="section-inner">
-      <SectionHeading index="06" eyebrow="Organization & Committee" title="Beyond the classroom" />
+      <SectionHeading index="04" eyebrow="Organization & Committee" title="Beyond the classroom" />
 
       <div class="tab-switch" role="tablist" aria-label="Experience type">
         <button

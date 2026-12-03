@@ -7,7 +7,7 @@ import { publications, blogPosts } from '../data/publications'
 <template>
   <section id="publication" class="section pub-blog">
     <div class="section-inner">
-      <SectionHeading index="05" eyebrow="Publication & Blog" title="Writing & research" />
+      <SectionHeading index="03" eyebrow="Publication & Blog" title="Writing & research" />
 
       <!-- Publication -->
       <div class="sub-group">

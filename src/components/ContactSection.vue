@@ -62,7 +62,7 @@ async function sendMessage() {
 <template>
   <section id="contact" class="section contact">
     <div class="section-inner">
-      <SectionHeading index="07" eyebrow="Contact" title="Get in touch" />
+      <SectionHeading index="05" eyebrow="Contact" title="Get in touch" />
 
       <div class="contact-grid">
         <!-- LEFT: info -->

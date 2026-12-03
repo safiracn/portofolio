@@ -50,7 +50,7 @@ function onDialogClick(e) {
 <template>
   <section id="projects" class="section projects">
     <div class="section-inner">
-      <SectionHeading index="04" eyebrow="Projects" title="Things I've built" />
+      <SectionHeading index="02" eyebrow="Projects" title="Things I've built" />
 
       <div class="filters" role="tablist" aria-label="Filter projects">
         <button
