@@ -5,7 +5,7 @@ const education = [
   {
     school: 'Universitas Pembangunan Nasional "Veteran" Jawa Timur',
     degree: 'Bachelor of Information Systems, Faculty of Computer Science',
-    meta: 'GPA 3.87 / 4.00',
+    meta: 'GPA 3.89 / 4.00',
     location: 'Surabaya, Indonesia',
     period: 'August 2024 — Present',
     current: true,
