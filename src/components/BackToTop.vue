@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { t } from '../i18n'
 
 // Tombol mengambang di pojok kanan bawah. Cincinnya terisi sesuai seberapa jauh halaman di-scroll.
 const RADIUS = 24
@@ -45,8 +46,8 @@ onBeforeUnmount(() => {
     :class="{ visible }"
     :tabindex="visible ? 0 : -1"
     :aria-hidden="!visible"
-    aria-label="Back to top"
-    title="Back to top"
+    :aria-label="t('top.label')"
+    :title="t('top.label')"
     @click="toTop"
   >
     <svg class="ring" viewBox="0 0 56 56" aria-hidden="true">
@@ -81,8 +82,8 @@ onBeforeUnmount(() => {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--accent);
   /* bayangan tipis: satu-satunya elemen yang mengambang di atas konten */
   box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
@@ -97,8 +98,8 @@ onBeforeUnmount(() => {
 }
 
 .to-top:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .ring {
@@ -117,7 +118,7 @@ onBeforeUnmount(() => {
 
 /* cincin = seberapa jauh halaman sudah dibaca */
 .ring-track {
-  stroke: var(--rule);
+  stroke: var(--border);
 }
 
 .ring-fill {

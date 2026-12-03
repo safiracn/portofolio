@@ -1,107 +1,197 @@
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { categories, featuredProjects, projects } from '../data/projects'
+import { t, tr } from '../i18n'
 
-// Detail project lain dibuka di <dialog> bawaan browser (Esc, fokus, dan backdrop sudah ditangani)
+// ---------- Filter project lain ----------
+const filters = computed(() => [
+  { key: 'all', label: t('proj.all'), count: projects.length },
+  ...Object.keys(categories)
+    .filter((key) => projects.some((p) => p.category === key))
+    .map((key) => ({ key, label: tr(categories[key]), count: projects.filter((p) => p.category === key).length }))
+])
+const activeFilter = ref('all')
+const visibleProjects = computed(() =>
+  activeFilter.value === 'all' ? projects : projects.filter((p) => p.category === activeFilter.value)
+)
+
+// ---------- Dialog detail (proyek magang dan proyek lain) ----------
 const dialogEl = ref(null)
 const selected = ref(null)
 
-async function openProject(p) {
-  selected.value = p
+// Satukan bentuk data supaya dialog cukup satu
+function openFeatured(p) {
+  open({
+    title: p.title,
+    meta: `${tr(p.client)} · ${tr(p.period)}`,
+    text: p.summary,
+    points: p.points,
+    tags: p.stack,
+    images: p.images,
+    links: []
+  })
+}
+
+function openOther(p) {
+  open({
+    title: p.title,
+    meta: tr(categories[p.category]),
+    text: p.description,
+    points: [],
+    tags: p.tools,
+    images: p.image ? [{ src: p.image, kind: 'desktop' }] : [],
+    links: p.links
+  })
+}
+
+async function open(item) {
+  selected.value = item
   await nextTick()
   dialogEl.value.showModal()
 }
 
-function closeProject() {
+function close() {
   dialogEl.value.close()
 }
 
 function onDialogClick(e) {
-  if (e.target === dialogEl.value) closeProject()
+  if (e.target === dialogEl.value) close()
 }
 
-const no = (i) => String(i + 1).padStart(2, '0')
+const cover = (p) => p.images.find((img) => img.kind === 'desktop') || p.images[0]
 </script>
 
 <template>
-  <section id="work" class="section">
+  <section id="projects" class="section">
     <div class="wrap">
-      <header class="sec-head">
-        <span class="sec-no">03</span>
-        <h2 class="sec-title">Selected work</h2>
-        <p class="sec-lede">
-          Client systems from my internship come first. Screenshots are taken from the running apps, with client
-          figures and customer names blurred.
-        </p>
-      </header>
+      <h2 class="section-title">{{ t('proj.title') }}</h2>
 
-      <!-- ---------- Studi kasus magang ---------- -->
-      <article v-for="(p, i) in featuredProjects" :id="p.id" :key="p.id" class="case">
-        <header class="case-head">
-          <span class="case-no">{{ no(i) }}</span>
-          <div>
-            <h3 class="case-title">{{ p.title }}</h3>
-            <p class="case-meta">{{ p.client }} <span aria-hidden="true">/</span> {{ p.period }} <span aria-hidden="true">/</span> {{ p.role }}</p>
-          </div>
-        </header>
+      <!-- ---------- Proyek magang ---------- -->
+      <div class="group-head">
+        <h3 class="group-title">
+          <AppIcon name="briefcase" :size="18" />
+          {{ t('proj.internship') }}
+        </h3>
+        <p class="group-note">{{ t('proj.internshipNote') }}</p>
+      </div>
 
-        <div v-if="p.images.length" class="case-media">
-          <figure v-for="img in p.images" :key="img.src" class="shot" :class="img.kind">
-            <img :src="img.src" :alt="img.alt" loading="lazy" />
-            <figcaption v-if="img.caption">{{ img.caption }}</figcaption>
-          </figure>
-        </div>
+      <div class="featured">
+        <article v-for="p in featuredProjects" :id="p.id" :key="p.id" class="feat card">
+          <button class="feat-cover" :aria-label="t('proj.details') + ': ' + tr(p.title)" @click="openFeatured(p)">
+            <img v-if="p.images.length" :src="cover(p).src" :alt="tr(p.title)" loading="lazy" />
+            <span v-else class="no-shot">
+              <AppIcon name="phone" :size="28" />
+              {{ t('proj.noShots') }}
+            </span>
+            <span v-if="p.images.length > 1" class="shot-count">+{{ p.images.length - 1 }}</span>
+          </button>
 
-        <div class="case-body">
-          <div>
-            <p class="case-summary">{{ p.summary }}</p>
-            <p class="case-stack"><span class="label">Stack</span>{{ p.stack.join(', ') }}</p>
-          </div>
-          <div>
-            <h4 class="label">What I did</h4>
-            <ul class="case-points">
-              <li v-for="c in p.contributions" :key="c">{{ c }}</li>
+          <div class="feat-body">
+            <p class="label">{{ tr(p.client) }} · {{ tr(p.period) }}</p>
+            <h4 class="feat-title">{{ tr(p.title) }}</h4>
+            <p class="feat-summary">{{ tr(p.summary) }}</p>
+
+            <ul class="points">
+              <li v-for="pt in p.points" :key="pt.en">{{ tr(pt) }}</li>
             </ul>
-          </div>
-        </div>
-      </article>
 
-      <!-- ---------- Project lain: indeks ---------- -->
-      <div class="index">
-        <h3 class="index-title">Other projects</h3>
-        <ol class="index-list">
-          <li v-for="(p, i) in projects" :key="p.title">
-            <button class="row" @click="openProject(p)">
-              <span class="row-no">{{ no(i) }}</span>
-              <span class="row-title">{{ p.title }}</span>
-              <span class="row-cat">{{ categories[p.category].label }}</span>
-              <span class="row-tools">{{ p.tools.join(', ') }}</span>
-            </button>
-          </li>
-        </ol>
+            <div class="feat-foot">
+              <div class="tags">
+                <span v-for="s in p.stack" :key="s" class="chip">{{ s }}</span>
+              </div>
+              <button class="text-link more" @click="openFeatured(p)">
+                {{ t('proj.details') }}
+                <AppIcon name="arrowupright" :size="14" />
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ---------- Proyek lain ---------- -->
+      <h3 class="group-title other-title">
+        <AppIcon name="code" :size="18" />
+        {{ t('proj.other') }}
+      </h3>
+
+      <div class="filters" role="tablist">
+        <button
+          v-for="f in filters"
+          :key="f.key"
+          class="filter"
+          :class="{ on: activeFilter === f.key }"
+          role="tab"
+          :aria-selected="activeFilter === f.key"
+          @click="activeFilter = f.key"
+        >
+          {{ f.label }} <span>{{ f.count }}</span>
+        </button>
+      </div>
+
+      <div class="grid">
+        <button v-for="p in visibleProjects" :key="p.title" class="item card" @click="openOther(p)">
+          <span class="item-img">
+            <img v-if="p.image" :src="p.image" :alt="p.title" loading="lazy" />
+          </span>
+          <span class="item-body">
+            <span class="label">{{ tr(categories[p.category]) }}</span>
+            <span class="item-title">{{ p.title }}</span>
+            <span class="item-desc">{{ tr(p.description) }}</span>
+            <span class="tags">
+              <span v-for="tool in p.tools" :key="tool" class="chip">{{ tool }}</span>
+            </span>
+          </span>
+        </button>
       </div>
     </div>
 
     <dialog
       ref="dialogEl"
-      class="project-dialog"
-      :aria-label="selected ? selected.title : 'Project details'"
+      class="dialog"
+      :aria-label="selected ? tr(selected.title) : ''"
       @click="onDialogClick"
       @close="selected = null"
     >
       <div v-if="selected" class="dialog-box">
-        <button class="dialog-close" @click="closeProject">Close</button>
-        <img v-if="selected.image" class="dialog-image" :src="selected.image" :alt="selected.title" />
+        <button class="dialog-close" :aria-label="t('proj.close')" @click="close">
+          <AppIcon name="x" :size="18" />
+        </button>
+
+        <div v-if="selected.images.length" class="gallery" :class="{ single: selected.images.length === 1 }">
+          <img
+            v-for="img in selected.images"
+            :key="img.src"
+            :src="img.src"
+            :alt="tr(selected.title)"
+            :class="img.kind"
+          />
+        </div>
+
         <div class="dialog-body">
-          <p class="label">{{ categories[selected.category].label }}</p>
-          <h3 class="dialog-title">{{ selected.title }}</h3>
-          <p class="dialog-desc">{{ selected.description }}</p>
-          <p class="case-stack"><span class="label">Tools</span>{{ selected.tools.join(', ') }}</p>
-          <ul v-if="selected.links.length" class="dialog-links">
-            <li v-for="l in selected.links" :key="l.href">
-              <a class="link" :href="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
-            </li>
+          <p class="label">{{ selected.meta }}</p>
+          <h3 class="dialog-title">{{ tr(selected.title) }}</h3>
+          <p class="dialog-text">{{ tr(selected.text) }}</p>
+          <ul v-if="selected.points.length" class="points">
+            <li v-for="pt in selected.points" :key="pt.en">{{ tr(pt) }}</li>
           </ul>
+          <div class="tags dialog-tags">
+            <span v-for="s in selected.tags" :key="s" class="chip">{{ s }}</span>
+          </div>
+          <div v-if="selected.links.length" class="dialog-links">
+            <a
+              v-for="(l, i) in selected.links"
+              :key="l.href"
+              class="btn"
+              :class="{ 'btn-outline': i > 0 }"
+              :href="l.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ l.label }}
+              <AppIcon name="external" :size="15" />
+            </a>
+          </div>
         </div>
       </div>
     </dialog>
@@ -109,217 +199,279 @@ const no = (i) => String(i + 1).padStart(2, '0')
 </template>
 
 <style scoped>
-/* ---------- Studi kasus ---------- */
-.case {
-  padding: 40px 0 72px;
-  border-top: 1px solid var(--rule);
+.group-head {
+  margin-bottom: 20px;
 }
 
-.case:first-of-type {
-  border-top: none;
-  padding-top: 0;
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
 }
 
-.case-head {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 16px;
-  align-items: baseline;
-}
-
-.case-no {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.25rem;
+.group-title :deep(svg) {
   color: var(--accent);
 }
 
-.case-title {
-  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
-}
-
-.case-meta {
-  margin-top: 8px;
+.group-note {
+  margin-top: 6px;
+  max-width: 640px;
   font-size: 0.92rem;
-  color: var(--ink-3);
 }
 
-.case-meta span {
-  margin: 0 6px;
+/* ---------- Kartu proyek magang ---------- */
+.featured {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
-/* Screenshot desktop melebar, screenshot HP sempit di sampingnya */
-.case-media {
+.feat {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 24px;
-  margin: 36px 0 0 80px;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.shot {
-  margin: 0;
-}
-
-.shot.desktop {
-  flex: 1 1 480px;
-}
-
-.shot.mobile {
-  flex: 0 0 190px;
-}
-
-.shot img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rule);
-  background: var(--paper-2);
-}
-
-/* rasio dikunci (sesuai ukuran screenshot) supaya ruangnya sudah ada sebelum gambar lazy dimuat;
-   tanpa ini halaman memanjang saat scroll dan lompatan menu meleset */
-.shot.desktop img {
+.feat-cover {
+  position: relative;
+  display: block;
   aspect-ratio: 16 / 10;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: zoom-in;
 }
 
-.shot.mobile img {
-  aspect-ratio: 390 / 844;
-  border-radius: 18px;
+.feat-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  transition: transform 0.4s ease;
 }
 
-.shot figcaption {
+.feat-cover:hover img {
+  transform: scale(1.03);
+}
+
+.no-shot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.shot-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(15, 27, 61, 0.75);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.feat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+}
+
+.feat-title {
+  margin-top: 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.feat-summary {
   margin-top: 8px;
-  font-size: 0.82rem;
-  color: var(--ink-3);
-}
-
-.case-body {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 48px;
-  margin: 36px 0 0 80px;
-}
-
-.case-summary {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  color: var(--ink);
-}
-
-.case-stack {
-  margin-top: 20px;
   font-size: 0.92rem;
 }
 
-.case-stack .label {
-  margin-bottom: 2px;
-}
-
-.case-points {
+.points {
   display: grid;
-  gap: 10px;
-  margin-top: 10px;
-  list-style: none;
+  gap: 6px;
+  margin-top: 12px;
 }
 
-.case-points li {
+.points li {
   position: relative;
-  padding-left: 24px;
-  font-size: 0.95rem;
-  color: var(--ink-2);
+  padding-left: 18px;
+  font-size: 0.88rem;
+  color: var(--text-2);
 }
 
-.case-points li::before {
+.points li::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.8em;
-  width: 12px;
-  height: 1.5px;
+  left: 2px;
+  top: 0.6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: var(--accent);
 }
 
-/* ---------- Indeks project lain ---------- */
-.index {
-  margin-top: 24px;
-  padding-top: 32px;
-  border-top: 1px solid var(--ink);
+.feat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
 }
 
-.index-title {
-  margin-bottom: 20px;
-  font-size: 1.6rem;
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.index-list {
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.index-list li {
-  border-bottom: 1px solid var(--rule);
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 48px 1.6fr 0.8fr 1fr;
-  gap: 16px;
-  align-items: baseline;
-  width: 100%;
-  min-height: 56px;
-  padding: 16px 8px;
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
   border: none;
   background: none;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-family: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+/* ---------- Proyek lain ---------- */
+.other-title {
+  margin-top: 56px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter span {
+  color: var(--text-3);
+  font-size: 0.76rem;
+}
+
+.filter.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.filter.on span {
+  color: var(--on-accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.row:hover {
-  background: var(--paper-2);
+.item:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
 }
 
-.row-no {
-  font-family: var(--font-serif);
-  font-style: italic;
-  color: var(--accent);
+.item-img {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
 }
 
-.row-title {
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  line-height: 1.3;
+.item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.row:hover .row-title {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
+.item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 18px;
 }
 
-.row-cat,
-.row-tools {
+.item-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.item-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 0.86rem;
-  color: var(--ink-3);
+  line-height: 1.6;
+  color: var(--text-2);
 }
 
 /* ---------- Dialog ---------- */
-.project-dialog {
-  width: min(760px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
+.dialog {
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
   padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
   overflow: auto;
 }
 
-.project-dialog::backdrop {
-  background: rgba(10, 11, 14, 0.6);
+.dialog::backdrop {
+  background: rgba(8, 13, 28, 0.6);
 }
 
 .dialog-box {
@@ -327,84 +479,90 @@ const no = (i) => String(i + 1).padStart(2, '0')
 }
 
 .dialog-close {
-  position: absolute;
+  position: sticky;
   top: 12px;
-  right: 12px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.86rem;
-  font-weight: 600;
+  float: right;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 12px 12px -52px 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
   cursor: pointer;
 }
 
 .dialog-close:hover {
-  border-color: var(--accent);
   color: var(--accent);
+  border-color: var(--accent);
 }
 
-.dialog-image {
+/* Galeri: screenshot desktop selebar dialog, screenshot HP berdampingan */
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface-2);
+}
+
+.gallery img.desktop {
   width: 100%;
-  max-height: 52vh;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.gallery img.mobile {
+  width: calc(50% - 6px);
+  max-width: 280px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.gallery.single img {
+  max-height: 60vh;
   object-fit: contain;
-  background: var(--paper-2);
-  border-bottom: 1px solid var(--rule);
 }
 
 .dialog-body {
-  padding: 24px 28px 28px;
+  padding: 22px 26px 26px;
 }
 
 .dialog-title {
-  margin: 6px 0 12px;
-  font-size: 1.8rem;
+  margin-top: 4px;
+  font-size: 1.5rem;
+  font-weight: 800;
 }
 
-.dialog-desc {
-  line-height: 1.8;
+.dialog-text {
+  margin-top: 10px;
+  line-height: 1.75;
+}
+
+.dialog-tags {
+  margin-top: 16px;
 }
 
 .dialog-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 10px;
   margin-top: 20px;
-  list-style: none;
-  font-weight: 600;
 }
 
 @media (max-width: 860px) {
-  .case-head {
-    grid-template-columns: 40px 1fr;
-  }
-
-  .case-media,
-  .case-body {
-    margin-left: 0;
-  }
-
-  .case-body {
+  .featured {
     grid-template-columns: 1fr;
-    gap: 28px;
   }
+}
 
-  .shot.mobile {
-    flex: 1 1 140px;
-    max-width: 200px;
-  }
-
-  .row {
-    grid-template-columns: 36px 1fr;
-    gap: 4px 12px;
-  }
-
-  .row-cat,
-  .row-tools {
-    grid-column: 2;
+@media (max-width: 640px) {
+  .dialog-body {
+    padding: 18px;
   }
 }
 </style>

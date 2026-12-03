@@ -1,47 +1,54 @@
 <script setup>
+import AppIcon from './AppIcon.vue'
 import { internships } from '../data/experience'
 import { featuredProjects } from '../data/projects'
+import { t, tr } from '../i18n'
 
-// Judul project dari id yang tercatat di data magang
-const projectTitle = (id) => featuredProjects.find((p) => p.id === id)?.title || id
+const projectTitle = (id) => tr(featuredProjects.find((p) => p.id === id)?.title) || id
+
+function go(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
   <section id="experience" class="section">
     <div class="wrap">
-      <header class="sec-head">
-        <span class="sec-no">02</span>
-        <h2 class="sec-title">Experience</h2>
-      </header>
+      <h2 class="section-title">{{ t('exp.title') }}</h2>
 
-      <article v-for="job in internships" :key="job.company" class="job">
-        <div class="job-meta">
-          <p class="label">{{ job.period }}</p>
-          <h3 class="job-company">{{ job.company }}</h3>
-          <p class="job-role">{{ job.role }}</p>
-          <p class="job-place">{{ job.location }}</p>
-          <a v-if="job.certificate" class="link cert" :href="job.certificate" target="_blank" rel="noopener noreferrer">
-            View certificate
-          </a>
-        </div>
-
-        <div class="job-body">
-          <p class="job-desc">{{ job.description }}</p>
-
-          <ul class="job-points">
-            <li v-for="h in job.highlights" :key="h">{{ h }}</li>
-          </ul>
-
-          <div v-if="job.projects?.length" class="job-projects">
-            <h4 class="label">Projects from this internship</h4>
-            <ol>
-              <li v-for="(id, i) in job.projects" :key="id">
-                <span class="pno">{{ String(i + 1).padStart(2, '0') }}</span>
-                <a class="link" :href="'#' + id">{{ projectTitle(id) }}</a>
-              </li>
-            </ol>
+      <article v-for="job in internships" :key="job.company" class="job card">
+        <header class="job-head">
+          <span class="job-icon"><AppIcon name="briefcase" :size="22" /></span>
+          <div class="job-who">
+            <h3>{{ tr(job.role) }}</h3>
+            <p class="company">{{ job.company }}</p>
           </div>
-        </div>
+          <div class="job-when">
+            <span class="chip">{{ tr(job.period) }}</span>
+            <span class="label"><AppIcon name="mappin" :size="14" /> {{ job.location }}</span>
+          </div>
+        </header>
+
+        <p class="desc">{{ tr(job.description) }}</p>
+
+        <ul class="points">
+          <li v-for="h in job.highlights" :key="h.en">{{ tr(h) }}</li>
+        </ul>
+
+        <footer v-if="job.projects?.length || job.certificate" class="job-foot">
+          <div v-if="job.projects?.length">
+            <p class="label">{{ t('exp.projects') }}</p>
+            <div class="project-links">
+              <a v-for="id in job.projects" :key="id" class="project-link" :href="'#' + id" @click.prevent="go(id)">
+                {{ projectTitle(id) }}
+              </a>
+            </div>
+          </div>
+          <a v-if="job.certificate" class="btn btn-outline" :href="job.certificate" target="_blank" rel="noopener noreferrer">
+            <AppIcon name="award" :size="16" />
+            {{ t('exp.certificate') }}
+          </a>
+        </footer>
       </article>
     </div>
   </section>
@@ -49,93 +56,130 @@ const projectTitle = (id) => featuredProjects.find((p) => p.id === id)?.title ||
 
 <style scoped>
 .job {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 72px;
+  padding: 28px;
 }
 
-.job-company {
-  margin-top: 10px;
-  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
-}
-
-.job-role {
-  margin-top: 10px;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.job-place {
-  margin-top: 2px;
-}
-
-.cert {
-  display: inline-block;
-  margin-top: 18px;
-  font-weight: 600;
-}
-
-.job-desc {
-  font-size: 1.08rem;
-  line-height: 1.8;
-  color: var(--ink);
-}
-
-.job-points {
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
-  list-style: none;
-}
-
-/* poin ditandai garis pendek, bukan ikon */
-.job-points li {
-  position: relative;
-  padding-left: 28px;
-  color: var(--ink-2);
-}
-
-.job-points li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.8em;
-  width: 14px;
-  height: 1.5px;
-  background: var(--accent);
-}
-
-.job-projects {
-  margin-top: 36px;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule);
-}
-
-.job-projects ol {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-  list-style: none;
-}
-
-.job-projects li {
+.job-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 16px;
-  align-items: baseline;
 }
 
-.pno {
-  width: 24px;
-  font-family: var(--font-serif);
-  font-style: italic;
+.job-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.job-who {
+  flex: 1;
+  min-width: 200px;
+}
+
+.job-who h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.company {
+  font-weight: 600;
   color: var(--accent);
 }
 
-@media (max-width: 860px) {
+.job-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.job-when .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.desc {
+  margin-top: 20px;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.points {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* tanda centang kecil di depan tiap poin */
+.points li {
+  position: relative;
+  padding-left: 28px;
+  color: var(--text-2);
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat,
+    var(--accent);
+}
+
+.job-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.project-link {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.project-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
   .job {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    padding: 20px;
+  }
+
+  .job-when {
+    align-items: flex-start;
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
   }
 }
 </style>

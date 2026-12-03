@@ -12,19 +12,23 @@ A single-page portfolio for an Information Systems student and full stack develo
 
 ## Design
 
-Editorial, like a printed report: off-white paper, near-black ink, and one deep blue accent. Headings use Newsreader (a serif made for reading), body text uses Plus Jakarta Sans. Every section opens with a thin rule, an italic section number, and a serif title. Motion is limited to hover states. Light and dark themes both work, and the theme follows the visitor's system setting until they switch it.
+Clean white and royal blue, one font (Plus Jakarta Sans), cards with thin borders, brand logos for tools and links. Motion is limited to hover states. Light and dark themes both work, and the theme follows the visitor's system setting until they switch it.
+
+## Languages
+
+The site is in English and Indonesian. The `EN | ID` switch in the navbar changes every text on the page; the choice is saved in the browser, and the first visit follows the browser language. Interface labels live in `src/i18n.js`; content texts in `src/data/` are written as `{ en: '...', id: '...' }` (a plain string is used for text that is the same in both languages).
 
 ## Sections
 
 | Section | Description |
 |---|---|
-| **Home** | Name, role, CV download, and links |
-| **01 About** | Summary, quick facts, education, tools, soft skills, and languages |
-| **02 Experience** | Internship at PT. ORDO Teknologi Karya, with links to the projects from it |
-| **03 Selected work** | Four internship case studies with real screenshots, then an index of other projects (opens a detail dialog) |
-| **04 Writing** | Publications and blog posts |
-| **05 Organization and committees** | Organizations with photos, committees as a compact list |
-| **06 Contact** | Email, WhatsApp, address, and a working message form |
+| **Home** | Name, role, CV download, social links, and project and activity counts |
+| **About** | Summary, quick facts, soft skills, languages, education, and tools |
+| **Work experience** | Internship at PT. ORDO Teknologi Karya, with links to its projects |
+| **Projects** | Four internship projects with real screenshots, then other projects with filters; both open a detail dialog |
+| **Publications and blog** | Published research and articles |
+| **Organization and committees** | Organization and committee cards with photos |
+| **Contact** | WhatsApp, email, address with map, and a working message form |
 
 ## Tech Stack
 
@@ -41,7 +45,7 @@ Editorial, like a printed report: off-white paper, near-black ink, and one deep 
 | Name, intro, facts, links, contact | `src/data/profile.js` |
 | Internship (add the certificate path to `certificate` when it arrives) | `src/data/experience.js` |
 | Organizations and committees | `src/data/experience.js` |
-| Case studies and other projects | `src/data/projects.js` |
+| Internship projects and other projects | `src/data/projects.js` |
 | Tools, soft skills, languages | `src/data/skills.js` |
 | Education | `src/data/education.js` |
 | Publications and blog posts | `src/data/publications.js` |
@@ -67,16 +71,18 @@ Deployed on [Vercel](https://vercel.com/) with `npm run build` and the `dist` ou
 ```
 src/
   components/
-    NavBar.vue                     -> section links, active section, theme switch, phone menu
+    AppIcon.vue                    -> UI icons and brand logos
+    NavBar.vue                     -> section links, language switch, theme switch, phone menu
     HomeSection.vue
     AboutSection.vue
     ExperienceSection.vue
-    ProjectsSection.vue            -> case studies, project index, detail dialog
+    ProjectsSection.vue            -> internship projects, other projects, detail dialog
     PublicationBlogSection.vue
     OrganizationCommitteeSection.vue
     ContactSection.vue
     BackToTop.vue                  -> floating button with a reading-progress ring
-  data/                            -> all portfolio content
+  data/                            -> all portfolio content (EN and ID)
+  i18n.js                          -> current language, EN/ID switch, interface labels
   utils/richText.js                -> renders **bold** text without v-html
   App.vue                          -> page layout, footer, scroll-spy for the nav
   main.js

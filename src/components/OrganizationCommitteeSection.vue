@@ -1,138 +1,157 @@
 <script setup>
+import { ref, computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { organizations, committees } from '../data/experience'
+import { t, tr } from '../i18n'
+
+const tabs = [
+  { key: 'organization', label: 'org.organization', items: organizations },
+  { key: 'committee', label: 'org.committee', items: committees }
+]
+
+const activeTab = ref('organization')
+const showAll = ref(false)
+
+// Daftar panjang diringkas dulu supaya halaman tidak terlalu panjang
+const PREVIEW = 6
+
+const current = computed(() => tabs.find((tab) => tab.key === activeTab.value).items)
+const visible = computed(() => (showAll.value ? current.value : current.value.slice(0, PREVIEW)))
+
+function selectTab(key) {
+  activeTab.value = key
+  showAll.value = false
+}
 </script>
 
 <template>
   <section id="organization" class="section">
     <div class="wrap">
-      <header class="sec-head">
-        <span class="sec-no">05</span>
-        <h2 class="sec-title">Organization and committees</h2>
-        <p class="sec-lede">Campus work outside class, where I practised leading events, speaking, and working in teams.</p>
-      </header>
+      <h2 class="section-title">{{ t('org.title') }}</h2>
 
-      <!-- Organisasi: sedikit, jadi tampil sebagai foto berketerangan -->
-      <div class="orgs">
-        <figure v-for="o in organizations" :key="o.name" class="org">
-          <div class="org-photo">
-            <img v-if="o.image" :src="o.image" :alt="o.name" loading="lazy" />
-          </div>
-          <figcaption>
-            <strong>{{ o.name }}</strong>
-            <span>{{ o.role }}</span>
-          </figcaption>
-        </figure>
+      <div class="tabs" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.key"
+          class="tab"
+          :class="{ on: activeTab === tab.key }"
+          role="tab"
+          :aria-selected="activeTab === tab.key"
+          @click="selectTab(tab.key)"
+        >
+          {{ t(tab.label) }} <span>{{ tab.items.length }}</span>
+        </button>
       </div>
 
-      <!-- Kepanitiaan: banyak, jadi tampil sebagai daftar ringkas -->
-      <h3 class="list-title">Committees</h3>
-      <ul class="committees">
-        <li v-for="c in committees" :key="c.name" class="committee">
-          <img v-if="c.image" :src="c.image" alt="" loading="lazy" class="thumb" />
-          <div>
-            <p class="c-name">{{ c.name }}</p>
-            <p class="c-role">{{ c.role }}</p>
+      <div class="grid">
+        <article v-for="item in visible" :key="tr(item.name)" class="item card">
+          <div class="photo">
+            <img v-if="item.image" :src="item.image" :alt="tr(item.name)" loading="lazy" />
           </div>
-        </li>
-      </ul>
+          <div class="body">
+            <h3 class="name">{{ tr(item.name) }}</h3>
+            <p class="role">{{ tr(item.role) }}</p>
+          </div>
+        </article>
+      </div>
+
+      <div v-if="current.length > PREVIEW" class="more">
+        <button class="btn btn-outline" :aria-expanded="showAll" @click="showAll = !showAll">
+          {{ showAll ? t('org.showLess') : `${t('org.showAll')} (${current.length})` }}
+          <AppIcon name="chevrondown" :size="16" :class="{ up: showAll }" class="chev" />
+        </button>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.orgs {
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab span {
+  font-size: 0.76rem;
+  color: var(--text-3);
+}
+
+.tab.on {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(15, 27, 61, 0.15);
+}
+
+.grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
 }
 
-.org {
-  margin: 0;
-}
-
-.org-photo {
-  aspect-ratio: 4 / 3;
+.item {
   overflow: hidden;
-  background: var(--paper-2);
-  border: 1px solid var(--rule);
 }
 
-.org-photo img {
+.photo {
+  aspect-ratio: 16 / 10;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.org figcaption {
-  display: grid;
-  gap: 2px;
-  margin-top: 12px;
+.body {
+  padding: 14px 16px 16px;
 }
 
-.org figcaption strong {
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.org figcaption span {
-  font-size: 0.92rem;
-  color: var(--ink-2);
-}
-
-.list-title {
-  margin: 64px 0 12px;
-  font-size: 1.6rem;
-}
-
-.committees {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 48px;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.committee {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 16px;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.thumb {
-  width: 72px;
-  height: 54px;
-  object-fit: cover;
-  border: 1px solid var(--rule);
-}
-
-.c-name {
-  font-weight: 600;
+.name {
+  font-size: 0.95rem;
+  font-weight: 700;
   line-height: 1.4;
-  color: var(--ink);
 }
 
-.c-role {
-  font-size: 0.9rem;
+.role {
+  margin-top: 4px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--accent);
 }
 
-@media (max-width: 860px) {
-  .orgs {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .committees {
-    grid-template-columns: 1fr;
-  }
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
 }
 
-@media (max-width: 520px) {
-  .orgs {
-    grid-template-columns: 1fr;
-  }
+.chev {
+  transition: transform 0.25s ease;
+}
+
+.chev.up {
+  transform: rotate(180deg);
 }
 </style>

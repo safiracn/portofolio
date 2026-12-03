@@ -1,5 +1,7 @@
 <script setup>
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import AppIcon from './AppIcon.vue'
+import { lang, setLang, t } from '../i18n'
 
 const props = defineProps({
   sections: { type: Array, required: true },
@@ -11,11 +13,25 @@ const scrolled = ref(false)
 // Tema awal sudah dipasang oleh script kecil di index.html (sebelum halaman tampil)
 const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
-// Label tombol menu di HP mengikuti section yang sedang dibaca
-const currentLabel = computed(() => props.sections.find((s) => s.id === props.active)?.label || 'Menu')
+const currentLabel = computed(() => {
+  const item = props.sections.find((s) => s.id === props.active)
+  return item ? t(item.label) : t('nav.menu')
+})
 
-// Tutup menu dulu dan tunggu layout diperbarui; kalau tidak, tinggi panel menu HP
-// yang hilang membuat posisi scroll meleset.
+// Latar biru muda yang bergeser mengikuti menu aktif
+const linkEls = {}
+const indicator = ref({ left: 0, width: 0, visible: false })
+
+function moveIndicator() {
+  const el = linkEls[props.active]
+  if (!el || !el.offsetWidth) {
+    indicator.value = { ...indicator.value, visible: false }
+    return
+  }
+  indicator.value = { left: el.offsetLeft, width: el.offsetWidth, visible: true }
+}
+
+// Tutup menu dulu dan tunggu layout diperbarui supaya posisi scroll tidak meleset
 async function go(id) {
   isOpen.value = false
   await nextTick()
@@ -40,32 +56,46 @@ function onKey(e) {
   if (e.key === 'Escape') isOpen.value = false
 }
 
+// lebar menu berubah saat ganti menu aktif atau ganti bahasa
+watch([() => props.active, lang], () => nextTick(moveIndicator))
+
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', moveIndicator)
   window.addEventListener('keydown', onKey)
+  nextTick(moveIndicator)
+  if (document.fonts) document.fonts.ready.then(moveIndicator)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', moveIndicator)
   window.removeEventListener('keydown', onKey)
 })
 </script>
 
 <template>
   <header class="nav" :class="{ scrolled: scrolled || isOpen }">
-    <div class="bar wrap">
-      <nav class="links" aria-label="Main">
+    <div class="capsule">
+      <nav class="links" :aria-label="t('nav.menu')">
+        <span
+          class="indicator"
+          :class="{ visible: indicator.visible }"
+          :style="{ transform: `translateX(${indicator.left}px)`, width: indicator.width + 'px' }"
+          aria-hidden="true"
+        ></span>
         <a
           v-for="s in sections"
           :key="s.id"
+          :ref="(el) => (linkEls[s.id] = el)"
           :href="'#' + s.id"
-          class="nav-link"
+          class="link"
           :class="{ active: active === s.id }"
           :aria-current="active === s.id ? 'true' : undefined"
           @click.prevent="go(s.id)"
         >
-          {{ s.label }}
+          {{ t(s.label) }}
         </a>
       </nav>
 
@@ -75,29 +105,37 @@ onBeforeUnmount(() => {
         aria-controls="mobile-menu"
         @click="isOpen = !isOpen"
       >
-        {{ isOpen ? 'Close' : currentLabel }}
+        <AppIcon :name="isOpen ? 'x' : 'menu'" :size="18" />
+        {{ currentLabel }}
       </button>
 
+      <span class="divider" aria-hidden="true"></span>
+
+      <div class="lang" role="group" :aria-label="t('nav.language')">
+        <button :class="{ on: lang === 'en' }" :aria-pressed="lang === 'en'" @click="setLang('en')">EN</button>
+        <button :class="{ on: lang === 'id' }" :aria-pressed="lang === 'id'" @click="setLang('id')">ID</button>
+      </div>
+
       <button
-        class="theme-toggle"
-        :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        class="icon-btn"
+        :aria-label="theme === 'dark' ? t('nav.toLight') : t('nav.toDark')"
+        :title="theme === 'dark' ? t('nav.toLight') : t('nav.toDark')"
         @click="toggleTheme"
       >
-        {{ theme === 'dark' ? 'Light' : 'Dark' }}
+        <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="18" />
       </button>
     </div>
 
-    <nav v-if="isOpen" id="mobile-menu" class="mobile-menu" aria-label="Main">
+    <nav v-if="isOpen" id="mobile-menu" class="mobile-menu" :aria-label="t('nav.menu')">
       <a
-        v-for="(s, i) in sections"
+        v-for="s in sections"
         :key="s.id"
         :href="'#' + s.id"
         class="mobile-link"
         :class="{ active: active === s.id }"
         @click.prevent="go(s.id)"
       >
-        <span class="mobile-no">{{ String(i + 1).padStart(2, '0') }}</span>
-        {{ s.label }}
+        {{ t(s.label) }}
       </a>
     </nav>
   </header>
@@ -105,139 +143,177 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .nav {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 14px;
+  left: 50%;
   z-index: 100;
-  background: var(--paper);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease;
-}
-
-.nav.scrolled {
-  border-bottom-color: var(--rule);
-}
-
-.bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  height: var(--nav-height);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+}
+
+.capsule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: box-shadow 0.25s ease;
+}
+
+/* bayangan hanya setelah scroll, supaya navbar terpisah dari konten di bawahnya */
+.scrolled .capsule {
+  box-shadow: 0 10px 28px -16px rgba(15, 27, 61, 0.45);
 }
 
 .links {
-  grid-column: 2;
+  position: relative;
   display: flex;
-  gap: 32px;
 }
 
-.nav-link {
+.indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.indicator.visible {
+  opacity: 1;
+}
+
+.link {
   position: relative;
-  padding: 8px 0;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  text-decoration: none;
+  z-index: 1;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
-.nav-link:hover,
-.nav-link.active {
-  color: var(--ink);
+.link:hover,
+.link.active {
+  color: var(--accent);
 }
 
-/* menu aktif: garis aksen di bawah teks */
-.nav-link.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 2px;
-  background: var(--accent);
+.divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--border-strong);
 }
 
-.theme-toggle,
-.menu-toggle {
-  min-height: 44px;
-  padding: 0 4px;
+/* Pemilih bahasa: dua tombol kecil berdampingan */
+.lang {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.lang button {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 8px;
   border: none;
-  background: none;
-  color: var(--ink-2);
-  font-family: var(--font-sans);
-  font-size: 0.88rem;
-  font-weight: 500;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.theme-toggle {
-  grid-column: 3;
-  justify-self: end;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 4px;
+.lang button.on {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(15, 27, 61, 0.15);
 }
 
-.theme-toggle:hover,
-.menu-toggle:hover {
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
   color: var(--accent);
 }
 
 .menu-toggle {
   display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .mobile-menu {
-  display: none;
+  margin-top: 8px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 40px -20px rgba(15, 27, 61, 0.45);
 }
 
-@media (max-width: 760px) {
-  .bar {
-    grid-template-columns: 1fr auto;
-  }
+.mobile-link {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--text-2);
+}
 
+.mobile-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (max-width: 820px) {
   .links {
     display: none;
   }
 
   .menu-toggle {
-    display: block;
-    justify-self: start;
-    color: var(--ink);
-    font-weight: 600;
+    display: inline-flex;
   }
+}
 
-  .theme-toggle {
-    grid-column: 2;
-  }
-
-  .mobile-menu {
-    display: block;
-    padding: 8px var(--gutter) 20px;
-    border-bottom: 1px solid var(--rule);
-    background: var(--paper);
-  }
-
-  .mobile-link {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    padding: 12px 0;
-    border-top: 1px solid var(--rule);
-    font-family: var(--font-serif);
-    font-size: 1.5rem;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .mobile-no {
-    width: 28px;
-    font-style: italic;
-    font-size: 1rem;
-    color: var(--accent);
-  }
-
-  .mobile-link.active {
-    color: var(--accent);
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
   }
 }
 </style>

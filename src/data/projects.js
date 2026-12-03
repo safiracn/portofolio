@@ -1,96 +1,125 @@
-// Label per kategori (warna teksnya di CSS .cat-*).
+// Teks dua bahasa ditulis { en, id }.
 export const categories = {
-  data: { label: 'Data Analytics' },
-  web: { label: 'Web Development' },
-  mobile: { label: 'Mobile App' },
-  uiux: { label: 'UI/UX Design' },
-  desktop: { label: 'Desktop App' },
-  pm: { label: 'Project Management' }
+  data: { en: 'Data Analytics', id: 'Analisis Data' },
+  web: { en: 'Web Development', id: 'Pengembangan Web' },
+  mobile: { en: 'Mobile App', id: 'Aplikasi Mobile' },
+  uiux: { en: 'UI/UX Design', id: 'Desain UI/UX' },
+  desktop: { en: 'Desktop App', id: 'Aplikasi Desktop' },
+  pm: { en: 'Project Management', id: 'Manajemen Proyek' }
 }
 
-// Project utama dari magang di PT. ORDO Teknologi Karya, tampil sebagai studi kasus.
-// Screenshot diambil dari aplikasi asli; angka dan nama pelanggan klien sudah disamarkan.
+// Proyek magang di PT. ORDO Teknologi Karya. Screenshot dari aplikasi asli,
+// angka klien dan nama pelanggan sudah disamarkan.
 export const featuredProjects = [
   {
     id: 'tulus-bahagia',
     title: 'Tulus Bahagia ERP',
-    client: 'PT Tulus Bahagia, LPG distribution',
-    period: 'Oct to Nov 2026',
-    role: 'Full Stack Developer',
-    summary:
-      'Back office for an LPG distributor that runs purchasing (SPS), delivery orders, warehouse stock, sales, invoicing, tax invoices, and daily cash in one system. This was my main internship project.',
-    contributions: [
-      'Built the Sangu module end to end: city, sub-city, and route masters, one form that ties a trip to its sales and records the cash out, plus a filterable report.',
-      'Built the Cash Flow module with cash in, cash out, and fund transfers, and made sure no bank account can go below zero from SPS payments or transfers.',
-      'Built Stock Opname (backend and screens) so physical counts correct the system stock.',
-      'Rewrote the sales, SPS, and DO reports to one row per transaction with Excel and PDF exports that run in the background for large date ranges.',
-      'Moved every dropdown in the app (customers, products, vendors, drivers, routes, banks) to AJAX search so pages stay fast as master data grows.',
-      'Wrote the user guide and the PRD draft for the client.'
+    client: { en: 'LPG distributor', id: 'Distributor LPG' },
+    period: { en: 'Oct to Nov 2026', id: 'Okt sampai Nov 2026' },
+    summary: {
+      en: 'Back office for purchasing, delivery orders, stock, sales, invoices, and daily cash. My main internship project.',
+      id: 'Back office untuk pembelian, delivery order, stok, penjualan, invoice, dan kas harian. Proyek utama magang saya.'
+    },
+    points: [
+      {
+        en: 'Built the Sangu (driver trip allowance) and Cash Flow modules end to end.',
+        id: 'Membangun modul Sangu (uang jalan sopir) dan Cash Flow dari awal sampai akhir.'
+      },
+      {
+        en: 'Built Stock Opname and reports with Excel/PDF export for large data.',
+        id: 'Membangun Stock Opname dan laporan dengan ekspor Excel/PDF untuk data besar.'
+      },
+      {
+        en: 'Moved every dropdown to AJAX search so pages stay fast.',
+        id: 'Mengubah semua dropdown menjadi pencarian AJAX agar halaman tetap cepat.'
+      }
     ],
-    stack: ['Laravel 9', 'PHP 8', 'MySQL', 'JavaScript', 'Laravel Excel', 'DomPDF'],
-    images: [{ src: '/images/projects/tulus-bahagia-login.webp', alt: 'Tulus Bahagia sign-in screen', kind: 'desktop', caption: 'Sign-in screen' }]
+    stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
+    images: [{ src: '/images/projects/tulus-bahagia-login.webp', kind: 'desktop' }]
   },
   {
     id: 'varia-accounting',
     title: 'Varia Motor Accounting',
-    client: 'Varia Motor, motorcycle parts retail',
-    period: 'Oct to Dec 2026',
-    role: 'Full Stack Developer',
-    summary:
-      'Accounting for a parts retailer that already runs its sales and purchasing in a desktop system (VMIST). Sales, purchase, and return notes are read from that database every 15 minutes and turned into journals, so the finance team only records costs that happen outside a note.',
-    contributions: [
-      'Built the automatic note reader with a lock so two runs never post the same note twice.',
-      'Built the general journal with drafts, bulk posting, reversals, and corrections, plus the general ledger with running balances.',
-      'Built financial statements, receivable and payable aging per note, VAT recap, and tax invoices with invoice numbers imported from Coretax.',
-      'Built month-end and year-end closing: sequential period locks, stock pull for cost of goods sold, bank balance checks, and closing entries to retained earnings.',
-      'Built the first-run setup wizard (business profile, chart of accounts import, journal rules, opening balances) and Excel/PDF export on every menu.',
-      'Merged the module into Varia Suite so inventory and accounting share one login and sidebar.'
+    client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
+    period: { en: 'Oct to Dec 2026', id: 'Okt sampai Des 2026' },
+    summary: {
+      en: 'Accounting that turns sales and purchase notes from the client\'s desktop system into journals automatically.',
+      id: 'Sistem akuntansi yang otomatis mengubah nota penjualan dan pembelian dari sistem desktop klien menjadi jurnal.'
+    },
+    points: [
+      {
+        en: 'Built the auto journal reader, general journal, and general ledger.',
+        id: 'Membangun pembaca jurnal otomatis, jurnal umum, dan buku besar.'
+      },
+      {
+        en: 'Built financial reports, receivables and payables aging, and tax invoices.',
+        id: 'Membangun laporan keuangan, umur piutang dan hutang, serta faktur pajak.'
+      },
+      {
+        en: 'Built month-end and year-end closing.',
+        id: 'Membangun tutup buku bulanan dan tahunan.'
+      }
     ],
-    stack: ['Laravel 12', 'PHP 8.2', 'SQL Server', 'Alpine.js', 'Tailwind CSS'],
+    stack: ['Laravel', 'SQL Server', 'Alpine.js', 'Tailwind CSS'],
     images: [
-      { src: '/images/projects/varia-accounting-ringkasan.webp', alt: 'Varia Motor Accounting financial summary', kind: 'desktop', caption: 'Financial summary. Client figures are blurred.' },
-      { src: '/images/projects/varia-accounting-buku-besar.webp', alt: 'Varia Motor Accounting general ledger', kind: 'desktop', caption: 'General ledger' }
+      { src: '/images/projects/varia-accounting-ringkasan.webp', kind: 'desktop' },
+      { src: '/images/projects/varia-accounting-buku-besar.webp', kind: 'desktop' }
     ]
   },
   {
     id: 'varia-inventory',
-    title: 'Varia Inventory and Mobile Stock Opname (PWA)',
-    client: 'Varia Motor, motorcycle parts retail',
-    period: 'Aug to Nov 2026',
-    role: 'Full Stack Developer',
-    summary:
-      'A web back office on top of the client\'s existing database for stock, warehouses, transfers, and returns, with a phone app (PWA) that staff use to count stock by scanning barcodes.',
-    contributions: [
-      'Built the stock opname flow: count sessions per staff account, barcode scanning with the phone camera, admin review, recount requests, and posting adjustments to stock.',
-      'Made the PWA usable on a shaky connection: offline state, push notifications, and a guard so two sessions cannot cut the same stock twice.',
-      'Added a circuit breaker for the client database connection so closing a session does not time out when their server drops.',
-      'Built warehouse and region transfers, purchase and sales returns, master data, user roles, and an activity log with change details.',
-      'Printed outputs for adjustment proofs and recount reports, and unified every export to XLSX.'
+    title: { en: 'Varia Inventory and Stock Opname PWA', id: 'Varia Inventori dan Stock Opname PWA' },
+    client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
+    period: { en: 'Aug to Nov 2026', id: 'Agu sampai Nov 2026' },
+    summary: {
+      en: 'Web back office for stock and warehouses, plus a phone app (PWA) for counting stock by scanning barcodes.',
+      id: 'Back office web untuk stok dan gudang, plus aplikasi HP (PWA) untuk menghitung stok dengan scan barcode.'
+    },
+    points: [
+      {
+        en: 'Built the stock opname flow: scan, review, recount, and post adjustments.',
+        id: 'Membangun alur stock opname: scan, review, hitung ulang, dan posting penyesuaian.'
+      },
+      {
+        en: 'Added offline state and push notifications to the PWA.',
+        id: 'Menambahkan mode offline dan push notification di PWA.'
+      },
+      {
+        en: 'Built warehouse transfers, returns, user roles, and activity logs.',
+        id: 'Membangun pindah gudang, retur, hak akses pengguna, dan log aktivitas.'
+      }
     ],
-    stack: ['Laravel 12', 'PHP 8.2', 'SQL Server', 'Alpine.js', 'Tailwind CSS', 'PWA'],
+    stack: ['Laravel', 'SQL Server', 'Alpine.js', 'PWA'],
     images: [
-      { src: '/images/projects/varia-inventori-dashboard.webp', alt: 'Varia inventory dashboard', kind: 'desktop', caption: 'Back office dashboard. Client figures are blurred.' },
-      { src: '/images/projects/varia-opname-mobile.webp', alt: 'Stock opname home on a phone', kind: 'mobile', caption: 'Stock opname on the phone' },
-      { src: '/images/projects/varia-stok-mobile.webp', alt: 'Stock list on a phone', kind: 'mobile', caption: 'Stock list' }
+      { src: '/images/projects/varia-inventori-dashboard.webp', kind: 'desktop' },
+      { src: '/images/projects/varia-opname-mobile.webp', kind: 'mobile' },
+      { src: '/images/projects/varia-stok-mobile.webp', kind: 'mobile' }
     ]
   },
   {
     id: 'xymart',
     title: 'XYMart User App',
-    client: 'XYMart, grocery retail and delivery',
-    period: 'Jul to Aug 2026',
-    role: 'Mobile Developer (Flutter)',
-    summary:
-      'The customer app for XYMart: browse store shelves, check out, pay, and follow the order until the driver arrives. I worked on the v2 redesign, turning new designs into screens and wiring them to the backend.',
-    contributions: [
-      'Built the guest role so people can browse before signing up, plus the new bottom navigation.',
-      'Built phone number login with OTP, email verification for sign-ups without a phone, and the forgot-password OTP flow.',
-      'Built ID card verification (upload, preview, retake, pending, approved, rejected) for age-restricted items.',
-      'Reworked delivery addresses with a map pin and the current location as the default when no address is saved.',
-      'Built payment screens for debit cards and e-wallets, payment timeout and failure pages, order status, and invoices.',
-      'Integrated banner management, maintenance mode, and the Terms and Privacy pages.'
+    client: { en: 'Grocery retail and delivery', id: 'Ritel dan pesan antar kebutuhan harian' },
+    period: { en: 'Jul to Aug 2026', id: 'Jul sampai Agu 2026' },
+    summary: {
+      en: 'Customer app for shopping, paying, and tracking orders. I worked on the v2 redesign and backend integration.',
+      id: 'Aplikasi pelanggan untuk belanja, bayar, dan lacak pesanan. Saya mengerjakan redesign v2 dan integrasi backend.'
+    },
+    points: [
+      {
+        en: 'Built guest mode, phone number login with OTP, and ID card verification.',
+        id: 'Membangun mode tamu, login nomor HP dengan OTP, dan verifikasi KTP.'
+      },
+      {
+        en: 'Reworked delivery addresses with a map pin.',
+        id: 'Merombak alamat pengiriman dengan pin peta.'
+      },
+      {
+        en: 'Built payment, order status, and invoice screens.',
+        id: 'Membangun halaman pembayaran, status pesanan, dan invoice.'
+      }
     ],
-    stack: ['Flutter', 'Dart', 'GetX', 'Firebase Cloud Messaging', 'Google Maps', 'REST API'],
+    stack: ['Flutter', 'Dart', 'GetX', 'Firebase', 'Google Maps'],
     images: []
   }
 ]
@@ -99,8 +128,10 @@ export const projects = [
   {
     title: 'Website Ruang Karya MAN 1 Gresik',
     category: 'web',
-    description:
-      'Built a web-based marketplace platform for promoting and selling student-produced furniture, fashion products, and handicrafts, with dedicated features for customers and administrators.',
+    description: {
+      en: 'Marketplace for selling student-made furniture, fashion, and handicrafts, with customer and admin features.',
+      id: 'Marketplace untuk menjual furnitur, fashion, dan kerajinan karya siswa, dengan fitur pelanggan dan admin.'
+    },
     tools: ['Laravel', 'MVC', 'MySQL'],
     image: '/images/ruangkarya.jpeg',
     links: [
@@ -110,8 +141,10 @@ export const projects = [
   {
     title: 'MONY, UI/UX Design',
     category: 'uiux',
-    description:
-      'Created UI/UX designs for a pawn-based savings and loan cooperative application, focusing on intuitive workflows for both members and administrators.',
+    description: {
+      en: 'UI/UX design for a pawn-based savings and loan cooperative app, for members and administrators.',
+      id: 'Desain UI/UX aplikasi koperasi simpan pinjam berbasis gadai, untuk anggota dan admin.'
+    },
     tools: ['Figma'],
     image: '/images/monyuiux.png',
     links: [
@@ -119,22 +152,26 @@ export const projects = [
     ]
   },
   {
-    title: 'MONY, Savings and Loan Cooperative App',
+    title: 'MONY, Savings and Loan App',
     category: 'mobile',
-    description:
-      'Developed a mobile application for a pawn-based savings and loan cooperative, enabling members to access financial services and administrators to manage cooperative operations through a structured MVVM architecture.',
+    description: {
+      en: 'Mobile app for a pawn-based savings and loan cooperative, built with an MVVM architecture.',
+      id: 'Aplikasi mobile koperasi simpan pinjam berbasis gadai, dibangun dengan arsitektur MVVM.'
+    },
     tools: ['Flutter', 'MVVM'],
     image: '/images/monymobile.png',
     links: [
-      { label: 'Download APK', href: 'https://www.mediafire.com/file/us26zx00zfbop3d/app-release.apk/file' },
+      { label: 'APK', href: 'https://www.mediafire.com/file/us26zx00zfbop3d/app-release.apk/file' },
       { label: 'GitHub', href: 'https://github.com/safiracn/MONY-APLIKASISIMPANPINJAMBERBASISGADAI.git' }
     ]
   },
   {
     title: 'Cloud Service Usage Impact Analysis',
     category: 'data',
-    description:
-      'Conducted descriptive and inferential statistical analysis using Jamovi, testing 5 methods including regression, chi-square, t-test, ANOVA, and Mann-Whitney U, then applying SEM-PLS via WarpPLS, finding a significant positive effect of cloud service usage on student academic effectiveness (path coefficient 0.534, p < 0.001, R-squared 0.29).',
+    description: {
+      en: 'Statistical analysis (regression, chi-square, t-test, ANOVA, SEM-PLS) showing cloud service use has a significant positive effect on student academic effectiveness (path coefficient 0.534, p < 0.001).',
+      id: 'Analisis statistik (regresi, chi-square, t-test, ANOVA, SEM-PLS) yang menunjukkan penggunaan layanan cloud berpengaruh positif signifikan pada efektivitas akademik mahasiswa (koefisien jalur 0.534, p < 0.001).'
+    },
     tools: ['Jamovi', 'WarpPLS'],
     image: '/images/statkom.png',
     links: [
@@ -142,10 +179,12 @@ export const projects = [
     ]
   },
   {
-    title: 'LOWONG, Job Platform UI/UX Design',
+    title: 'LOWONG, Job Platform',
     category: 'uiux',
-    description:
-      'Designed a job marketplace platform connecting job seekers and opportunity providers in part-time, freelance, and volunteer categories through a user-friendly and accessible interface.',
+    description: {
+      en: 'UI/UX design for a job platform for part-time, freelance, and volunteer work.',
+      id: 'Desain UI/UX platform lowongan kerja paruh waktu, freelance, dan relawan.'
+    },
     tools: ['Figma'],
     image: '/images/lowong.png',
     links: [
@@ -153,10 +192,12 @@ export const projects = [
     ]
   },
   {
-    title: 'LUNARA (Lancar Usaha Rakyat), UI/UX Design',
+    title: 'LUNARA (Lancar Usaha Rakyat)',
     category: 'uiux',
-    description:
-      'Designed a user-centered interface and user experience for a community business empowerment platform aimed at improving accessibility and usability for small business owners.',
+    description: {
+      en: 'UI/UX design for a platform that helps small business owners grow.',
+      id: 'Desain UI/UX platform untuk membantu pelaku usaha kecil berkembang.'
+    },
     tools: ['Figma'],
     image: '/images/lunara.png',
     links: [
@@ -166,8 +207,10 @@ export const projects = [
   {
     title: 'Lingora, Sign Language Learning App',
     category: 'uiux',
-    description:
-      'Designed a gamified sign language learning app for Samsung Solve for Tomorrow 2026. It uses gesture recognition to give real-time feedback, with structured learning paths and challenges for BISINDO and SIBI.',
+    description: {
+      en: 'Gamified sign language (BISINDO and SIBI) learning app with gesture recognition, for Samsung Solve for Tomorrow 2026.',
+      id: 'Aplikasi belajar bahasa isyarat (BISINDO dan SIBI) bergaya game dengan pengenalan gerakan, untuk Samsung Solve for Tomorrow 2026.'
+    },
     tools: ['Design Thinking', 'Figma'],
     image: '/images/lingora.png',
     links: [
@@ -176,20 +219,24 @@ export const projects = [
     ]
   },
   {
-    title: 'IT Performance Measurement Dashboard, Wowrack Case Study',
+    title: 'IT Performance Dashboard, Wowrack',
     category: 'data',
-    description:
-      'Developed an interactive web-based KPI dashboard for measuring IT performance using Wowrack as the case study. The dashboard applies the IT Balanced Scorecard (IT BSC) framework to visualize key performance indicators across Corporate Contribution, Customer Orientation, Operational Excellence, and Future Orientation.',
+    description: {
+      en: 'KPI dashboard that measures IT performance with the IT Balanced Scorecard framework.',
+      id: 'Dashboard KPI untuk mengukur kinerja TI dengan kerangka IT Balanced Scorecard.'
+    },
     tools: ['Web dashboard', 'IT BSC'],
     image: '/images/pkti.jpeg',
-    links: [{ label: 'Live dashboard', href: 'https://v0-dashboard-deployment-chi.vercel.app/' }]
+    links: [{ label: 'Live', href: 'https://v0-dashboard-deployment-chi.vercel.app/' }]
   },
   {
-    title: 'Information System Project Planning, Ruang Karya MAN 1 Gresik',
+    title: 'Project Planning, Ruang Karya MAN 1 Gresik',
     category: 'pm',
-    description:
-      'Developed a project management plan for the Ruang Karya MAN 1 Gresik e-commerce website: project charter, scope, work breakdown structure (WBS), schedule, budget, risk management, resource planning, and Agile Scrum sprint planning.',
-    tools: ['Agile Scrum', 'Notion', 'Gantt Chart', 'WBS'],
+    description: {
+      en: 'Project plan for an e-commerce website: charter, scope, WBS, schedule, budget, risks, and Scrum sprints.',
+      id: 'Rencana proyek website e-commerce: project charter, ruang lingkup, WBS, jadwal, anggaran, risiko, dan sprint Scrum.'
+    },
+    tools: ['Agile Scrum', 'Notion', 'Gantt Chart'],
     image: '/images/mpsi.png',
     links: [
       { label: 'Report', href: 'https://drive.google.com/file/d/1M0C4SWCxx9QmkhuqT84jNC1Tb4R1xyPn/view?usp=sharing' }

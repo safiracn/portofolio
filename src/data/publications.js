@@ -1,16 +1,16 @@
 export const publications = [
   {
-    type: 'Conference Paper',
+    type: { en: 'Conference paper', id: 'Prosiding' },
     title: 'Aplikasi Mobile Layanan Gadai Koperasi Simpan Pinjam Menggunakan Metode Extreme Programming',
     source: 'Prosiding Seminar Nasional Teknologi dan Sistem Informasi (SITASI)',
-    date: 'Aug 17, 2026',
+    date: { en: 'Aug 17, 2026', id: '17 Agu 2026' },
     href: 'https://sitasi.upnjatim.ac.id/index.php/sitasi/article/view/2848'
   },
   {
-    type: 'Journal Article',
+    type: { en: 'Journal article', id: 'Artikel jurnal' },
     title: 'Pemanfaatan Chatbot Berbasis Learning Analytics Dalam Meningkatkan Kualitas Pembelajaran Digital',
     source: 'Jurnal Profesi Insinyur Universitas Lampung',
-    date: 'Dec 26, 2025',
+    date: { en: 'Dec 26, 2025', id: '26 Des 2025' },
     href: 'https://jpi.eng.unila.ac.id/index.php/ojs/article/view/264'
   }
 ]

@@ -12,15 +12,16 @@ import BackToTop from './components/BackToTop.vue'
 import { profile } from './data/profile'
 
 // Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
-const sectionIds = ['home', 'about', 'experience', 'work', 'writing', 'organization', 'contact']
+const sectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
 
 // Satu menu bisa mewakili beberapa section (`covers`). Hero tidak punya menu.
+// `label` berisi kunci kamus di i18n.js.
 const navSections = [
-  { id: 'about', label: 'About', covers: ['about'] },
-  { id: 'experience', label: 'Experience', covers: ['experience'] },
-  { id: 'work', label: 'Work', covers: ['work', 'writing'] },
-  { id: 'organization', label: 'Organization', covers: ['organization'] },
-  { id: 'contact', label: 'Contact', covers: ['contact'] }
+  { id: 'about', label: 'nav.about', covers: ['about'] },
+  { id: 'experience', label: 'nav.experience', covers: ['experience'] },
+  { id: 'projects', label: 'nav.projects', covers: ['projects', 'publication'] },
+  { id: 'organization', label: 'nav.organization', covers: ['organization'] },
+  { id: 'contact', label: 'nav.contact', covers: ['contact'] }
 ]
 
 const year = new Date().getFullYear()
@@ -90,13 +91,14 @@ onBeforeUnmount(() => {
 <style scoped>
 .footer {
   padding: 28px var(--gutter) 32px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
   text-align: center;
 }
 
 .footer p {
   font-size: 0.85rem;
-  color: var(--ink-3);
+  color: var(--text-3);
 }
 
 /* ruang supaya teks tidak tertutup tombol back to top di HP */
