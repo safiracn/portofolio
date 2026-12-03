@@ -2,6 +2,8 @@
 import { ref, computed } from 'vue'
 import emailjs from '@emailjs/browser'
 import AppIcon from './AppIcon.vue'
+import SectionHeading from './SectionHeading.vue'
+import { contact } from '../data/profile'
 
 // ⚠️ Ambil 3 nilai ini dari dashboard EmailJS kamu:
 // - Service ID   → menu "Email Services" (format: service_xxxxxxx)
@@ -13,14 +15,7 @@ const EMAILJS_SERVICE_ID = 'service_anqcjy9'
 const EMAILJS_TEMPLATE_ID = 'template_gjhp94l'
 const EMAILJS_PUBLIC_KEY = 'LTd367Ms-MOgbLaiR'
 
-const whatsappNumber = '6285859249749'
-const emailAddress = 'firafizua@gmail.com'
-const address =
-  'Jl. Raya Wonoayu, Dsn. Pager RT. 03, RW. 01, Ds. Pagerngumbuk, Kec. Wonoayu, Kab. Sidoarjo, Jawa Timur 61261'
-const mapsLink = 'https://maps.app.goo.gl/d75981oLqx8ihr2RA?g_st=ic'
-
-const mapEmbedSrc =
-  'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3956.355853725231!2d112.6156500745484!3d-7.425813673148017!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zN8KwMjUnMzMuMCJTIDExMsKwMzcnMDUuNiJF!5e0!3m2!1sid!2sid!4v1783490133446!5m2!1sid!2sid'
+const { whatsapp: whatsappNumber, whatsappDisplay, email: emailAddress, address, mapEmbedSrc } = contact
 
 const form = ref({ name: '', email: '', subject: '', message: '' })
 const status = ref('idle')
@@ -67,8 +62,7 @@ async function sendMessage() {
 <template>
   <section id="contact" class="section contact">
     <div class="section-inner">
-      <p class="eyebrow">Contact</p>
-      <h2 class="section-title">Get In Touch</h2>
+      <SectionHeading index="07" eyebrow="Contact" title="Get in touch" />
 
       <div class="contact-grid">
         <!-- LEFT: info -->
@@ -86,7 +80,7 @@ async function sendMessage() {
           >
             <span class="icon-chip chip-whatsapp"><AppIcon brand="whatsapp" :size="20" /></span>
             <span class="card-text">
-              <span class="card-value">+62 858-5924-9749</span>
+              <span class="card-value">{{ whatsappDisplay }}</span>
             </span>
           </a>
 
@@ -321,7 +315,7 @@ async function sendMessage() {
   border: 1px solid var(--border-subtle);
   background: var(--bg-deep);
   color: var(--text-primary);
-  font-family: 'Poppins', sans-serif;
+  font-family: inherit;
   font-size: 0.9rem;
   resize: vertical;
   transition: border-color 0.2s ease;

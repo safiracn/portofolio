@@ -62,7 +62,7 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', moveIndicator)
   nextTick(moveIndicator)
-  // lebar link berubah setelah font Poppins selesai dimuat
+  // lebar link berubah setelah web font selesai dimuat
   if (document.fonts) document.fonts.ready.then(moveIndicator)
 })
 
@@ -74,6 +74,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="nav" :class="{ scrolled: scrolled || isOpen }">
+    <span class="progress" aria-hidden="true"></span>
     <div class="nav-inner">
       <span class="nav-spacer" aria-hidden="true"></span>
 
@@ -167,6 +168,32 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: var(--border-subtle);
   box-shadow: 0 10px 30px -24px rgba(15, 27, 61, 0.5);
+}
+
+/* Garis progres baca di bawah navbar. Digerakkan murni oleh CSS scroll-driven
+   animation; browser yang belum mendukung cukup tidak menampilkannya. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue-accent), var(--cyan-accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes progress-grow {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* 3 kolom: spacer | menu (tengah) | tombol (kanan) */

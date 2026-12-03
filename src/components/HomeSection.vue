@@ -1,24 +1,27 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { profile, socials } from '../data/profile'
+import { projects } from '../data/projects'
+import { organizations, committees } from '../data/experience'
 
 function scrollTo(id) {
   const el = document.getElementById(id)
   if (el) el.scrollIntoView({ behavior: 'smooth' })
 }
 
-// Teks yang bergantian diketik di bawah nama
-const roles = ['Data Analytics Enthusiast', 'Fullstack Developer']
+const roles = profile.roles
 
+// Angka dihitung dari data, jadi ikut bertambah saat project / kegiatan baru ditambahkan
 const stats = [
-  { target: 10, suffix: '+', label: 'Projects Built', href: 'projects', icon: 'code' },
-  { target: 15, suffix: '+', label: 'Non-Academic Experiences', href: 'organization', icon: 'award' }
-]
-
-const socials = [
-  { brand: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/safiracn' },
-  { brand: 'github', label: 'GitHub', href: 'https://github.com/safiracn' },
-  { label: 'Instagram', href: 'https://www.instagram.com/safiracn_', image: '/images/ig.webp' }
+  { target: projects.length, suffix: '', label: 'Projects Built', href: 'projects', icon: 'code' },
+  {
+    target: organizations.length + committees.length,
+    suffix: '',
+    label: 'Non-Academic Experiences',
+    href: 'organization',
+    icon: 'award'
+  }
 ]
 
 const typed = ref('')
@@ -145,7 +148,7 @@ onBeforeUnmount(() => {
         <p class="eyebrow hero-eyebrow reveal" style="--d: 0.05s">Welcome to my portfolio</p>
 
         <h1 class="hero-name reveal" style="--d: 0.15s">
-          Safira <span class="name-accent">Choirun Nisa'</span>
+          {{ profile.firstName }} <span class="name-accent">{{ profile.lastName }}</span>
         </h1>
 
         <p class="hero-typed reveal" style="--d: 0.25s" aria-live="polite">
@@ -153,12 +156,11 @@ onBeforeUnmount(() => {
         </p>
 
         <p class="hero-role reveal" style="--d: 0.35s">
-          Information Systems student turning data into clear insights and ideas into reliable applications.
+          {{ profile.tagline }}
         </p>
 
         <div class="hero-actions reveal" style="--d: 0.45s">
-          <!-- NOTE: replace the href below with the actual path to your CV file -->
-          <a class="btn btn-primary" href="/cv/cv.pdf" download>
+          <a class="btn btn-primary" :href="profile.cv" download>
             <AppIcon name="download" :size="18" />
             Download CV
           </a>
@@ -203,7 +205,7 @@ onBeforeUnmount(() => {
         <div class="photo-blob" aria-hidden="true"></div>
         <div class="photo-blob-soft" aria-hidden="true"></div>
 
-        <img class="hero-photo" src="/images/foto.png" alt="Safira Choirun Nisa'" />
+        <img class="hero-photo" :src="profile.photo" :alt="profile.fullName" />
 
         <a
           ref="badgeEl"
@@ -212,7 +214,7 @@ onBeforeUnmount(() => {
           @click.prevent="scrollTo('contact')"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-copy">Open for <strong>Data Analyst Internship</strong></span>
+          <span class="status-copy">{{ profile.status.label }} <strong>{{ profile.status.highlight }}</strong></span>
           <span class="status-cta" aria-hidden="true"><AppIcon name="arrowupright" :size="13" /></span>
         </a>
       </div>
@@ -226,6 +228,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero {
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-deep) 100%);
 }

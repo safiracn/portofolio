@@ -1,31 +1,7 @@
 <script setup>
 import { ref } from 'vue'
-
-const education = [
-  {
-    school: 'Universitas Pembangunan Nasional "Veteran" Jawa Timur',
-    degree: 'Bachelor of Information Systems, Faculty of Computer Science',
-    meta: 'GPA 3.89 / 4.00',
-    location: 'Surabaya, Indonesia',
-    period: 'August 2024 — Present',
-    current: true,
-    // Taruh file logo di folder "public/images/upn.png" pada project Vite-mu,
-    // baru path "/images/upn.png" ini akan berhasil dimuat
-    logo: '/images/upn.png',
-    initials: 'UPN'
-  },
-  {
-    school: 'SMAN 1 Wonoayu',
-    degree: 'Science and Mathematics Major',
-    meta: null,
-    location: 'Sidoarjo, Indonesia',
-    period: 'June 2021 — June 2024',
-    current: false,
-    // Sama, taruh di "public/images/smanwonoayu.png"
-    logo: '/images/smaniwa.png',
-    initials: 'SMA'
-  }
-]
+import SectionHeading from './SectionHeading.vue'
+import { education } from '../data/education'
 
 // Menyimpan status error tiap logo, supaya kalau link gambar gagal load
 // otomatis fallback ke inisial (bukan gambar rusak / broken icon)
@@ -39,16 +15,16 @@ function handleLogoError(i) {
 <template>
   <section id="education" class="section education">
     <div class="section-inner">
-      <p class="eyebrow">Education</p>
-      <h2 class="section-title">Academic journey</h2>
+      <SectionHeading index="02" eyebrow="Education" title="Academic journey" />
 
-      <div class="timeline">
+      <div class="timeline stagger">
         <div class="timeline-line" aria-hidden="true"></div>
 
         <div
           v-for="(item, i) in education"
           :key="item.school"
           class="timeline-item"
+          :style="{ '--i': i }"
         >
           <div class="timeline-marker" :class="{ current: item.current }">
             <span class="marker-dot"></span>

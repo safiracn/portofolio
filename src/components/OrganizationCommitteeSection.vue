@@ -1,82 +1,87 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import SectionHeading from './SectionHeading.vue'
+import { organizations, committees } from '../data/experience'
 
-const activeTab = ref('organisasi')
-
-// Isi `images` dengan path foto (string), taruh file-nya di public/images/
-// Kosongkan jadi null kalau belum ada -> otomatis jadi placeholder rapi
-const organisasi = [
-  {
-    name: 'Information System Community (ISCOM)',
-    role: 'Secretary 2',
-    images: '/images/iscom.jpeg'
-  },
-  {
-    name: 'Veteran Robotic (VETRO)',
-    role: 'Member',
-    images: '/images/vetro.jpeg'
-  },
-  {
-    name: 'HIMASIFO UPN "Veteran" Jawa Timur',
-    role: 'Staff of Advocacy & Student Welfare Department',
-    images: '/images/hima.jpeg'
-  }
+const tabs = [
+  { key: 'organization', label: 'Organization', items: organizations },
+  { key: 'committee', label: 'Committee', items: committees }
 ]
 
-const kepanitiaan = [
-  { name: 'Aksi Belajar Program', role: 'Teaching Staff', images: '/images/aksibelajar.jpeg' },
-  { name: 'GRADASI (Gabungan Rangkaian Pengkaderan Sistem Informasi) 2025', role: 'Event Division Member & Master of Ceremony, Pekan Serasi / Puncak Pengkaderan Sistem Informasi (PENSI) Day 1', images: '/images/gradasi.jpeg' },
-  { name: 'SICERIA (Sistem Informasi Cerdas dan Peduli Anak) 2025', role: 'Head of Event Division', images: '/images/siceria.jpeg' },
-  { name: 'Forbasi (Forum Mahasiswa Baru Sistem Informasi) 2025', role: 'Presenter', images: '/images/forbasi.jpeg' },
-  { name: 'SITASI (Seminar Nasional dan Teknologi Sistem Informasi) Bela Negara 2025', role: 'Event Division Member', images: '/images/sitasi.jpeg' },
-  { name: 'Open Talk of the Information Systems Department and the Faculty of Computer Science', role: 'Moderator & Event Division Member', images: '/images/opentalk.jpeg' },
-  { name: 'Information Systems Dies Natalis 2025', role: 'Event Division Member', images: '/images/disnat.jpeg' },
-  { name: 'Islamic Education Final Project', role: 'Project Leader & Presenter', images: '/images/agama.jpeg' },
-  { name: 'Sosialisasi Informasi dan Arahan Persiapan Skripsi (SIAPS) 2025', role: 'Moderator & Master of Ceremony', images: '/images/siaps.jpeg' },
-  { name: 'Blood Donation Program', role: 'Event Division Member', images: '/images/dondar.jpeg' },
-  { name: 'Ramadhan Berbagi Bersama Sistem Informasi (RADIASI)', role: 'Head of Event Division', images: '/images/radiasi.jpeg' },
-  { name: 'Information Systems Department Student Election (PEMIRA)', role: 'Public Relations Member', images: '/images/pemira.jpeg' },
-  { name: 'Aktif Berkarya Bersama Hima (AKSA) 2025', role: 'Master of Ceremony', images: '/images/aksa.jpeg' },
-  { name: 'ISMURF (Information System Make Unity Relationship Forever)', role: 'Fundraising Division Member', images: '/images/ismurf.jpeg' },
-  { name: 'Choir — SMAN 1 Wonoayu', role: 'Member', images: '/images/padus.jpeg' }
-]
+const activeTab = ref('organization')
+const showAll = ref(false)
+
+// Daftar panjang diringkas dulu supaya halaman tidak terlalu panjang
+const PREVIEW = 6
+
+const current = computed(() => tabs.find((t) => t.key === activeTab.value).items)
+const visible = computed(() => (showAll.value ? current.value : current.value.slice(0, PREVIEW)))
+
+function selectTab(key) {
+  activeTab.value = key
+  showAll.value = false
+}
 </script>
 
 <template>
   <section id="organization" class="section org-committee">
     <div class="section-inner">
-      <p class="eyebrow">Organization &amp; Committee</p>
-      <h2 class="section-title">Beyond the classroom</h2>
+      <SectionHeading index="06" eyebrow="Organization & Committee" title="Beyond the classroom" />
 
-      <div class="tab-switch">
-        <button class="tab-btn" :class="{ active: activeTab === 'organisasi' }" @click="activeTab = 'organisasi'">
-          Organization
-        </button>
-        <button class="tab-btn" :class="{ active: activeTab === 'kepanitiaan' }" @click="activeTab = 'kepanitiaan'">
-          Committee
+      <div class="tab-switch" role="tablist" aria-label="Experience type">
+        <button
+          v-for="t in tabs"
+          :key="t.key"
+          class="tab-btn"
+          :class="{ active: activeTab === t.key }"
+          role="tab"
+          :aria-selected="activeTab === t.key"
+          @click="selectTab(t.key)"
+        >
+          {{ t.label }}
+          <span class="tab-count">{{ t.items.length }}</span>
         </button>
       </div>
 
-      <div v-show="activeTab === 'organisasi'" class="card-grid">
-        <article v-for="o in organisasi" :key="o.name" class="oc-card">
+      <!-- :key membuat kartu dibuat ulang saat ganti tab, jadi animasi .stagger diputar lagi -->
+      <div :key="activeTab" class="card-grid stagger">
+        <article
+          v-for="(item, i) in visible"
+          :key="item.name"
+          v-spotlight
+          class="oc-card"
+          :style="{ '--i': i % PREVIEW }"
+        >
           <div class="photo-frame">
-            <img v-if="o.images" :src="o.images" :alt="o.name" />
+            <img v-if="item.image" :src="item.image" :alt="item.name" loading="lazy" />
             <div v-else class="photo-placeholder"><span>Photo</span></div>
           </div>
-          <h3 class="oc-name">{{ o.name }}</h3>
-          <p class="oc-role">{{ o.role }}</p>
+          <div class="oc-body">
+            <h3 class="oc-name">{{ item.name }}</h3>
+            <p class="oc-role">{{ item.role }}</p>
+          </div>
         </article>
       </div>
 
-      <div v-show="activeTab === 'kepanitiaan'" class="card-grid">
-        <article v-for="c in kepanitiaan" :key="c.name" class="oc-card">
-          <div class="photo-frame">
-            <img v-if="c.images" :src="c.images" :alt="c.name" />
-            <div v-else class="photo-placeholder"><span>Photo</span></div>
-          </div>
-          <h3 class="oc-name">{{ c.name }}</h3>
-          <p class="oc-role">{{ c.role }}</p>
-        </article>
+      <div v-if="current.length > PREVIEW" class="more-wrap">
+        <button class="more-btn" :aria-expanded="showAll" @click="showAll = !showAll">
+          {{ showAll ? 'Show less' : `Show all ${current.length}` }}
+          <svg
+            class="more-chevron"
+            :class="{ up: showAll }"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
       </div>
     </div>
   </section>
@@ -90,11 +95,14 @@ const kepanitiaan = [
   border-radius: 999px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  margin-bottom: 36px;
+  margin-bottom: 32px;
 }
 
 .tab-btn {
-  padding: 10px 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
@@ -106,8 +114,27 @@ const kepanitiaan = [
   font-family: inherit;
 }
 
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
 .tab-btn.active {
   background: var(--blue-accent);
+  color: var(--on-accent);
+}
+
+.tab-count {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-elevated-2);
+  color: var(--blue-accent);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.tab-btn.active .tab-count {
+  background: rgba(255, 255, 255, 0.22);
   color: var(--on-accent);
 }
 
@@ -122,19 +149,21 @@ const kepanitiaan = [
   flex-direction: column;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .oc-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-glow);
 }
 
 .photo-frame {
   width: 100%;
   aspect-ratio: 16 / 10;
+  overflow: hidden;
   background: var(--bg-elevated);
 }
 
@@ -142,6 +171,11 @@ const kepanitiaan = [
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.oc-card:hover .photo-frame img {
+  transform: scale(1.06);
 }
 
 .photo-placeholder {
@@ -158,16 +192,65 @@ const kepanitiaan = [
   color: var(--text-muted);
 }
 
+.oc-body {
+  padding: 18px 20px 20px;
+}
+
 .oc-name {
   font-size: 0.96rem;
-  font-weight: 600;
-  padding: 18px 20px 4px;
+  font-weight: 700;
   line-height: 1.4;
+  margin-bottom: 6px;
 }
 
 .oc-role {
   font-size: 0.82rem;
-  color: var(--text-secondary);
-  padding: 0 20px 20px;
+  line-height: 1.55;
+  color: var(--blue-accent-soft);
+  font-weight: 500;
+}
+
+.more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.more-btn:hover {
+  border-color: var(--blue-accent);
+  color: var(--blue-accent);
+  transform: translateY(-2px);
+}
+
+.more-chevron {
+  transition: transform 0.3s ease;
+}
+
+.more-chevron.up {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-card,
+  .photo-frame img,
+  .more-chevron {
+    transition: none;
+  }
 }
 </style>

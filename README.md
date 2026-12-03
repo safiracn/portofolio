@@ -35,7 +35,7 @@ This portfolio is built as a single, continuously scrollable page. The navigatio
 - **[Devicon](https://devicon.dev/) & [Iconify (Logos collection)](https://icon-sets.iconify.design/logos/)** — official brand logos used throughout the site
 - **[Lucide](https://lucide.dev/)** — outline icons for UI elements
 - Plain CSS with custom properties (design tokens) for a consistent dark, blue-toned theme
-- No database — all content is defined directly within the Vue components
+- Content (projects, experience, skills, etc.) lives in `src/data/`, separate from the components
 
 ## Getting Started
 
@@ -86,6 +86,11 @@ src/
     PublicationBlogSection.vue
     OrganizationCommitteeSection.vue
     ContactSection.vue
+    SectionHeading.vue             -> numbered section title
+    ToolMarquee.vue                -> scrolling strip of tools
+  data/                            -> all portfolio content (edit these to add projects, etc.)
+  directives.js                    -> v-reveal (scroll reveal) and v-spotlight (cursor glow)
+  utils/richText.js                -> renders **bold** text without v-html
   App.vue                          -> assembles all sections, handles scroll-spy navigation
   main.js
   style.css                        -> global design tokens and base styles

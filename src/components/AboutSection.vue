@@ -1,34 +1,29 @@
 <script setup>
 import AppIcon from './AppIcon.vue'
-// Info singkat yang biasanya dicari rekruter (sumber: data di EducationSection)
-const facts = [
-  { icon: 'graduation', label: 'University', value: 'UPN "Veteran" Jawa Timur' },
-  { icon: 'award', label: 'GPA', value: '3.89 / 4.00' },
-  { icon: 'mappin', label: 'Based in', value: 'Surabaya, Indonesia' }
-]
+import SectionHeading from './SectionHeading.vue'
+import { profile } from '../data/profile'
+import { parseBold } from '../utils/richText'
+
+const paragraphs = profile.about.map(parseBold)
 </script>
 
 <template>
   <section id="about" class="section about">
     <div class="section-inner about-inner">
       <div class="about-text">
-        <p class="eyebrow">About</p>
-        <h2 class="section-title">A little about me</h2>
+        <SectionHeading index="01" eyebrow="About" title="A little about me" />
 
         <div class="about-desc">
-          <p>
-            Information Systems student passionate about <strong>data analytics and fullstack development</strong>,
-            with hands-on experience in database systems, application development, and business process analysis.
-          </p>
-          <p>
-            I learn fast and approach every new dataset or tool with curiosity. Through campus organizations and committees,
-            I have sharpened my <strong>communication, teamwork, and problem solving</strong>. My goal is to
-            <strong>turn data into clear insights</strong> and build reliable applications.
+          <p v-for="(parts, i) in paragraphs" :key="i">
+            <template v-for="(part, j) in parts" :key="j">
+              <strong v-if="part.bold">{{ part.text }}</strong>
+              <template v-else>{{ part.text }}</template>
+            </template>
           </p>
         </div>
 
-        <ul class="about-facts">
-          <li v-for="f in facts" :key="f.label" class="fact">
+        <ul class="about-facts stagger">
+          <li v-for="(f, i) in profile.facts" :key="f.label" v-spotlight class="fact" :style="{ '--i': i }">
             <span class="fact-icon"><AppIcon :name="f.icon" :size="18" /></span>
             <span class="fact-text">
               <small>{{ f.label }}</small>
@@ -47,8 +42,7 @@ const facts = [
         </div>
           
         <div class="photo-placeholder">
-          <span></span>
-          <img src="/images/foto.png" alt="Safira Choirun Nisa'" />
+          <img :src="profile.photo" :alt="profile.fullName" />
         </div>
       </div>
     </div>

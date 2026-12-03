@@ -43,6 +43,11 @@
   --cat-desktop: #c2410c;
   --cat-pm: #047857;
 
+  /* cahaya kartu yang mengikuti kursor (v-spotlight) */
+  --spot: rgba(47, 91, 234, 0.09);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
   --nav-height: 72px;
 
   color-scheme: light;
@@ -87,6 +92,8 @@
   --cat-desktop: #fdba74;
   --cat-pm: #6ee7b7;
 
+  --spot: rgba(120, 155, 255, 0.13);
+
   color-scheme: dark;
 }
 
@@ -98,12 +105,17 @@ html {
   scroll-behavior: smooth;
 }
 
+/* halaman tidak ikut ter-scroll saat dialog (detail project) terbuka */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: var(--bg-deep);
   color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;
-  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -111,8 +123,8 @@ body {
 }
 
 h1, h2, h3, h4 {
-  font-family: 'Poppins', sans-serif;
   margin: 0;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
@@ -169,10 +181,47 @@ img {
 .reveal-section.is-visible .section-inner > :nth-child(4) { transition-delay: 0.24s; }
 .reveal-section.is-visible .section-inner > :nth-child(n + 5) { transition-delay: 0.32s; }
 
+/* Kartu dalam grid ber-class .stagger muncul satu per satu (urutan dari --i).
+   Pakai animation dengan fill "backwards" supaya efek hover kartu tidak ikut tertunda. */
+.reveal-section:not(.is-visible) .stagger > * {
+  opacity: 0;
+}
+
+.reveal-section.is-visible .stagger > * {
+  animation: stagger-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 70ms + 150ms);
+}
+
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* ---- Spotlight (lihat directive v-spotlight di directives.js) ---- */
+.spotlight {
+  position: relative;
+}
+
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 65%);
+}
+
+.spotlight:hover::after {
+  opacity: 1;
+}
+
 /* ---- Shared layout utilities ---- */
 .section {
-  min-height: 100vh;
-  padding: calc(var(--nav-height) + 64px) 8vw 96px;
+  padding: calc(var(--nav-height) + 48px) 8vw 72px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -206,9 +255,10 @@ img {
 }
 
 .section-title {
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
   margin-bottom: 40px;
 }
 

@@ -1,48 +1,23 @@
 <script setup>
-const publications = [
-  {
-    type: 'Conference Paper',
-    title: 'Aplikasi Mobile Layanan Gadai Koperasi Simpan Pinjam Menggunakan Metode Extreme Programming',
-    source: 'Prosiding Seminar Nasional Teknologi dan Sistem Informasi (SITASI)',
-    date: 'Aug 17, 2026',
-    href: 'https://sitasi.upnjatim.ac.id/index.php/sitasi/article/view/2848'
-  },
-  {
-    type: 'Journal Article',
-    title: 'Pemanfaatan Chatbot Berbasis Learning Analytics Dalam Meningkatkan Kualitas Pembelajaran Digital',
-    source: 'Jurnal Profesi Insinyur Universitas Lampung',
-    date: 'Dec 26, 2025',
-    href: 'https://jpi.eng.unila.ac.id/index.php/ojs/article/view/264'
-  }
-]
-
-const blogPosts = [
-  {
-    title:
-      'Mahasiswa Selenggarakan Sosialisasi Moderasi Beragama: Pelajar SMAN 19 Surabaya Tanamkan Sikap Toleransi dalam Keberagaman',
-    href: 'https://www.kompasiana.com/safira110306/684d2c0034777c07b279efe3/mahasiswa-selenggarakan-sosialisasi-moderasi-beragama-pelajar-sman-19-surabaya-tanamkan-sikap-toleransi-di-tengah-keberagaman'
-  },
-  {
-    title:
-      'Peran Strategis Generasi Muda dalam Membangun Indonesia Tanpa Korupsi sebagai Wujud Bela Negara',
-    href: 'https://www.kompasiana.com/safira110306/692d242d34777c56944f5d52/peran-strategis-generasi-muda-dalam-membangun-indonesia-tanpa-korupsi-sebagai-wujud-bela-negara'
-  }
-]
+import AppIcon from './AppIcon.vue'
+import SectionHeading from './SectionHeading.vue'
+import { publications, blogPosts } from '../data/publications'
 </script>
 
 <template>
   <section id="publication" class="section pub-blog">
     <div class="section-inner">
-      <p class="eyebrow">Publication &amp; Blog</p>
-      <h2 class="section-title">Writing &amp; research</h2>
+      <SectionHeading index="05" eyebrow="Publication & Blog" title="Writing & research" />
 
       <!-- Publication -->
       <div class="sub-group">
         <h3 class="sub-title">Publication</h3>
-        <div class="pub-list">
+        <div class="pub-list stagger">
           <a
-            v-for="p in publications"
+            v-for="(p, i) in publications"
             :key="p.href"
+            v-spotlight
+            :style="{ '--i': i }"
             class="pub-card"
             :href="p.href"
             target="_blank"
@@ -55,7 +30,7 @@ const blogPosts = [
               <span class="dot">·</span>
               <span>{{ p.date }}</span>
             </div>
-            <span class="pub-arrow">Read article ↗</span>
+            <span class="pub-arrow">Read article <AppIcon name="arrowupright" :size="14" /></span>
           </a>
         </div>
       </div>
@@ -63,18 +38,20 @@ const blogPosts = [
       <!-- Blog -->
       <div class="sub-group">
         <h3 class="sub-title">Blog</h3>
-        <div class="blog-list">
+        <div class="blog-list stagger">
           <a
-            v-for="b in blogPosts"
+            v-for="(b, i) in blogPosts"
             :key="b.href"
+            v-spotlight
+            :style="{ '--i': i }"
             class="blog-card"
             :href="b.href"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span class="pub-tag">Kompasiana</span>
+            <span class="pub-tag">{{ b.platform }}</span>
             <h4 class="blog-title">{{ b.title }}</h4>
-            <span class="pub-arrow">Read post ↗</span>
+            <span class="pub-arrow">Read post <AppIcon name="arrowupright" :size="14" /></span>
           </a>
         </div>
       </div>
@@ -150,7 +127,16 @@ const blogPosts = [
   font-size: 0.82rem;
   color: var(--text-secondary);
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+.pub-meta span {
+  white-space: nowrap;
+}
+
+.pub-meta span:first-child {
+  white-space: normal;
 }
 
 .dot {
@@ -158,8 +144,22 @@ const blogPosts = [
 }
 
 .pub-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap 0.2s ease;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--blue-accent-soft);
+}
+.pub-card:hover .pub-arrow,
+.blog-card:hover .pub-arrow {
+  gap: 8px;
+}
+
+.pub-list,
+.blog-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
 </style>

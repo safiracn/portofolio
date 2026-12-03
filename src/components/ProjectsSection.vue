@@ -1,120 +1,8 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import AppIcon from './AppIcon.vue'
-
-// Label per kategori (warna badge-nya di CSS .cat-*)
-const categories = {
-  data: { label: 'Data Analytics' },
-  web: { label: 'Web Development' },
-  mobile: { label: 'Mobile App' },
-  uiux: { label: 'UI/UX Design' },
-  desktop: { label: 'Desktop App' },
-  pm: { label: 'Project Management' }
-}
-
-const projects = [
-  {
-    title: 'Website Ruang Karya MAN 1 Gresik',
-    category: 'web',
-    description:
-      'Built a web-based marketplace platform for promoting and selling student-produced furniture, fashion products, and handicrafts, with dedicated features for customers and administrators.',
-    tools: ['Laravel', 'MVC', 'MySQL'],
-    image: '/images/ruangkarya.jpeg',
-    links: [
-      { label: 'GitHub', href: 'https://github.com/safiracn/Website-Ruang-Karya-MAN-1-Gresik---Kelompok-4---Kelas-IV-B.git' }
-    ]
-  },
-  {
-    title: 'MONY - UI/UX Design',
-    category: 'uiux',
-    description:
-      'Created UI/UX designs for a pawn-based savings and loan cooperative application, focusing on intuitive workflows for both members and administrators.',
-    tools: ['Figma'],
-    image: '/images/monyuiux.png',
-    links: [
-      { label: 'Figma', href: 'https://www.figma.com/design/iRhuO0qTkJZssR2fLd7Sut/PEMMOB?node-id=1018-263&t=DfcPkgTPqBAhr0uI-1' }
-    ]
-  },
-  {
-    title: 'MONY - Savings & Loan Cooperative App',
-    category: 'mobile',
-    description:
-      'Developed a mobile application for a pawn-based savings and loan cooperative, enabling members to access financial services and administrators to manage cooperative operations through a structured MVVM architecture.',
-    tools: ['Mobile App', 'Flutter', 'MVVM'],
-    image: '/images/monymobile.png',
-    links: [
-      { label: 'View', href: 'https://www.mediafire.com/file/us26zx00zfbop3d/app-release.apk/file' },
-      { label: 'GitHub', href: 'https://github.com/safiracn/MONY-APLIKASISIMPANPINJAMBERBASISGADAI.git' }
-    ]
-  },
-  {
-    title: 'Cloud Service Usage Impact Analysis',
-    category: 'data',
-    description:
-      'Conducted descriptive and inferential statistical analysis using Jamovi, testing 5 methods including regression, chi-square, t-test, ANOVA, and Mann-Whitney U, then applying SEM-PLS via WarpPLS, finding a significant positive effect of cloud service usage on student academic effectiveness (path coefficient 0.534, p < 0.001, R-squared 0.29).',
-    tools: ['Jamovi', 'WarpPLS'],
-    image: '/images/statkom.png',
-    links: [
-      { label: 'Report', href: 'https://drive.google.com/file/d/1hlx-LT9E8BRIjxeDl8fSRRjFNzx2WDJv/view?usp=sharing' }
-    ]
-  },
-  {
-    title: 'LOWONG - Job Platform · UI/UX Design',
-    category: 'uiux',
-    description:
-      'Designed a job marketplace platform connecting job seekers and opportunity providers in part-time, freelance, and volunteer categories through a user-friendly and accessible interface.',
-    tools: ['Figma'],
-    image: '/images/lowong.png',
-    links: [
-      { label: 'Figma', href: 'https://www.figma.com/design/XEgMmO4qARv9hECYTRGb5V/E-BUSINESS?node-id=1237-4905&t=9zxwbYUEXq30n4sD-1' }
-    ]
-  },
-  {
-    title: 'LUNARA (Lancar Usaha Rakyat) - UI/UX Design',
-    category: 'uiux',
-    description:
-      'Designed a user-centered interface and user experience for a community business empowerment platform aimed at improving accessibility and usability for small business owners.',
-    tools: ['Figma'],
-    image: '/images/lunara.png',
-    links: [
-      { label: 'Figma', href: 'https://www.figma.com/design/SzKMPkJSzmgusf1rWK851N/UI-UX-Lunara_Localscape?node-id=0-1&t=XERhwXfMDUj7WYRU-1' }
-    ]
-  },
-  {
-    title: 'Lingora - Gamified Sign Language Learning App',
-    category: 'uiux',
-    description:
-      'Designed an AI-powered, gamified sign language learning application for Samsung Solve for Tomorrow 2026. The platform leverages gesture recognition technology to provide real-time feedback, structured learning paths, and interactive challenges, supporting inclusive communication through accessible BISINDO and SIBI learning experiences.',
-    tools: ['Design Thinking', 'UI/UX Design'],
-    image: '/images/lingora.png',
-    links: [
-      { label: 'Figma', href: 'https://www.figma.com/design/7RDXzBiiOwW3EM9WPHJjha/SFT-TIM-RAJAWALI?node-id=0-1&t=GZ5L0F2uecI6Cp4I-1' },
-      { label: 'Report', href: 'https://drive.google.com/file/d/1mDK18Z1l-GGuRiU7XLP_BbxdRmuEYL1u/view?usp=sharing' }
-    ]
-  },
-  {
-    title: 'IT Performance Measurement Dashboard - Wowrack Case Study',
-    category: 'data',
-    description:
-      'Developed an interactive web-based KPI dashboard for measuring IT performance using Wowrack as the case study. The dashboard applies the IT Balanced Scorecard (IT BSC) framework to visualize key performance indicators across Corporate Contribution, Customer Orientation, Operational Excellence, and Future Orientation, supporting performance monitoring and strategic decision-making.',
-    tools: ['Website'],
-    image: '/images/pkti.jpeg',
-   links: [
-      { label: 'View', href: 'https://v0-dashboard-deployment-chi.vercel.app/' }
-    ]
-  },
-  {
-    title: 'Information System Project Planning – Ruang Karya MAN 1 Gresik',
-    category: 'pm',
-    description:
-      'Developed a comprehensive project management plan for the Ruang Karya MAN 1 Gresik e-commerce website. The project included project charter development, scope definition, work breakdown structure (WBS), scheduling, budgeting, risk management, resource planning, and Agile Scrum sprint planning to ensure effective project execution from initiation to deployment.',
-    tools: ['Agile Scrum', 'Notion', 'Gantt Chart', 'Project Charter', 'Work Breakdown Structure (WBS)'],
-    image: '/images/mpsi.png',
-    links: [
-      { label: 'Report', href: 'https://drive.google.com/file/d/1M0C4SWCxx9QmkhuqT84jNC1Tb4R1xyPn/view?usp=sharing' }
-    ]
-  },
-]
+import SectionHeading from './SectionHeading.vue'
+import { categories, projects } from '../data/projects'
 
 // Tab filter: "All" + kategori yang benar-benar dipakai, urut sesuai `categories`
 const filters = [
@@ -136,20 +24,33 @@ function countFor(key) {
   return key === 'all' ? projects.length : projects.filter((p) => p.category === key).length
 }
 
-// Deskripsi panjang dipotong 3 baris, bisa dibuka dengan "Read more"
-const LONG_DESC = 170
-const expanded = ref({})
+// Kartu hanya menampilkan beberapa tool; sisanya jadi "+n"
+const MAX_TOOLS = 3
 
-function toggle(title) {
-  expanded.value[title] = !expanded.value[title]
+// Detail project dibuka di <dialog> bawaan browser (Esc, fokus, dan backdrop sudah ditangani)
+const dialogEl = ref(null)
+const selected = ref(null)
+
+async function openProject(p) {
+  selected.value = p
+  await nextTick()
+  dialogEl.value.showModal()
+}
+
+function closeProject() {
+  dialogEl.value.close()
+}
+
+// Klik di area gelap di luar kotak dialog = tutup
+function onDialogClick(e) {
+  if (e.target === dialogEl.value) closeProject()
 }
 </script>
 
 <template>
   <section id="projects" class="section projects">
     <div class="section-inner">
-      <p class="eyebrow">Projects</p>
-      <h2 class="section-title">Things I've built</h2>
+      <SectionHeading index="04" eyebrow="Projects" title="Things I've built" />
 
       <div class="filters" role="tablist" aria-label="Filter projects">
         <button
@@ -166,8 +67,14 @@ function toggle(title) {
         </button>
       </div>
 
-      <TransitionGroup name="card" tag="div" class="projects-grid">
-        <article v-for="p in visibleProjects" :key="p.title" class="project-card">
+      <TransitionGroup name="card" tag="div" class="projects-grid stagger">
+        <article
+          v-for="(p, i) in visibleProjects"
+          :key="p.title"
+          v-spotlight
+          class="project-card"
+          :style="{ '--i': i }"
+        >
           <div class="project-image">
             <img v-if="p.image" :src="p.image" :alt="p.title" loading="lazy" />
             <div v-else class="image-placeholder">
@@ -179,43 +86,77 @@ function toggle(title) {
           </div>
 
           <div class="project-body">
-            <h3 class="project-title">{{ p.title }}</h3>
+            <h3 class="project-title">
+              <!-- tombol ini membentang menutupi seluruh kartu (lihat .card-open::after) -->
+              <button class="card-open" @click="openProject(p)">{{ p.title }}</button>
+            </h3>
 
-            <p class="project-desc" :class="{ clamped: p.description.length > LONG_DESC && !expanded[p.title] }">
-              {{ p.description }}
-            </p>
-            <button
-              v-if="p.description.length > LONG_DESC"
-              class="read-more"
-              @click="toggle(p.title)"
-            >
-              {{ expanded[p.title] ? 'Show less' : 'Read more' }}
-            </button>
+            <p class="project-desc">{{ p.description }}</p>
 
             <div class="card-footer">
               <div class="tool-tags">
-                <span v-for="t in p.tools" :key="t" class="tool-tag">{{ t }}</span>
+                <span v-for="t in p.tools.slice(0, MAX_TOOLS)" :key="t" class="tool-tag">{{ t }}</span>
+                <span v-if="p.tools.length > MAX_TOOLS" class="tool-tag more">
+                  +{{ p.tools.length - MAX_TOOLS }}
+                </span>
               </div>
-
-              <div v-if="p.links.length" class="project-links">
-                <a
-                  v-for="(l, i) in p.links"
-                  :key="l.href"
-                  class="project-link"
-                  :class="{ primary: i === 0 }"
-                  :href="l.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {{ l.label }}
-                  <AppIcon name="external" :size="14" />
-                </a>
-              </div>
+              <span class="view-details" aria-hidden="true">
+                Details <AppIcon name="arrowupright" :size="14" />
+              </span>
             </div>
           </div>
         </article>
       </TransitionGroup>
     </div>
+
+    <dialog
+      ref="dialogEl"
+      class="project-dialog"
+      :aria-label="selected ? selected.title : 'Project details'"
+      @click="onDialogClick"
+      @close="selected = null"
+    >
+      <div v-if="selected" class="dialog-box">
+        <button class="dialog-close" aria-label="Close" @click="closeProject">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+
+        <div class="dialog-image">
+          <img v-if="selected.image" :src="selected.image" :alt="selected.title" />
+        </div>
+
+        <div class="dialog-body">
+          <span class="category-badge static" :class="'cat-' + selected.category">
+            {{ categories[selected.category].label }}
+          </span>
+          <h3 class="dialog-title">{{ selected.title }}</h3>
+          <p class="dialog-desc">{{ selected.description }}</p>
+
+          <h4 class="dialog-label">Tools &amp; methods</h4>
+          <div class="tool-tags">
+            <span v-for="t in selected.tools" :key="t" class="tool-tag">{{ t }}</span>
+          </div>
+
+          <div v-if="selected.links.length" class="project-links">
+            <a
+              v-for="(l, i) in selected.links"
+              :key="l.href"
+              class="project-link"
+              :class="{ primary: i === 0 }"
+              :href="l.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ l.label }}
+              <AppIcon name="external" :size="14" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </section>
 </template>
 
@@ -281,6 +222,7 @@ function toggle(title) {
 }
 
 .project-card {
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
@@ -370,6 +312,7 @@ function toggle(title) {
 
 .project-title {
   font-size: 1.08rem;
+  letter-spacing: -0.01em;
   font-weight: 700;
   line-height: 1.4;
   margin-bottom: 10px;
@@ -380,13 +323,38 @@ function toggle(title) {
   color: var(--blue-accent);
 }
 
+.card-open {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* bentangkan area klik tombol judul ke seluruh kartu */
+.card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+.card-open:focus-visible {
+  outline: none;
+}
+
+.card-open:focus-visible::after {
+  outline: 2px solid var(--blue-accent);
+  outline-offset: 3px;
+}
+
 .project-desc {
   font-size: 0.88rem;
   line-height: 1.7;
   color: var(--text-secondary);
-}
-
-.project-desc.clamped {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -394,26 +362,28 @@ function toggle(title) {
   overflow: hidden;
 }
 
-.read-more {
-  align-self: flex-start;
-  margin-top: 6px;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--blue-accent);
-  cursor: pointer;
-}
-
-.read-more:hover {
-  text-decoration: underline;
-}
-
 .card-footer {
   margin-top: auto;
   padding-top: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.view-details {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--blue-accent);
+  transition: gap 0.2s ease;
+}
+
+.project-card:hover .view-details {
+  gap: 8px;
 }
 
 .tool-tags {
@@ -432,12 +402,16 @@ function toggle(title) {
   color: var(--text-secondary);
 }
 
+.tool-tag.more {
+  color: var(--blue-accent);
+}
+
 .project-links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
-  padding-top: 18px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -471,13 +445,12 @@ function toggle(title) {
   color: var(--on-accent);
 }
 
-/* ---------- Filter transition ---------- */
-.card-enter-active,
+/* ---------- Filter transition ----------
+   Kartu yang masuk memakai animasi .stagger (style.css); di sini hanya keluar + geser. */
 .card-leave-active {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.card-enter-from,
 .card-leave-to {
   opacity: 0;
   transform: translateY(16px) scale(0.98);
@@ -492,7 +465,113 @@ function toggle(title) {
   transition: transform 0.35s ease;
 }
 
+/* ---------- Detail dialog ---------- */
+.project-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 40px 80px -30px rgba(5, 12, 35, 0.55);
+  overflow: auto;
+}
+
+.project-dialog[open] {
+  animation: dialog-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-dialog::backdrop {
+  background: rgba(7, 13, 28, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.dialog-box {
+  position: relative;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dialog-close:hover {
+  color: var(--blue-accent);
+  transform: rotate(90deg);
+}
+
+.dialog-image {
+  display: flex;
+  justify-content: center;
+  background: var(--bg-elevated);
+}
+
+/* gambar tampil utuh (tidak terpotong), dibatasi tingginya supaya teks tetap terlihat */
+.dialog-image img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+}
+
+.dialog-body {
+  padding: 26px 32px 32px;
+}
+
+.category-badge.static {
+  position: static;
+  display: inline-block;
+  box-shadow: none;
+  background: var(--bg-elevated);
+}
+
+.dialog-title {
+  margin: 14px 0 12px;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.dialog-desc {
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.dialog-label {
+  margin: 24px 0 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+
 @media (max-width: 640px) {
+  .dialog-body {
+    padding: 20px 20px 24px;
+  }
+
   .filters {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -514,10 +593,13 @@ function toggle(title) {
 @media (prefers-reduced-motion: reduce) {
   .project-card,
   .project-image img,
-  .card-enter-active,
   .card-leave-active,
   .card-move {
     transition: none;
+  }
+
+  .project-dialog[open] {
+    animation: none;
   }
 }
 </style>
