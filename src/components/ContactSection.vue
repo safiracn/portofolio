@@ -1,30 +1,17 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import emailjs from '@emailjs/browser'
-import AppIcon from './AppIcon.vue'
-import SectionHeading from './SectionHeading.vue'
 import { contact } from '../data/profile'
 
-// ⚠️ Ambil 3 nilai ini dari dashboard EmailJS kamu:
-// - Service ID   → menu "Email Services" (format: service_xxxxxxx)
-// - Template ID  → menu "Email Templates" (format: template_xxxxxxx)
-// - Public Key   → menu "Account" > "General"
-// Pastikan juga di Email Templates > Settings, field "To Email" sudah diisi
-// firafizua@gmail.com (atau {{to_email}} kalau mau pakai variabel di bawah).
+// Nilai dari dashboard EmailJS (Email Services, Email Templates, Account > General).
+// Public key EmailJS memang dipakai di browser, jadi aman berada di sini.
 const EMAILJS_SERVICE_ID = 'service_anqcjy9'
 const EMAILJS_TEMPLATE_ID = 'template_gjhp94l'
 const EMAILJS_PUBLIC_KEY = 'LTd367Ms-MOgbLaiR'
 
-const { whatsapp: whatsappNumber, whatsappDisplay, email: emailAddress, address, mapEmbedSrc } = contact
-
 const form = ref({ name: '', email: '', subject: '', message: '' })
-const status = ref('idle')
+const status = ref('idle') // idle | sending | success | error
 const errorMessage = ref('')
-
-function scrollToForm() {
-  const el = document.getElementById('contact-form')
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-}
 
 async function sendMessage() {
   if (!form.value.name || !form.value.email || !form.value.message) {
@@ -45,7 +32,7 @@ async function sendMessage() {
         from_email: form.value.email,
         subject: form.value.subject || '(No subject)',
         message: form.value.message,
-        to_email: emailAddress
+        to_email: contact.email
       },
       { publicKey: EMAILJS_PUBLIC_KEY }
     )
@@ -60,96 +47,67 @@ async function sendMessage() {
 </script>
 
 <template>
-  <section id="contact" class="section contact">
-    <div class="section-inner">
-      <SectionHeading index="05" eyebrow="Contact" title="Get in touch" />
+  <section id="contact" class="section">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-no">06</span>
+        <h2 class="sec-title">Contact</h2>
+      </header>
 
       <div class="contact-grid">
-        <!-- LEFT: info -->
-        <div class="contact-info">
-          <p class="info-lead">
-            Have a project, internship opportunity, or just want to say hi?
-            Reach out through WhatsApp, or send a message directly using the form.
-          </p>
+        <div class="direct">
+          <p class="invite">Have an internship, a project, or a question about my work? Write to me.</p>
 
-          <a
-            class="contact-card"
-            :href="`https://wa.me/${whatsappNumber}`"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="icon-chip chip-whatsapp"><AppIcon brand="whatsapp" :size="20" /></span>
-            <span class="card-text">
-              <span class="card-value">{{ whatsappDisplay }}</span>
-            </span>
-          </a>
-
-          <a class="contact-card" href="#contact-form" @click.prevent="scrollToForm">
-            <span class="icon-chip chip-email"><AppIcon brand="gmail" :size="20" /></span>
-            <span class="card-text">
-              <span class="card-value">{{ emailAddress }}</span>
-            </span>
-          </a>
-
-          <div class="map-block">
-            <div class="map-block-head">
-              <span class="icon-chip chip-location"><AppIcon name="mappin" :size="20" /></span>
-              <span class="card-text">
-                <span class="card-value address">{{ address }}</span>
-              </span>
+          <dl class="channels">
+            <div>
+              <dt class="label">Email</dt>
+              <dd><a class="link big" :href="'mailto:' + contact.email">{{ contact.email }}</a></dd>
             </div>
-
-            <div class="map-embed">
-              <iframe
-                :src="mapEmbedSrc"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen
-              ></iframe>
+            <div>
+              <dt class="label">WhatsApp</dt>
+              <dd>
+                <a class="link" :href="'https://wa.me/' + contact.whatsapp" target="_blank" rel="noopener noreferrer">
+                  {{ contact.whatsappDisplay }}
+                </a>
+              </dd>
             </div>
-          </div>
+            <div>
+              <dt class="label">Address</dt>
+              <dd class="address">
+                {{ contact.address }}
+                <a class="link" :href="contact.mapsLink" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <!-- RIGHT: form -->
-        <form id="contact-form" class="contact-form" @submit.prevent="sendMessage">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="name">Your Name</label>
-              <input id="name" v-model="form.name" type="text" placeholder="Safira Nisa" required />
-            </div>
-            <div class="form-group">
-              <label for="email">Your Email</label>
-              <input id="email" v-model="form.email" type="email" placeholder="safira@gmail.com" required />
-            </div>
+        <form class="form" novalidate @submit.prevent="sendMessage">
+          <div class="field-row">
+            <label class="field">
+              <span class="label">Your name</span>
+              <input v-model="form.name" type="text" autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span class="label">Your email</span>
+              <input v-model="form.email" type="email" autocomplete="email" required />
+            </label>
           </div>
+          <label class="field">
+            <span class="label">Subject</span>
+            <input v-model="form.subject" type="text" />
+          </label>
+          <label class="field">
+            <span class="label">Message</span>
+            <textarea v-model="form.message" rows="5" required></textarea>
+          </label>
 
-          <div class="form-group">
-            <label for="subject">Subject</label>
-            <input id="subject" v-model="form.subject" type="text" placeholder="Let's collaborate" />
+          <div class="form-foot">
+            <button class="btn" type="submit" :disabled="status === 'sending'">
+              {{ status === 'sending' ? 'Sending...' : 'Send message' }}
+            </button>
+            <p v-if="status === 'success'" class="note ok" role="status">Thank you. Your message has been sent.</p>
+            <p v-if="status === 'error'" class="note err" role="alert">{{ errorMessage }}</p>
           </div>
-
-          <div class="form-group">
-            <label for="message">Message</label>
-            <textarea
-              id="message"
-              v-model="form.message"
-              rows="5"
-              placeholder="Write your message here..."
-              required
-            ></textarea>
-          </div>
-
-          <button class="btn-send" type="submit" :disabled="status === 'sending'">
-            <AppIcon v-if="status !== 'sending'" name="send" :size="17" />
-            {{ status === 'sending' ? 'Sending...' : 'Send Message' }}
-          </button>
-
-          <p v-if="status === 'success'" class="form-status success">
-            Message sent! I'll get back to you soon.
-          </p>
-          <p v-if="status === 'error'" class="form-status error">
-            {{ errorMessage || 'Something went wrong. Please fill all required fields or try again.' }}
-          </p>
         </form>
       </div>
     </div>
@@ -159,222 +117,127 @@ async function sendMessage() {
 <style scoped>
 .contact-grid {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: 48px;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 72px;
 }
 
-.contact-info {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.invite {
+  max-width: 440px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.8rem);
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-.info-lead {
-  font-size: 0.96rem;
-  line-height: 1.8;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
+.channels {
+  display: grid;
+  gap: 22px;
+  margin: 36px 0 0;
 }
 
-.contact-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 22px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+.channels dd {
+  margin: 4px 0 0;
 }
 
-.contact-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--blue-accent);
-  background: var(--bg-elevated);
+.big {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  word-break: break-word;
 }
 
-.icon-chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.chip-whatsapp { background: #25d366; }
-.chip-email { background: #f5f7fb; }
-.chip-location { background: #e63946; }
-
-.card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.card-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--blue-accent-soft);
-}
-
-.card-value {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.card-value.address {
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.map-block {
-  padding: 18px 22px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
-
-.map-block-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.map-embed {
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-}
-
-.map-embed iframe {
-  width: 100%;
-  height: 200px;
-  border: 0;
-  display: block;
-  filter: grayscale(0.15) contrast(1.05);
-}
-
-.map-open-link {
-  display: inline-flex;
-  align-items: center;
+.address {
+  display: grid;
   gap: 6px;
-  margin-top: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--blue-accent-soft);
+  max-width: 420px;
+  font-size: 0.95rem;
+  color: var(--ink-2);
 }
 
-.map-open-link:hover {
-  text-decoration: underline;
+.address .link {
+  justify-self: start;
+  font-size: 0.9rem;
 }
 
-/* RIGHT: form */
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 36px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+/* Form bergaya isian kertas: hanya garis bawah */
+.form {
+  display: grid;
+  gap: 22px;
 }
 
-.form-row {
+.field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 22px;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.field {
+  display: grid;
+  gap: 4px;
 }
 
-.form-group label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.form-group input,
-.form-group textarea {
+.field input,
+.field textarea {
   width: 100%;
-  padding: 12px 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-deep);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9rem;
-  resize: vertical;
-  transition: border-color 0.2s ease;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: var(--blue-accent);
-}
-
-.btn-send {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 13px 32px;
-  border-radius: 999px;
+  padding: 10px 0;
   border: none;
-  background: var(--blue-accent);
-  color: var(--on-accent);
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  border-bottom: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  resize: vertical;
 }
 
-.btn-send:hover:not(:disabled) {
-  background: var(--blue-accent-soft);
-  transform: translateY(-2px);
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
 }
 
-.btn-send:disabled {
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: wait;
 }
 
-.form-status {
-  font-size: 0.85rem;
+.note {
+  font-size: 0.9rem;
   font-weight: 500;
 }
 
-.form-status.success { color: #15803d; }
-.form-status.error { color: #dc2626; }
+.ok {
+  color: #2f7a4b;
+}
+
+.err {
+  color: #b3261e;
+}
+
+:root[data-theme='dark'] .ok {
+  color: #7fd19b;
+}
+
+:root[data-theme='dark'] .err {
+  color: #ff9b93;
+}
 
 @media (max-width: 860px) {
   .contact-grid {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 48px;
   }
 }
 
-@media (max-width: 560px) {
-  .form-row {
+@media (max-width: 520px) {
+  .field-row {
     grid-template-columns: 1fr;
-  }
-  .contact-form {
-    padding: 26px;
   }
 }
 </style>

@@ -81,30 +81,24 @@ onBeforeUnmount(() => {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--bg-surface);
-  color: var(--blue-accent);
-  box-shadow: 0 16px 34px -14px rgba(15, 27, 61, 0.5), 0 0 0 1px var(--border-subtle);
+  background: var(--paper);
+  color: var(--ink);
+  /* bayangan tipis: satu-satunya elemen yang mengambang di atas konten */
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(16px) scale(0.8);
-  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease;
+  transition: opacity 0.25s ease, background 0.2s ease, color 0.2s ease;
 }
 
 .to-top.visible {
   opacity: 1;
   pointer-events: auto;
-  transform: none;
 }
 
 .to-top:hover {
-  background: var(--blue-accent);
-  color: var(--on-accent);
-}
-
-.to-top:focus-visible {
-  outline: 2px solid var(--blue-accent);
-  outline-offset: 3px;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .ring {
@@ -121,31 +115,18 @@ onBeforeUnmount(() => {
   stroke-width: 3;
 }
 
+/* cincin = seberapa jauh halaman sudah dibaca */
 .ring-track {
-  stroke: var(--bg-elevated-2);
+  stroke: var(--rule);
 }
 
 .ring-fill {
-  stroke: var(--blue-accent);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.15s linear, stroke 0.25s ease;
-}
-
-.to-top:hover .ring-track {
-  stroke: rgba(255, 255, 255, 0.25);
-}
-
-.to-top:hover .ring-fill {
-  stroke: #fff;
+  stroke: var(--accent);
+  transition: stroke-dashoffset 0.15s linear;
 }
 
 .arrow {
   position: relative;
-  transition: transform 0.3s ease;
-}
-
-.to-top:hover .arrow {
-  transform: translateY(-3px);
 }
 
 @media (max-width: 480px) {
@@ -159,9 +140,8 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .to-top,
-  .ring-fill,
-  .arrow {
-    transition: opacity 0.2s ease;
+  .ring-fill {
+    transition: none;
   }
 }
 </style>

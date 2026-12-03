@@ -1,6 +1,6 @@
-# Safira Choirun Nisa' — Personal Portfolio
+# Safira Choirun Nisa', Personal Portfolio
 
-A single-page personal portfolio website showcasing my background as an Information Systems student, with a focus on data analytics and fullstack development.
+A single-page portfolio for an Information Systems student and full stack developer: internship work on client back office systems, other projects, writing, campus organizations, and a contact form.
 
 **Live site:** [portofoliosafira.vercel.app](https://portofoliosafira.vercel.app)
 
@@ -10,100 +10,87 @@ A single-page personal portfolio website showcasing my background as an Informat
 
 ---
 
-## About
+## Design
 
-This portfolio is built as a single, continuously scrollable page. The navigation bar automatically highlights the section currently in view, giving visitors a clear sense of where they are without needing to click through multiple pages. It covers my education, technical and soft skills, projects, publications, organizational experience, and a working contact form.
+Editorial, like a printed report: off-white paper, near-black ink, and one deep blue accent. Headings use Newsreader (a serif made for reading), body text uses Plus Jakarta Sans. Every section opens with a thin rule, an italic section number, and a serif title. Motion is limited to hover states. Light and dark themes both work, and the theme follows the visitor's system setting until they switch it.
 
 ## Sections
 
 | Section | Description |
 |---|---|
-| **Home** | Introduction, quick links to download my CV and jump to the About section |
-| **Tools strip** | Scrolling strip of the tools and technologies I use |
-| **About** | Short summary, quick facts, education timeline, soft skills, and languages |
-| **Projects** | A collection of projects with descriptions, tools used, and links to source/design files |
-| **Publication & Blog** | Published research and articles |
-| **Organization & Committee** | Organizational roles and event committee experience |
-| **Contact** | Contact details, an embedded map, and a working message form |
+| **Home** | Name, role, CV download, and links |
+| **01 About** | Summary, quick facts, education, tools, soft skills, and languages |
+| **02 Experience** | Internship at PT. ORDO Teknologi Karya, with links to the projects from it |
+| **03 Selected work** | Four internship case studies with real screenshots, then an index of other projects (opens a detail dialog) |
+| **04 Writing** | Publications and blog posts |
+| **05 Organization and committees** | Organizations with photos, committees as a compact list |
+| **06 Contact** | Email, WhatsApp, address, and a working message form |
 
 ## Tech Stack
 
-- **[Vue 3](https://vuejs.org/)** — Composition API with `<script setup>`
-- **[Vite](https://vitejs.dev/)** — build tool and dev server
-- **[EmailJS](https://www.emailjs.com/)** — sends messages from the contact form directly to my email, with no backend required
-- **[Devicon](https://devicon.dev/) & [Iconify (Logos collection)](https://icon-sets.iconify.design/logos/)** — official brand logos used throughout the site
-- **[Lucide](https://lucide.dev/)** — outline icons for UI elements
-- Plain CSS with custom properties (design tokens) for a consistent dark, blue-toned theme
-- Content (projects, experience, skills, etc.) lives in `src/data/`, separate from the components
+- **[Vue 3](https://vuejs.org/)**, Composition API with `<script setup>`
+- **[Vite](https://vitejs.dev/)** for the dev server and build
+- **[EmailJS](https://www.emailjs.com/)** sends contact form messages to my email with no backend
+- Plain CSS with custom properties for the design tokens
+- Content lives in `src/data/`, separate from the components
+
+## Editing content
+
+| To change | Edit |
+|---|---|
+| Name, intro, facts, links, contact | `src/data/profile.js` |
+| Internship (add the certificate path to `certificate` when it arrives) | `src/data/experience.js` |
+| Organizations and committees | `src/data/experience.js` |
+| Case studies and other projects | `src/data/projects.js` |
+| Tools, soft skills, languages | `src/data/skills.js` |
+| Education | `src/data/education.js` |
+| Publications and blog posts | `src/data/publications.js` |
+
+Project screenshots are in `public/images/projects/`. Screenshots of client systems must have client figures and customer names blurred before they go here.
 
 ## Getting Started
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) 18 or later
-- npm
-
-### Installation
+Requires [Node.js](https://nodejs.org/) 18 or later.
 
 ```bash
-git clone https://github.com/safiracn/<repo-name>.git
-cd <repo-name>
 npm install
+npm run dev      # http://localhost:5173
+npm run build    # output in dist/
 ```
-
-### Run locally
-
-```bash
-npm run dev
-```
-
-The site will be available at `http://localhost:5173`.
-
-### Build for production
-
-```bash
-npm run build
-```
-
-The optimized output will be generated in the `dist/` folder.
 
 ## Deployment
 
-This project is deployed on [Vercel](https://vercel.com/). Vercel automatically detects the Vite configuration, using `npm run build` as the build command and `dist` as the output directory. Any push to the main branch triggers a new deployment.
+Deployed on [Vercel](https://vercel.com/) with `npm run build` and the `dist` output directory. Every push to the main branch triggers a new deployment.
 
 ## Project Structure
 
 ```
 src/
   components/
-    NavBar.vue
-    AppIcon.vue                    -> reusable icon component (UI icons + brand logos)
+    NavBar.vue                     -> section links, active section, theme switch, phone menu
     HomeSection.vue
-    AboutSection.vue               -> intro, education, soft skills, languages
-    ProjectsSection.vue
+    AboutSection.vue
+    ExperienceSection.vue
+    ProjectsSection.vue            -> case studies, project index, detail dialog
     PublicationBlogSection.vue
     OrganizationCommitteeSection.vue
     ContactSection.vue
-    SectionHeading.vue             -> numbered section title
-    ToolMarquee.vue                -> scrolling strip of tools
-    BackToTop.vue                  -> floating back-to-top button with scroll-progress ring
-  data/                            -> all portfolio content (edit these to add projects, etc.)
-  directives.js                    -> v-reveal (scroll reveal) and v-spotlight (cursor glow)
+    BackToTop.vue                  -> floating button with a reading-progress ring
+  data/                            -> all portfolio content
   utils/richText.js                -> renders **bold** text without v-html
-  App.vue                          -> assembles all sections, handles scroll-spy navigation
+  App.vue                          -> page layout, footer, scroll-spy for the nav
   main.js
-  style.css                        -> global design tokens and base styles
+  style.css                        -> design tokens and shared styles
 public/
-  cv/                               -> resume/CV file
-  images/                           -> profile photo, project images, organization photos
+  cv/                              -> CV file
+  images/                          -> photos, project screenshots, organization photos
 ```
 
 ## Contact
 
-Feel free to reach out through the contact form on the website, or connect with me directly:
-
-- **Instagram:** [@safiracn_](https://www.instagram.com/safiracn_)
 - **LinkedIn:** [safiracn](https://www.linkedin.com/in/safiracn)
 - **GitHub:** [@safiracn](https://github.com/safiracn)
+- **Instagram:** [@safiracn_](https://www.instagram.com/safiracn_)
 - **Email:** firafizua@gmail.com
 
 ---

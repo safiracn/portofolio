@@ -48,5 +48,25 @@ export const committees = [
     role: 'Fundraising Division Member',
     image: '/images/ismurf.jpeg'
   },
-  { name: 'Choir — SMAN 1 Wonoayu', role: 'Member', image: '/images/padus.jpeg' }
+  { name: 'Choir, SMAN 1 Wonoayu', role: 'Member', image: '/images/padus.jpeg' }
+]
+
+// Pengalaman kerja. `projects` berisi id dari featuredProjects di projects.js.
+// `certificate`: isi path gambar (mis. '/images/certificates/ordo.jpg') begitu sertifikat keluar.
+export const internships = [
+  {
+    company: 'PT. ORDO Teknologi Karya',
+    role: 'Full Stack Developer Intern',
+    period: '21 Jul to 4 Dec 2026',
+    location: 'Surabaya',
+    description:
+      'A software house that builds back office systems and mobile apps for client businesses. I worked inside client projects from the first ticket to deployment: reading the client\'s flow, building the backend and the screens, testing with the client, and writing the user guides.',
+    highlights: [
+      'Shipped features in four client systems across distribution, accounting, inventory, and grocery retail.',
+      'Worked on top of a client\'s live SQL Server database without breaking the desktop system they already run.',
+      'Wrote test cases and user guides, and turned client feedback into fixes.'
+    ],
+    projects: ['tulus-bahagia', 'varia-accounting', 'varia-inventory', 'xymart'],
+    certificate: null
+  }
 ]

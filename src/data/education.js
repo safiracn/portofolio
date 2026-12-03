@@ -5,7 +5,7 @@ export const education = [
     degree: 'Bachelor of Information Systems, Faculty of Computer Science',
     meta: 'GPA 3.89 / 4.00',
     location: 'Surabaya, Indonesia',
-    period: 'August 2024 — Present',
+    period: 'Aug 2024 to present',
     current: true,
     logo: '/images/upn.png',
     initials: 'UPN'
@@ -15,7 +15,7 @@ export const education = [
     degree: 'Science and Mathematics Major',
     meta: null,
     location: 'Sidoarjo, Indonesia',
-    period: 'June 2021 — June 2024',
+    period: 'Jun 2021 to Jun 2024',
     current: false,
     logo: '/images/smaniwa.png',
     initials: 'SMA'

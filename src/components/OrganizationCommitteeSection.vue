@@ -1,256 +1,138 @@
 <script setup>
-import { ref, computed } from 'vue'
-import SectionHeading from './SectionHeading.vue'
 import { organizations, committees } from '../data/experience'
-
-const tabs = [
-  { key: 'organization', label: 'Organization', items: organizations },
-  { key: 'committee', label: 'Committee', items: committees }
-]
-
-const activeTab = ref('organization')
-const showAll = ref(false)
-
-// Daftar panjang diringkas dulu supaya halaman tidak terlalu panjang
-const PREVIEW = 6
-
-const current = computed(() => tabs.find((t) => t.key === activeTab.value).items)
-const visible = computed(() => (showAll.value ? current.value : current.value.slice(0, PREVIEW)))
-
-function selectTab(key) {
-  activeTab.value = key
-  showAll.value = false
-}
 </script>
 
 <template>
-  <section id="organization" class="section org-committee">
-    <div class="section-inner">
-      <SectionHeading index="04" eyebrow="Organization & Committee" title="Beyond the classroom" />
+  <section id="organization" class="section">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 class="sec-title">Organization and committees</h2>
+        <p class="sec-lede">Campus work outside class, where I practised leading events, speaking, and working in teams.</p>
+      </header>
 
-      <div class="tab-switch" role="tablist" aria-label="Experience type">
-        <button
-          v-for="t in tabs"
-          :key="t.key"
-          class="tab-btn"
-          :class="{ active: activeTab === t.key }"
-          role="tab"
-          :aria-selected="activeTab === t.key"
-          @click="selectTab(t.key)"
-        >
-          {{ t.label }}
-          <span class="tab-count">{{ t.items.length }}</span>
-        </button>
-      </div>
-
-      <!-- :key membuat kartu dibuat ulang saat ganti tab, jadi animasi .stagger diputar lagi -->
-      <div :key="activeTab" class="card-grid stagger">
-        <article
-          v-for="(item, i) in visible"
-          :key="item.name"
-          v-spotlight
-          class="oc-card"
-          :style="{ '--i': i % PREVIEW }"
-        >
-          <div class="photo-frame">
-            <img v-if="item.image" :src="item.image" :alt="item.name" loading="lazy" />
-            <div v-else class="photo-placeholder"><span>Photo</span></div>
+      <!-- Organisasi: sedikit, jadi tampil sebagai foto berketerangan -->
+      <div class="orgs">
+        <figure v-for="o in organizations" :key="o.name" class="org">
+          <div class="org-photo">
+            <img v-if="o.image" :src="o.image" :alt="o.name" loading="lazy" />
           </div>
-          <div class="oc-body">
-            <h3 class="oc-name">{{ item.name }}</h3>
-            <p class="oc-role">{{ item.role }}</p>
-          </div>
-        </article>
+          <figcaption>
+            <strong>{{ o.name }}</strong>
+            <span>{{ o.role }}</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <div v-if="current.length > PREVIEW" class="more-wrap">
-        <button class="more-btn" :aria-expanded="showAll" @click="showAll = !showAll">
-          {{ showAll ? 'Show less' : `Show all ${current.length}` }}
-          <svg
-            class="more-chevron"
-            :class="{ up: showAll }"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-      </div>
+      <!-- Kepanitiaan: banyak, jadi tampil sebagai daftar ringkas -->
+      <h3 class="list-title">Committees</h3>
+      <ul class="committees">
+        <li v-for="c in committees" :key="c.name" class="committee">
+          <img v-if="c.image" :src="c.image" alt="" loading="lazy" class="thumb" />
+          <div>
+            <p class="c-name">{{ c.name }}</p>
+            <p class="c-role">{{ c.role }}</p>
+          </div>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 
 <style scoped>
-.tab-switch {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  margin-bottom: 32px;
-}
-
-.tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-  font-family: inherit;
-}
-
-.tab-btn:hover {
-  color: var(--text-primary);
-}
-
-.tab-btn.active {
-  background: var(--blue-accent);
-  color: var(--on-accent);
-}
-
-.tab-count {
-  min-width: 20px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--bg-elevated-2);
-  color: var(--blue-accent);
-  font-size: 0.72rem;
-  text-align: center;
-}
-
-.tab-btn.active .tab-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--on-accent);
-}
-
-.card-grid {
+.orgs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
 
-.oc-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+.org {
+  margin: 0;
+}
+
+.org-photo {
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
 }
 
-.oc-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-glow);
-}
-
-.photo-frame {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--bg-elevated);
-}
-
-.photo-frame img {
+.org-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
 }
 
-.oc-card:hover .photo-frame img {
-  transform: scale(1.06);
+.org figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
 }
 
-.photo-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px dashed var(--border-strong);
-}
-
-.photo-placeholder span {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.oc-body {
-  padding: 18px 20px 20px;
-}
-
-.oc-name {
-  font-size: 0.96rem;
-  font-weight: 700;
-  line-height: 1.4;
-  margin-bottom: 6px;
-}
-
-.oc-role {
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: var(--blue-accent-soft);
+.org figcaption strong {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
   font-weight: 500;
+  line-height: 1.3;
 }
 
-.more-wrap {
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
+.org figcaption span {
+  font-size: 0.92rem;
+  color: var(--ink-2);
 }
 
-.more-btn {
-  display: inline-flex;
+.list-title {
+  margin: 64px 0 12px;
+  font-size: 1.6rem;
+}
+
+.committees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 48px;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.committee {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 16px;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.86rem;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.thumb {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+}
+
+.c-name {
   font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-.more-btn:hover {
-  border-color: var(--blue-accent);
-  color: var(--blue-accent);
-  transform: translateY(-2px);
+.c-role {
+  font-size: 0.9rem;
 }
 
-.more-chevron {
-  transition: transform 0.3s ease;
+@media (max-width: 860px) {
+  .orgs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .committees {
+    grid-template-columns: 1fr;
+  }
 }
 
-.more-chevron.up {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .oc-card,
-  .photo-frame img,
-  .more-chevron {
-    transition: none;
+@media (max-width: 520px) {
+  .orgs {
+    grid-template-columns: 1fr;
   }
 }
 </style>

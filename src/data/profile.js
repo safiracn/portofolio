@@ -7,24 +7,25 @@ export const profile = {
   fullName: "Safira Choirun Nisa'",
   photo: '/images/foto.png',
   cv: '/cv/cv.pdf',
-  roles: ['Data Analytics Enthusiast', 'Fullstack Developer'],
+  role: 'Full stack developer and data analytics enthusiast',
   tagline: 'Information Systems student turning data into clear insights and ideas into reliable applications.',
-  status: { label: 'Open for', highlight: 'Data Analyst Internship' },
+  status: 'Open for a Data Analyst internship',
   about: [
     'Information Systems student passionate about **data analytics and fullstack development**, with hands-on experience in database systems, application development, and business process analysis.',
+    'During my internship at **PT. ORDO Teknologi Karya** I built back office, accounting, inventory, and mobile app features for four client businesses, from the database up to the screens their staff use every day.',
     'I learn fast and approach every new dataset or tool with curiosity. Through campus organizations and committees, I have sharpened my **communication, teamwork, and problem solving**. My goal is to **turn data into clear insights** and build reliable applications.'
   ],
   facts: [
-    { icon: 'graduation', label: 'University', value: 'UPN "Veteran" Jawa Timur' },
-    { icon: 'award', label: 'GPA', value: '3.89 / 4.00' },
-    { icon: 'mappin', label: 'Based in', value: 'Surabaya, Indonesia' }
+    { label: 'University', value: 'UPN "Veteran" Jawa Timur' },
+    { label: 'GPA', value: '3.89 / 4.00' },
+    { label: 'Based in', value: 'Surabaya, Indonesia' }
   ]
 }
 
 export const socials = [
-  { brand: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/safiracn' },
-  { brand: 'github', label: 'GitHub', href: 'https://github.com/safiracn' },
-  { label: 'Instagram', href: 'https://www.instagram.com/safiracn_', image: '/images/ig.webp' }
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/safiracn' },
+  { label: 'GitHub', href: 'https://github.com/safiracn' },
+  { label: 'Instagram', href: 'https://www.instagram.com/safiracn_' }
 ]
 
 export const contact = {

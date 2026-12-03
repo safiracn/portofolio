@@ -1,33 +1,8 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue'
-import AppIcon from './AppIcon.vue'
-import SectionHeading from './SectionHeading.vue'
-import { categories, projects } from '../data/projects'
+import { ref, nextTick } from 'vue'
+import { categories, featuredProjects, projects } from '../data/projects'
 
-// Tab filter: "All" + kategori yang benar-benar dipakai, urut sesuai `categories`
-const filters = [
-  { key: 'all', label: 'All' },
-  ...Object.keys(categories)
-    .filter((key) => projects.some((p) => p.category === key))
-    .map((key) => ({ key, label: categories[key].label }))
-]
-
-const activeFilter = ref('all')
-
-const visibleProjects = computed(() =>
-  activeFilter.value === 'all'
-    ? projects
-    : projects.filter((p) => p.category === activeFilter.value)
-)
-
-function countFor(key) {
-  return key === 'all' ? projects.length : projects.filter((p) => p.category === key).length
-}
-
-// Kartu hanya menampilkan beberapa tool; sisanya jadi "+n"
-const MAX_TOOLS = 3
-
-// Detail project dibuka di <dialog> bawaan browser (Esc, fokus, dan backdrop sudah ditangani)
+// Detail project lain dibuka di <dialog> bawaan browser (Esc, fokus, dan backdrop sudah ditangani)
 const dialogEl = ref(null)
 const selected = ref(null)
 
@@ -41,72 +16,70 @@ function closeProject() {
   dialogEl.value.close()
 }
 
-// Klik di area gelap di luar kotak dialog = tutup
 function onDialogClick(e) {
   if (e.target === dialogEl.value) closeProject()
 }
+
+const no = (i) => String(i + 1).padStart(2, '0')
 </script>
 
 <template>
-  <section id="projects" class="section projects">
-    <div class="section-inner">
-      <SectionHeading index="02" eyebrow="Projects" title="Things I've built" />
+  <section id="work" class="section">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 class="sec-title">Selected work</h2>
+        <p class="sec-lede">
+          Client systems from my internship come first. Screenshots are taken from the running apps, with client
+          figures and customer names blurred.
+        </p>
+      </header>
 
-      <div class="filters" role="tablist" aria-label="Filter projects">
-        <button
-          v-for="f in filters"
-          :key="f.key"
-          class="filter-btn"
-          :class="{ active: activeFilter === f.key }"
-          role="tab"
-          :aria-selected="activeFilter === f.key"
-          @click="activeFilter = f.key"
-        >
-          {{ f.label }}
-          <span class="filter-count">{{ countFor(f.key) }}</span>
-        </button>
+      <!-- ---------- Studi kasus magang ---------- -->
+      <article v-for="(p, i) in featuredProjects" :id="p.id" :key="p.id" class="case">
+        <header class="case-head">
+          <span class="case-no">{{ no(i) }}</span>
+          <div>
+            <h3 class="case-title">{{ p.title }}</h3>
+            <p class="case-meta">{{ p.client }} <span aria-hidden="true">/</span> {{ p.period }} <span aria-hidden="true">/</span> {{ p.role }}</p>
+          </div>
+        </header>
+
+        <div v-if="p.images.length" class="case-media">
+          <figure v-for="img in p.images" :key="img.src" class="shot" :class="img.kind">
+            <img :src="img.src" :alt="img.alt" loading="lazy" />
+            <figcaption v-if="img.caption">{{ img.caption }}</figcaption>
+          </figure>
+        </div>
+
+        <div class="case-body">
+          <div>
+            <p class="case-summary">{{ p.summary }}</p>
+            <p class="case-stack"><span class="label">Stack</span>{{ p.stack.join(', ') }}</p>
+          </div>
+          <div>
+            <h4 class="label">What I did</h4>
+            <ul class="case-points">
+              <li v-for="c in p.contributions" :key="c">{{ c }}</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- ---------- Project lain: indeks ---------- -->
+      <div class="index">
+        <h3 class="index-title">Other projects</h3>
+        <ol class="index-list">
+          <li v-for="(p, i) in projects" :key="p.title">
+            <button class="row" @click="openProject(p)">
+              <span class="row-no">{{ no(i) }}</span>
+              <span class="row-title">{{ p.title }}</span>
+              <span class="row-cat">{{ categories[p.category].label }}</span>
+              <span class="row-tools">{{ p.tools.join(', ') }}</span>
+            </button>
+          </li>
+        </ol>
       </div>
-
-      <TransitionGroup name="card" tag="div" class="projects-grid stagger">
-        <article
-          v-for="(p, i) in visibleProjects"
-          :key="p.title"
-          v-spotlight
-          class="project-card"
-          :style="{ '--i': i }"
-        >
-          <div class="project-image">
-            <img v-if="p.image" :src="p.image" :alt="p.title" loading="lazy" />
-            <div v-else class="image-placeholder">
-              <span>Project Image</span>
-            </div>
-            <span class="category-badge" :class="'cat-' + p.category">
-              {{ categories[p.category].label }}
-            </span>
-          </div>
-
-          <div class="project-body">
-            <h3 class="project-title">
-              <!-- tombol ini membentang menutupi seluruh kartu (lihat .card-open::after) -->
-              <button class="card-open" @click="openProject(p)">{{ p.title }}</button>
-            </h3>
-
-            <p class="project-desc">{{ p.description }}</p>
-
-            <div class="card-footer">
-              <div class="tool-tags">
-                <span v-for="t in p.tools.slice(0, MAX_TOOLS)" :key="t" class="tool-tag">{{ t }}</span>
-                <span v-if="p.tools.length > MAX_TOOLS" class="tool-tag more">
-                  +{{ p.tools.length - MAX_TOOLS }}
-                </span>
-              </div>
-              <span class="view-details" aria-hidden="true">
-                Details <AppIcon name="arrowupright" :size="14" />
-              </span>
-            </div>
-          </div>
-        </article>
-      </TransitionGroup>
     </div>
 
     <dialog
@@ -117,43 +90,18 @@ function onDialogClick(e) {
       @close="selected = null"
     >
       <div v-if="selected" class="dialog-box">
-        <button class="dialog-close" aria-label="Close" @click="closeProject">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="18" y1="6" x2="6" y2="18" />
-          </svg>
-        </button>
-
-        <div class="dialog-image">
-          <img v-if="selected.image" :src="selected.image" :alt="selected.title" />
-        </div>
-
+        <button class="dialog-close" @click="closeProject">Close</button>
+        <img v-if="selected.image" class="dialog-image" :src="selected.image" :alt="selected.title" />
         <div class="dialog-body">
-          <span class="category-badge static" :class="'cat-' + selected.category">
-            {{ categories[selected.category].label }}
-          </span>
+          <p class="label">{{ categories[selected.category].label }}</p>
           <h3 class="dialog-title">{{ selected.title }}</h3>
           <p class="dialog-desc">{{ selected.description }}</p>
-
-          <h4 class="dialog-label">Tools &amp; methods</h4>
-          <div class="tool-tags">
-            <span v-for="t in selected.tools" :key="t" class="tool-tag">{{ t }}</span>
-          </div>
-
-          <div v-if="selected.links.length" class="project-links">
-            <a
-              v-for="(l, i) in selected.links"
-              :key="l.href"
-              class="project-link"
-              :class="{ primary: i === 0 }"
-              :href="l.href"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ l.label }}
-              <AppIcon name="external" :size="14" />
-            </a>
-          </div>
+          <p class="case-stack"><span class="label">Tools</span>{{ selected.tools.join(', ') }}</p>
+          <ul v-if="selected.links.length" class="dialog-links">
+            <li v-for="l in selected.links" :key="l.href">
+              <a class="link" :href="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>
+            </li>
+          </ul>
         </div>
       </div>
     </dialog>
@@ -161,330 +109,217 @@ function onDialogClick(e) {
 </template>
 
 <style scoped>
-/* ---------- Filter tabs ---------- */
-.filters {
+/* ---------- Studi kasus ---------- */
+.case {
+  padding: 40px 0 72px;
+  border-top: 1px solid var(--rule);
+}
+
+.case:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.case-head {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.case-no {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+
+.case-title {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+}
+
+.case-meta {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  color: var(--ink-3);
+}
+
+.case-meta span {
+  margin: 0 6px;
+}
+
+/* Screenshot desktop melebar, screenshot HP sempit di sampingnya */
+.case-media {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: -12px 0 32px;
-}
-
-.filter-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.filter-btn:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-  transform: translateY(-1px);
-}
-
-.filter-btn.active {
-  background: var(--blue-accent);
-  border-color: var(--blue-accent);
-  color: var(--on-accent);
-  box-shadow: 0 10px 22px -12px rgba(47, 91, 234, 0.7);
-}
-
-.filter-count {
-  min-width: 20px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--bg-elevated-2);
-  color: var(--blue-accent);
-  font-size: 0.72rem;
-  text-align: center;
-}
-
-.filter-btn.active .filter-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--on-accent);
-}
-
-/* ---------- Grid + card ---------- */
-.projects-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: flex-start;
   gap: 24px;
+  margin: 36px 0 0 80px;
 }
 
-.project-card {
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 27, 61, 0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+.shot {
+  margin: 0;
 }
 
-.project-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-glow);
+.shot.desktop {
+  flex: 1 1 480px;
 }
 
-.project-image {
-  position: relative;
+.shot.mobile {
+  flex: 0 0 190px;
+}
+
+.shot img {
   width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+
+/* rasio dikunci (sesuai ukuran screenshot) supaya ruangnya sudah ada sebelum gambar lazy dimuat;
+   tanpa ini halaman memanjang saat scroll dan lompatan menu meleset */
+.shot.desktop img {
   aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--bg-elevated);
 }
 
-.project-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
+.shot.mobile img {
+  aspect-ratio: 390 / 844;
+  border-radius: 18px;
 }
 
-.project-card:hover .project-image img {
-  transform: scale(1.06);
+.shot figcaption {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--ink-3);
 }
 
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px dashed var(--border-strong);
+.case-body {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 48px;
+  margin: 36px 0 0 80px;
 }
 
-.image-placeholder span {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+.case-summary {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--ink);
 }
 
-.category-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-soft);
+.case-stack {
+  margin-top: 20px;
+  font-size: 0.92rem;
 }
 
-.cat-data    { color: var(--cat-data); }
-.cat-web     { color: var(--cat-web); }
-.cat-mobile  { color: var(--cat-mobile); }
-.cat-uiux    { color: var(--cat-uiux); }
-.cat-desktop { color: var(--cat-desktop); }
-.cat-pm      { color: var(--cat-pm); }
+.case-stack .label {
+  margin-bottom: 2px;
+}
 
-.category-badge::before {
+.case-points {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.case-points li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+.case-points li::before {
   content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 1px;
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 12px;
+  height: 1.5px;
+  background: var(--accent);
 }
 
-.project-body {
-  padding: 22px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+/* ---------- Indeks project lain ---------- */
+.index {
+  margin-top: 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--ink);
 }
 
-.project-title {
-  font-size: 1.08rem;
-  letter-spacing: -0.01em;
-  font-weight: 700;
-  line-height: 1.4;
-  margin-bottom: 10px;
-  transition: color 0.2s ease;
+.index-title {
+  margin-bottom: 20px;
+  font-size: 1.6rem;
 }
 
-.project-card:hover .project-title {
-  color: var(--blue-accent);
+.index-list {
+  list-style: none;
+  border-top: 1px solid var(--rule);
 }
 
-.card-open {
-  padding: 0;
+.index-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 48px 1.6fr 0.8fr 1fr;
+  gap: 16px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 8px;
   border: none;
   background: none;
-  font: inherit;
-  color: inherit;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
   text-align: left;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-/* bentangkan area klik tombol judul ke seluruh kartu */
-.card-open::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
+.row:hover {
+  background: var(--paper-2);
 }
 
-.card-open:focus-visible {
-  outline: none;
+.row-no {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--accent);
 }
 
-.card-open:focus-visible::after {
-  outline: 2px solid var(--blue-accent);
-  outline-offset: 3px;
+.row-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
-.project-desc {
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: var(--text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.row:hover .row-title {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
 }
 
-.card-footer {
-  margin-top: auto;
-  padding-top: 18px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+.row-cat,
+.row-tools {
+  font-size: 0.86rem;
+  color: var(--ink-3);
 }
 
-.view-details {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--blue-accent);
-  transition: gap 0.2s ease;
-}
-
-.project-card:hover .view-details {
-  gap: 8px;
-}
-
-.tool-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tool-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-}
-
-.tool-tag.more {
-  color: var(--blue-accent);
-}
-
-.project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.project-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  color: var(--text-primary);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.project-link:hover {
-  border-color: var(--blue-accent);
-  color: var(--blue-accent);
-  transform: translateY(-2px);
-}
-
-.project-link.primary {
-  background: var(--blue-accent);
-  border-color: var(--blue-accent);
-  color: var(--on-accent);
-}
-
-.project-link.primary:hover {
-  filter: brightness(0.92);
-  color: var(--on-accent);
-}
-
-/* ---------- Filter transition ----------
-   Kartu yang masuk memakai animasi .stagger (style.css); di sini hanya keluar + geser. */
-.card-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.card-leave-to {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
-
-.card-leave-active {
-  position: absolute;
-  visibility: hidden;
-}
-
-.card-move {
-  transition: transform 0.35s ease;
-}
-
-/* ---------- Detail dialog ---------- */
+/* ---------- Dialog ---------- */
 .project-dialog {
   width: min(760px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: 0 40px 80px -30px rgba(5, 12, 35, 0.55);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
   overflow: auto;
 }
 
-.project-dialog[open] {
-  animation: dialog-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .project-dialog::backdrop {
-  background: rgba(7, 13, 28, 0.55);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 11, 14, 0.6);
 }
 
 .dialog-box {
@@ -493,113 +328,83 @@ function onDialogClick(e) {
 
 .dialog-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-soft);
+  top: 12px;
+  right: 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .dialog-close:hover {
-  color: var(--blue-accent);
-  transform: rotate(90deg);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .dialog-image {
-  display: flex;
-  justify-content: center;
-  background: var(--bg-elevated);
-}
-
-/* gambar tampil utuh (tidak terpotong), dibatasi tingginya supaya teks tetap terlihat */
-.dialog-image img {
   width: 100%;
   max-height: 52vh;
   object-fit: contain;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
 }
 
 .dialog-body {
-  padding: 26px 32px 32px;
-}
-
-.category-badge.static {
-  position: static;
-  display: inline-block;
-  box-shadow: none;
-  background: var(--bg-elevated);
+  padding: 24px 28px 28px;
 }
 
 .dialog-title {
-  margin: 14px 0 12px;
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-  font-weight: 800;
-  line-height: 1.3;
+  margin: 6px 0 12px;
+  font-size: 1.8rem;
 }
 
 .dialog-desc {
-  font-size: 0.95rem;
   line-height: 1.8;
 }
 
-.dialog-label {
-  margin: 24px 0 10px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.dialog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 20px;
+  list-style: none;
+  font-weight: 600;
 }
 
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.97);
-  }
-}
-
-@media (max-width: 640px) {
-  .dialog-body {
-    padding: 20px 20px 24px;
+@media (max-width: 860px) {
+  .case-head {
+    grid-template-columns: 40px 1fr;
   }
 
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-right: -6vw;
-    padding-right: 6vw;
-    padding-bottom: 4px;
-    scrollbar-width: none;
+  .case-media,
+  .case-body {
+    margin-left: 0;
   }
 
-  .filters::-webkit-scrollbar {
-    display: none;
+  .case-body {
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
 
-  .filter-btn {
-    flex-shrink: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card,
-  .project-image img,
-  .card-leave-active,
-  .card-move {
-    transition: none;
+  .shot.mobile {
+    flex: 1 1 140px;
+    max-width: 200px;
   }
 
-  .project-dialog[open] {
-    animation: none;
+  .row {
+    grid-template-columns: 36px 1fr;
+    gap: 4px 12px;
+  }
+
+  .row-cat,
+  .row-tools {
+    grid-column: 2;
   }
 }
 </style>
