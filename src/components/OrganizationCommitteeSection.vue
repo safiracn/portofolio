@@ -1,13 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { organizations, committees } from '../data/experience'
+import { content } from '../content'
 import { t, tr } from '../i18n'
 
-const tabs = [
-  { key: 'organization', label: 'org.organization', items: organizations },
-  { key: 'committee', label: 'org.committee', items: committees }
-]
+const tabs = computed(() => [
+  { key: 'organization', label: 'org.organization', items: content.organizations },
+  { key: 'committee', label: 'org.committee', items: content.committees }
+])
 
 const activeTab = ref('organization')
 const showAll = ref(false)
@@ -15,7 +15,7 @@ const showAll = ref(false)
 // Daftar panjang diringkas dulu supaya halaman tidak terlalu panjang
 const PREVIEW = 6
 
-const current = computed(() => tabs.find((tab) => tab.key === activeTab.value).items)
+const current = computed(() => tabs.value.find((tab) => tab.key === activeTab.value).items)
 const visible = computed(() => (showAll.value ? current.value : current.value.slice(0, PREVIEW)))
 
 function selectTab(key) {

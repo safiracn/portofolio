@@ -1,23 +1,27 @@
 <script setup>
 import { ref, computed, reactive } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { categories, featuredProjects, projects } from '../data/projects'
+import { categories } from '../data/projects'
+import { content } from '../content'
 import { t, tr } from '../i18n'
 
 // ---------- Proyek magang: screenshot yang sedang dilihat per proyek ----------
-const shown = reactive(Object.fromEntries(featuredProjects.map((p) => [p.id, 0])))
-const currentShot = (p) => p.images[shown[p.id]]
+const featuredProjects = computed(() => content.featuredProjects)
+const projects = computed(() => content.projects)
+const shown = reactive({})
+const shotIndex = (p) => shown[p.id] || 0
+const currentShot = (p) => p.images[shotIndex(p)]
 
 // ---------- Proyek lain: filter kategori ----------
 const filters = computed(() => [
-  { key: 'all', label: t('proj.all'), count: projects.length },
+  { key: 'all', label: t('proj.all'), count: projects.value.length },
   ...Object.keys(categories)
-    .filter((key) => projects.some((p) => p.category === key))
-    .map((key) => ({ key, label: tr(categories[key]), count: projects.filter((p) => p.category === key).length }))
+    .filter((key) => projects.value.some((p) => p.category === key))
+    .map((key) => ({ key, label: tr(categories[key]), count: projects.value.filter((p) => p.category === key).length }))
 ])
 const activeFilter = ref('all')
 const visibleProjects = computed(() =>
-  activeFilter.value === 'all' ? projects : projects.filter((p) => p.category === activeFilter.value)
+  activeFilter.value === 'all' ? projects.value : projects.value.filter((p) => p.category === activeFilter.value)
 )
 </script>
 
@@ -53,7 +57,7 @@ const visibleProjects = computed(() =>
               rel="noopener"
               :title="t('proj.open')"
             >
-              <img :src="currentShot(p).src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (shown[p.id] + 1)" />
+              <img :src="currentShot(p).src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (shotIndex(p) + 1)" />
             </a>
             <div v-else class="main empty">
               <AppIcon name="phone" :size="30" />
@@ -65,9 +69,9 @@ const visibleProjects = computed(() =>
                 v-for="(img, k) in p.images"
                 :key="img.src"
                 class="thumb"
-                :class="{ on: shown[p.id] === k }"
+                :class="{ on: shotIndex(p) === k }"
                 :aria-label="t('proj.shot') + ' ' + (k + 1)"
-                :aria-pressed="shown[p.id] === k"
+                :aria-pressed="shotIndex(p) === k"
                 @click="shown[p.id] = k"
               >
                 <img :src="img.src" alt="" loading="lazy" />

@@ -1,16 +1,25 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { profile, socials } from '../data/profile'
-import { featuredProjects, projects } from '../data/projects'
-import { organizations, committees } from '../data/experience'
+import { content } from '../content'
 import { t, tr } from '../i18n'
 
 // Angka dihitung dari data, jadi ikut bertambah saat ada project / kegiatan baru
-const stats = [
-  { value: featuredProjects.length + projects.length, label: 'hero.projects', href: 'projects', icon: 'code' },
-  { value: organizations.length + committees.length, label: 'hero.experiences', href: 'organization', icon: 'users' }
-]
+const stats = computed(() => [
+  {
+    value: content.featuredProjects.length + content.projects.length,
+    label: 'hero.projects',
+    href: 'projects',
+    icon: 'code'
+  },
+  {
+    value: content.organizations.length + content.committees.length,
+    label: 'hero.experiences',
+    href: 'organization',
+    icon: 'users'
+  }
+])
 
 function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
@@ -112,9 +121,9 @@ onBeforeUnmount(() => clearTimeout(timer))
       </div>
 
       <div class="visual">
-        <p v-if="profile.status.show" class="status">
+        <p v-if="content.status.show" class="status">
           <span class="dot" aria-hidden="true"></span>
-          {{ tr(profile.status.text) }}
+          {{ tr(content.status.text) }}
         </p>
         <div class="circle" aria-hidden="true"></div>
         <img class="photo" :src="profile.photo" :alt="profile.fullName" width="420" height="470" />

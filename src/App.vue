@@ -1,112 +1,13 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import NavBar from './components/NavBar.vue'
-import HomeSection from './components/HomeSection.vue'
-import AboutSection from './components/AboutSection.vue'
-import ExperienceSection from './components/ExperienceSection.vue'
-import ProjectsSection from './components/ProjectsSection.vue'
-import PublicationBlogSection from './components/PublicationBlogSection.vue'
-import OrganizationCommitteeSection from './components/OrganizationCommitteeSection.vue'
-import ContactSection from './components/ContactSection.vue'
-import BackToTop from './components/BackToTop.vue'
-import ToolMarquee from './components/ToolMarquee.vue'
-import { profile } from './data/profile'
+import { defineAsyncComponent } from 'vue'
+import PortfolioSite from './components/PortfolioSite.vue'
 
-// Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
-const sectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
-
-// Satu menu bisa mewakili beberapa section (`covers`). Hero tidak punya menu.
-// `label` berisi kunci kamus di i18n.js.
-const navSections = [
-  { id: 'about', label: 'nav.about', covers: ['about'] },
-  { id: 'experience', label: 'nav.experience', covers: ['experience'] },
-  { id: 'projects', label: 'nav.projects', covers: ['projects', 'publication'] },
-  { id: 'organization', label: 'nav.organization', covers: ['organization'] },
-  { id: 'contact', label: 'nav.contact', covers: ['contact'] }
-]
-
-const year = new Date().getFullYear()
-const activeSection = ref('')
-let ticking = false
-
-// Section aktif = section terakhir yang bagian atasnya sudah melewati 40% tinggi layar.
-function updateActive() {
-  ticking = false
-  const y = window.scrollY
-  const probe = y + window.innerHeight * 0.4
-  const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 4
-
-  let section = sectionIds[0]
-  if (atBottom) {
-    section = sectionIds[sectionIds.length - 1]
-  } else {
-    for (const id of sectionIds) {
-      const el = document.getElementById(id)
-      if (el && el.offsetTop <= probe) section = id
-    }
-  }
-
-  const item = navSections.find((s) => s.covers.includes(section))
-  activeSection.value = item ? item.id : ''
-}
-
-function onScroll() {
-  if (!ticking) {
-    ticking = true
-    requestAnimationFrame(updateActive)
-  }
-}
-
-onMounted(() => {
-  updateActive()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', onScroll)
-})
+// /admin membuka backoffice. Dimuat terpisah, jadi pengunjung situs tidak ikut mengunduhnya.
+const AdminApp = defineAsyncComponent(() => import('./admin/AdminApp.vue'))
+const isAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin'
 </script>
 
 <template>
-  <NavBar :sections="navSections" :active="activeSection" />
-
-  <main>
-    <HomeSection />
-    <ToolMarquee />
-    <AboutSection />
-    <ExperienceSection />
-    <ProjectsSection />
-    <PublicationBlogSection />
-    <OrganizationCommitteeSection />
-    <ContactSection />
-  </main>
-
-  <footer class="footer">
-    <p>&copy; {{ year }} by {{ profile.fullName }}</p>
-  </footer>
-
-  <BackToTop />
+  <AdminApp v-if="isAdmin" />
+  <PortfolioSite v-else />
 </template>
-
-<style scoped>
-.footer {
-  padding: 28px var(--gutter) 32px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  text-align: center;
-}
-
-.footer p {
-  font-size: 0.85rem;
-  color: var(--text-3);
-}
-
-/* ruang supaya teks tidak tertutup tombol back to top di HP */
-@media (max-width: 640px) {
-  .footer {
-    padding-bottom: 88px;
-  }
-}
-</style>

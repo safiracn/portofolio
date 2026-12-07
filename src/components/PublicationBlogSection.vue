@@ -1,6 +1,6 @@
 <script setup>
 import AppIcon from './AppIcon.vue'
-import { publications, blogPosts } from '../data/publications'
+import { content } from '../content'
 import { t, tr } from '../i18n'
 </script>
 
@@ -13,7 +13,7 @@ import { t, tr } from '../i18n'
         <div>
           <h3 class="sub">{{ t('pub.publications') }}</h3>
           <div class="list">
-            <a v-for="p in publications" :key="p.href" class="entry card" :href="p.href" target="_blank" rel="noopener noreferrer">
+            <a v-for="p in content.publications" :key="p.href" class="entry card" :href="p.href" target="_blank" rel="noopener noreferrer">
               <span class="chip">{{ tr(p.type) }}</span>
               <span class="entry-title">{{ p.title }}</span>
               <span class="label">{{ p.source }} · {{ tr(p.date) }}</span>
@@ -25,7 +25,7 @@ import { t, tr } from '../i18n'
         <div>
           <h3 class="sub">{{ t('pub.blog') }}</h3>
           <div class="list">
-            <a v-for="b in blogPosts" :key="b.href" class="entry card" :href="b.href" target="_blank" rel="noopener noreferrer">
+            <a v-for="b in content.blogPosts" :key="b.href" class="entry card" :href="b.href" target="_blank" rel="noopener noreferrer">
               <span class="chip">{{ b.platform }}</span>
               <span class="entry-title">{{ b.title }}</span>
               <span class="read">{{ t('pub.read') }} <AppIcon name="arrowupright" :size="14" /></span>

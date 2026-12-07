@@ -53,6 +53,19 @@ The site is in English and Indonesian. The `EN | ID` switch in the navbar change
 
 Project screenshots are in `public/images/projects/`. Screenshots of client systems must have client figures and customer names blurred before they go here.
 
+## Backoffice (`/admin`)
+
+Projects, organizations, committees, publications, blog posts, and the hero status badge can be edited at `/admin` once Supabase is connected. Until then (or if Supabase is unreachable) the site shows the data in `src/data/`. Profile, education, and skills stay in code.
+
+One-time setup:
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. **SQL Editor** > New query > paste `supabase/schema.sql` > Run. It creates the tables, the access rules (anyone can read, only the admin email can write), and the `portfolio` image bucket. The admin email is set in `public.is_admin()` in that file and in `ADMIN_EMAIL` in `src/admin/AdminApp.vue`.
+3. **Authentication > Users** > Add user > the admin email (sign-ups from the site are off).
+4. **Authentication > URL Configuration**: Site URL = the live site, and add `http://localhost:5173/admin` and `https://<live site>/admin` to Redirect URLs.
+5. **Project Settings > API**: copy the Project URL and the `anon` public key into `.env.local` (see `.env.example`) and into Vercel > Settings > Environment Variables. Never use the `service_role` key here.
+6. Open `/admin`, sign in with the link sent to the email, then **Pengaturan > Impor data lokal** once to copy `src/data/` into the database.
+
 ## Getting Started
 
 Requires [Node.js](https://nodejs.org/) 18 or later.
@@ -85,6 +98,10 @@ src/
     BackToTop.vue                  -> floating button with a reading-progress ring
   data/                            -> all portfolio content (EN and ID)
   i18n.js                          -> current language, EN/ID switch, interface labels
+  content.js                       -> editable content: local data first, then Supabase
+  lib/supabase.js                  -> Supabase client (only when env vars are set)
+  admin/                           -> /admin backoffice (login, editors, image upload)
+supabase/schema.sql                -> tables, access rules, and image bucket
   utils/richText.js                -> renders **bold** text without v-html
   App.vue                          -> page layout, footer, scroll-spy for the nav
   main.js

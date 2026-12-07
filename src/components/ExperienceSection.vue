@@ -1,10 +1,10 @@
 <script setup>
 import AppIcon from './AppIcon.vue'
 import { internships } from '../data/experience'
-import { featuredProjects } from '../data/projects'
+import { content } from '../content'
 import { t, tr } from '../i18n'
 
-const projectTitle = (id) => tr(featuredProjects.find((p) => p.id === id)?.title) || id
+const projectTitle = (id) => tr(content.featuredProjects.find((p) => p.id === id)?.title) || id
 
 function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
