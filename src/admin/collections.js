@@ -23,6 +23,8 @@ export const collections = [
   {
     key: 'featured',
     label: 'Proyek magang',
+    icon: 'briefcase',
+    subtitle: (r) => [r.client_en, r.period_en].filter(Boolean).join(' · '),
     table: 'projects',
     filter: { featured: true },
     titleKey: 'title_en',
@@ -42,6 +44,8 @@ export const collections = [
   {
     key: 'projects',
     label: 'Proyek lain',
+    icon: 'code',
+    subtitle: (r) => categoryOptions.find((o) => o.value === r.category)?.label || '',
     table: 'projects',
     filter: { featured: false },
     titleKey: 'title_en',
@@ -59,6 +63,8 @@ export const collections = [
   {
     key: 'organizations',
     label: 'Organisasi',
+    icon: 'users',
+    subtitle: (r) => r.role_en,
     table: 'activities',
     filter: { kind: 'organization' },
     titleKey: 'name_en',
@@ -72,6 +78,8 @@ export const collections = [
   {
     key: 'committees',
     label: 'Kepanitiaan',
+    icon: 'award',
+    subtitle: (r) => r.role_en,
     table: 'activities',
     filter: { kind: 'committee' },
     titleKey: 'name_en',
@@ -85,6 +93,8 @@ export const collections = [
   {
     key: 'publications',
     label: 'Publikasi',
+    icon: 'stats',
+    subtitle: (r) => [r.source, r.date_en].filter(Boolean).join(' · '),
     table: 'writings',
     filter: { kind: 'publication' },
     titleKey: 'title',
@@ -99,6 +109,8 @@ export const collections = [
   {
     key: 'blog',
     label: 'Blog',
+    icon: 'send',
+    subtitle: (r) => r.source,
     table: 'writings',
     filter: { kind: 'blog' },
     titleKey: 'title',
