@@ -4,6 +4,7 @@ import AppIcon from './AppIcon.vue'
 import { categories } from '../data/projects'
 import { content } from '../content'
 import { t, tr } from '../i18n'
+import { openLightbox } from '../lightbox'
 
 // ---------- Proyek magang: screenshot yang sedang dilihat per proyek ----------
 const featuredProjects = computed(() => content.featuredProjects)
@@ -14,6 +15,7 @@ const currentShot = (p) => p.images[shotIndex(p)]
 // Aplikasi HP: semua screenshot tampil sekaligus dalam bingkai HP (maks. 3)
 const isMobile = (p) => p.category === 'mobile' || (p.images.length > 0 && p.images.every((img) => img.kind === 'mobile'))
 const phones = (p) => p.images.slice(0, 3)
+const preview = (p, k) => openLightbox(p.images, k, tr(p.title))
 
 // ---------- Proyek lain: filter kategori ----------
 const filters = computed(() => [
@@ -53,31 +55,27 @@ const visibleProjects = computed(() =>
           <div class="media">
             <!-- aplikasi HP: mockup beberapa layar di atas latar lembut -->
             <div v-if="isMobile(p) && p.images.length" class="stage" :class="'n' + phones(p).length">
-              <a
+              <button
                 v-for="(img, k) in phones(p)"
                 :key="img.src"
                 class="device"
-                :href="img.src"
-                target="_blank"
-                rel="noopener"
                 :title="t('proj.open')"
+                @click="preview(p, k)"
               >
                 <span class="island" aria-hidden="true"></span>
                 <img :src="img.src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (k + 1)" loading="lazy" />
-              </a>
+              </button>
             </div>
 
-            <a
+            <button
               v-else-if="p.images.length"
               class="main"
               :class="currentShot(p).kind"
-              :href="currentShot(p).src"
-              target="_blank"
-              rel="noopener"
               :title="t('proj.open')"
+              @click="preview(p, shotIndex(p))"
             >
               <img :src="currentShot(p).src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (shotIndex(p) + 1)" />
-            </a>
+            </button>
             <div v-else class="main empty">
               <AppIcon name="phone" :size="30" />
               <span>{{ t('proj.noShots') }}</span>
@@ -142,12 +140,17 @@ const visibleProjects = computed(() =>
 
       <div class="grid">
         <article v-for="p in visibleProjects" :key="p.title" class="item card">
-          <a class="item-img" :href="p.image" target="_blank" rel="noopener" :title="t('proj.open')">
-            <img v-if="p.image" :src="p.image" :alt="p.title" loading="lazy" />
-          </a>
+          <button
+            class="item-img"
+            :title="t('proj.open')"
+            :disabled="!p.image"
+            @click="openLightbox([{ src: p.image, kind: 'desktop' }], 0, tr(p.title))"
+          >
+            <img v-if="p.image" :src="p.image" :alt="tr(p.title)" loading="lazy" />
+          </button>
           <div class="item-body">
             <p class="label">{{ tr(categories[p.category]) }}</p>
-            <h4 class="item-title">{{ p.title }}</h4>
+            <h4 class="item-title">{{ tr(p.title) }}</h4>
             <p class="item-desc">{{ tr(p.description) }}</p>
             <div class="tags">
               <span v-for="tool in p.tools" :key="tool" class="chip">{{ tool }}</span>
@@ -233,6 +236,8 @@ const visibleProjects = computed(() =>
 
 .main {
   display: block;
+  width: 100%;
+  padding: 0;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 10px;
@@ -248,49 +253,47 @@ const visibleProjects = computed(() =>
   object-position: top left;
 }
 
-/* ---------- Mockup HP ---------- */
+/* ---------- Mockup HP: bezel tipis seperti foto produk ---------- */
 .stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4%;
+  gap: 3%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 10px;
   border: 1px solid var(--border);
   background:
-    radial-gradient(circle at 1px 1px, var(--border-strong) 1px, transparent 0) 0 0 / 18px 18px,
-    linear-gradient(140deg, var(--accent-soft), var(--surface-2) 70%);
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--border-strong) 55%, transparent) 1px, transparent 0) 0 0 / 20px 20px,
+    linear-gradient(160deg, var(--surface), var(--accent-soft));
 }
 
-/* lingkaran lembut di belakang HP */
+/* cahaya lembut di belakang HP */
 .stage::before {
   content: '';
   position: absolute;
-  width: 70%;
+  width: 75%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%);
 }
 
 .device {
   position: relative;
   z-index: 1;
-  height: 82%;
-  aspect-ratio: 9 / 19;
-  padding: 1.6%;
-  border-radius: 13% / 6%;
-  background: #0d1220;
+  flex-shrink: 0;
+  height: 86%;
+  aspect-ratio: 9 / 19.3;
+  padding: 1.2%;
+  border: none;
+  border-radius: 15% / 7%;
+  background: #121318;
   box-shadow:
-    0 0 0 1px #2a3350,
-    0 18px 36px -12px rgba(15, 27, 61, 0.45);
+    0 0 0 1.5px #3a3d46,
+    0 26px 44px -22px rgba(15, 27, 61, 0.5);
   cursor: zoom-in;
-  transition: transform 0.25s ease;
-}
-
-.device:hover {
-  transform: translateY(-4px);
+  transition: translate 0.25s ease;
 }
 
 .device img {
@@ -298,35 +301,46 @@ const visibleProjects = computed(() =>
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  border-radius: 11% / 5%;
+  border-radius: 13.5% / 6.3%;
   background: #fff;
 }
 
 .island {
   position: absolute;
   z-index: 1;
-  top: 3.2%;
+  top: 2.6%;
   left: 50%;
-  width: 30%;
-  height: 2.4%;
+  width: 26%;
+  height: 2.1%;
   border-radius: 99px;
-  background: #0d1220;
+  background: #000;
   transform: translateX(-50%);
 }
 
-/* dua layar: yang kedua sedikit turun; tiga layar: yang tengah paling depan */
+/* susunan bertingkat: dua layar = yang kedua lebih rendah; tiga layar = yang tengah naik */
+.stage.n1 .device {
+  height: 90%;
+}
+
+.stage.n2 .device:nth-child(1) {
+  transform: translateY(-3%);
+}
+
 .stage.n2 .device:nth-child(2) {
-  margin-top: 6%;
+  transform: translateY(6%);
 }
 
 .stage.n3 .device {
-  height: 74%;
+  height: 80%;
+  transform: translateY(5%);
 }
 
 .stage.n3 .device:nth-child(2) {
-  height: 88%;
-  margin: 0 -2%;
-  z-index: 2;
+  transform: translateY(-5%);
+}
+
+.stage .device:hover {
+  translate: 0 -6px;
 }
 
 .kind {
@@ -516,6 +530,9 @@ const visibleProjects = computed(() =>
 
 .item-img {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--border);

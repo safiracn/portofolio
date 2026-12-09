@@ -10,6 +10,7 @@ import OrganizationCommitteeSection from './OrganizationCommitteeSection.vue'
 import ContactSection from './ContactSection.vue'
 import BackToTop from './BackToTop.vue'
 import ToolMarquee from './ToolMarquee.vue'
+import ImageLightbox from './ImageLightbox.vue'
 import { profile } from '../data/profile'
 import { loadContent } from '../content'
 
@@ -90,6 +91,7 @@ onBeforeUnmount(() => {
     <p>&copy; {{ year }} by {{ profile.fullName }}</p>
   </footer>
 
+  <ImageLightbox />
   <BackToTop />
 </template>
 
