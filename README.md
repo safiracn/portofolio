@@ -26,7 +26,7 @@ The site is in English and Indonesian. The `EN | ID` switch in the navbar change
 | **Tools strip** | Two rows of tool logos scrolling in opposite directions; pauses on hover |
 | **About** | Summary, quick facts, soft skills, languages, and education as a route map |
 | **Work experience** | Internship at PT. ORDO Teknologi Karya, with links to its projects |
-| **Projects** | Internship projects as a showcase with a screenshot switcher, then other projects with filters, links shown on each card (no popups) |
+| **Projects** | Internship projects as a showcase: web apps get a screenshot switcher, phone apps (`category: 'mobile'`) show up to three screens in phone frames. Then other projects with filters, links shown on each card (no popups) |
 | **Publications and blog** | Published research and articles |
 | **Organization and committees** | Organization and committee cards with photos |
 | **Contact** | WhatsApp, email, address with map, and a working message form |
@@ -55,7 +55,14 @@ Project screenshots are in `public/images/projects/`. Screenshots of client syst
 
 ## Backoffice (`/admin`)
 
-Projects, organizations, committees, publications, blog posts, and the hero status badge can be edited at `/admin` once Supabase is connected. Until then (or if Supabase is unreachable) the site shows the data in `src/data/`. Profile, education, and skills stay in code.
+Everything below can be added, edited, reordered, shown or hidden, and deleted at `/admin` once Supabase is connected:
+
+- internship projects (type Web or Mobile; Mobile screenshots are framed as phones automatically, so upload plain screenshots) and other projects
+- work experience and education (the `Sedang berjalan` switch gives the blue border and Ongoing label)
+- organizations, committees, publications, blog posts
+- hero status badge, typed roles, tagline, About me text, and the CV file (upload a PDF)
+
+Each part falls back to `src/data/` on its own while its table is empty, missing, or unreachable. Name, photo, quick facts, tools, soft skills, languages, and contact details stay in code.
 
 One-time setup:
 
@@ -64,7 +71,11 @@ One-time setup:
 3. **Authentication > Users** > Add user > the admin email (sign-ups from the site are off).
 4. **Authentication > URL Configuration**: Site URL = the live site, and add `http://localhost:5173/admin` and `https://<live site>/admin` to Redirect URLs.
 5. **Project Settings > API**: copy the Project URL and the `anon` public key into `.env.local` (see `.env.example`) and into Vercel > Settings > Environment Variables. Never use the `service_role` key here.
-6. Open `/admin`, sign in with the link sent to the email, then **Pengaturan > Impor data lokal** once to copy `src/data/` into the database.
+6. Open `/admin`, sign in with the link sent to the email, then **Ringkasan > Impor data lokal** to copy `src/data/` into the database. It only fills parts that are still empty, so it never duplicates data.
+
+### Updating an existing database
+
+Schema changes after the first setup are in `supabase/migrations/`, named by date. Run each one that has not been run yet in the SQL Editor (they are safe to run twice), then click **Impor data lokal** to fill any new, empty parts.
 
 ## Getting Started
 
@@ -101,11 +112,13 @@ src/
   content.js                       -> editable content: local data first, then Supabase
   lib/supabase.js                  -> Supabase client (only when env vars are set)
   admin/                           -> /admin backoffice (login, editors, image upload)
-supabase/schema.sql                -> tables, access rules, and image bucket
   utils/richText.js                -> renders **bold** text without v-html
   App.vue                          -> page layout, footer, scroll-spy for the nav
   main.js
   style.css                        -> design tokens and shared styles
+supabase/
+  schema.sql                       -> full setup for a new database
+  migrations/                      -> changes for a database that already runs
 public/
   cv/                              -> CV file
   images/                          -> photos, project screenshots, organization photos

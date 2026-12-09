@@ -1,6 +1,5 @@
 <script setup>
 import AppIcon from './AppIcon.vue'
-import { internships } from '../data/experience'
 import { content } from '../content'
 import { t, tr } from '../i18n'
 
@@ -16,7 +15,7 @@ function go(id) {
     <div class="wrap">
       <h2 class="section-title">{{ t('exp.title') }}</h2>
 
-      <article v-for="job in internships" :key="job.company" class="job card">
+      <article v-for="job in content.internships" :key="job.company" class="job card">
         <header class="job-head">
           <span class="job-logo">
             <img v-if="job.logo" :src="job.logo" :alt="job.company + ' logo'" />

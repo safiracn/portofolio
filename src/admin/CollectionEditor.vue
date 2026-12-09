@@ -338,7 +338,7 @@ function setTags(field, text) {
               v-else-if="f.type === 'tags'"
               type="text"
               :value="tagsText(f)"
-              placeholder="Laravel, MySQL, Figma"
+              :placeholder="f.placeholder || 'Laravel, MySQL, Figma'"
               @change="setTags(f, $event.target.value)"
             />
 
@@ -346,7 +346,7 @@ function setTags(field, text) {
             <label v-else-if="f.type === 'checkbox'" class="switch-row">
               <span>
                 <span class="field-label">{{ f.label }}</span>
-                <small>{{ editing[f.key] ? 'Terlihat oleh pengunjung' : 'Tersimpan, tapi tidak tampil di situs' }}</small>
+                <small>{{ editing[f.key] ? f.hintOn || 'Terlihat oleh pengunjung' : f.hintOff || 'Tersimpan, tapi tidak tampil di situs' }}</small>
               </span>
               <input v-model="editing[f.key]" type="checkbox" class="switch" />
             </label>

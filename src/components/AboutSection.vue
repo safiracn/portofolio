@@ -2,12 +2,12 @@
 import { computed, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { profile } from '../data/profile'
-import { education } from '../data/education'
+import { content } from '../content'
 import { softSkills, languages } from '../data/skills'
 import { parseBold } from '../utils/richText'
 import { t, tr } from '../i18n'
 
-const paragraphs = computed(() => profile.about.map((p) => parseBold(tr(p))))
+const paragraphs = computed(() => content.profile.about.map((p) => parseBold(tr(p))))
 
 // Logo sekolah yang gagal dimuat diganti inisial
 const logoError = ref({})
@@ -66,7 +66,7 @@ const logoError = ref({})
           </h3>
 
           <ol class="route">
-            <li v-for="e in education" :key="e.school" class="stop" :class="{ current: e.current }">
+            <li v-for="e in content.education" :key="e.school" class="stop" :class="{ current: e.current }">
               <div class="node">
                 <img
                   v-if="e.logo && !logoError[e.school]"

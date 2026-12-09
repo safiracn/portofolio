@@ -72,6 +72,8 @@ const ui = {
   'proj.noShots': { en: 'Screenshots coming soon', id: 'Screenshot menyusul' },
   'proj.shot': { en: 'Screenshot', id: 'Screenshot' },
   'proj.open': { en: 'Open full size', id: 'Buka ukuran penuh' },
+  'proj.kindWeb': { en: 'Web', id: 'Web' },
+  'proj.kindMobile': { en: 'Mobile', id: 'Mobile' },
   'proj.stack': { en: 'Stack', id: 'Stack' },
   'tools.title': { en: 'Tools I work with', id: 'Tools yang saya gunakan' },
 
@@ -100,7 +102,6 @@ const ui = {
   'contact.sent': { en: 'Thank you, your message has been sent.', id: 'Terima kasih, pesan Anda sudah terkirim.' },
   'contact.missing': { en: 'Please fill in your name, email, and message.', id: 'Mohon isi nama, email, dan pesan.' },
   'contact.failed': { en: 'Something went wrong while sending. Please try again.', id: 'Pesan gagal terkirim. Silakan coba lagi.' },
-  'contact.maps': { en: 'Open in Google Maps', id: 'Buka di Google Maps' },
 
   'top.label': { en: 'Back to top', id: 'Kembali ke atas' }
 }

@@ -8,11 +8,13 @@ export const categories = {
   pm: { en: 'Project Management', id: 'Manajemen Proyek' }
 }
 
-// Proyek magang di PT. ORDO Teknologi Karya. Screenshot dari aplikasi asli,
+// Proyek magang di PT. ORDO Teknologi Karya. `category` 'mobile' = tampil dalam bingkai HP.
+// Screenshot dari aplikasi asli,
 // angka klien dan nama pelanggan sudah disamarkan.
 export const featuredProjects = [
   {
     id: 'tulus-bahagia',
+    category: 'web',
     title: 'Tulus Bahagia ERP',
     client: { en: 'LPG distributor', id: 'Distributor LPG' },
     period: { en: 'Oct to Nov 2026', id: 'Okt sampai Nov 2026' },
@@ -35,15 +37,16 @@ export const featuredProjects = [
       }
     ],
     stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
-    // dari Panduan Pengguna yang saya tulis; datanya data demo
+    // dari aplikasi yang berjalan dengan data demo
     images: [
       { src: '/images/projects/tulus-bahagia-dashboard.webp', kind: 'desktop' },
       { src: '/images/projects/tulus-bahagia-cashflow.webp', kind: 'desktop' },
-      { src: '/images/projects/tulus-bahagia-login.webp', kind: 'desktop' }
+      { src: '/images/projects/tulus-bahagia-sales.webp', kind: 'desktop' }
     ]
   },
   {
     id: 'varia-accounting',
+    category: 'web',
     title: 'Varia Motor Accounting',
     client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
     period: { en: 'Oct to Dec 2026', id: 'Okt sampai Des 2026' },
@@ -73,42 +76,62 @@ export const featuredProjects = [
   },
   {
     id: 'varia-inventory',
-    title: { en: 'Varia Inventory and Stock Opname PWA', id: 'Varia Inventori dan Stock Opname PWA' },
+    category: 'web',
+    title: { en: 'Varia Inventory', id: 'Varia Inventori' },
     client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
     period: { en: 'Aug to Nov 2026', id: 'Agu sampai Nov 2026' },
     summary: {
-      en: 'Web back office for stock and warehouses, plus a phone app (PWA) for counting stock by scanning barcodes.',
-      id: 'Back office web untuk stok dan gudang, plus aplikasi HP (PWA) untuk menghitung stok dengan scan barcode.'
+      en: 'Web back office for stock, warehouses, and stock opname results.',
+      id: 'Back office web untuk stok, gudang, dan hasil stock opname.'
     },
     points: [
       {
-        en: 'Built the stock opname flow: scan, review, recount, and post adjustments.',
-        id: 'Membangun alur stock opname: scan, review, hitung ulang, dan posting penyesuaian.'
-      },
-      {
-        en: 'Added offline state and push notifications to the PWA.',
-        id: 'Menambahkan mode offline dan push notification di PWA.'
+        en: 'Built the opname review: check results, recount, and post stock adjustments.',
+        id: 'Membangun review opname: cek hasil, hitung ulang, dan posting penyesuaian stok.'
       },
       {
         en: 'Built warehouse transfers, returns, user roles, and activity logs.',
         id: 'Membangun pindah gudang, retur, hak akses pengguna, dan log aktivitas.'
       }
     ],
-    stack: ['Laravel', 'SQL Server', 'Alpine.js', 'PWA'],
+    stack: ['Laravel', 'SQL Server', 'Alpine.js', 'Tailwind CSS'],
+    images: [{ src: '/images/projects/varia-inventori-dashboard.webp', kind: 'desktop' }]
+  },
+  {
+    id: 'varia-stock-opname',
+    category: 'mobile',
+    title: { en: 'Varia Stock Opname PWA', id: 'Varia Stock Opname PWA' },
+    client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
+    period: { en: 'Aug to Nov 2026', id: 'Agu sampai Nov 2026' },
+    summary: {
+      en: 'Phone app (PWA) for warehouse staff to count stock by scanning barcodes.',
+      id: 'Aplikasi HP (PWA) untuk petugas gudang menghitung stok dengan scan barcode.'
+    },
+    points: [
+      {
+        en: 'Built the counting flow: start a session, scan, and send results to the back office.',
+        id: 'Membangun alur hitung: mulai sesi, scan, lalu kirim hasil ke back office.'
+      },
+      {
+        en: 'Added offline state and push notifications.',
+        id: 'Menambahkan mode offline dan push notification.'
+      }
+    ],
+    stack: ['Laravel', 'Alpine.js', 'PWA'],
     images: [
-      { src: '/images/projects/varia-inventori-dashboard.webp', kind: 'desktop' },
       { src: '/images/projects/varia-opname-mobile.webp', kind: 'mobile' },
       { src: '/images/projects/varia-stok-mobile.webp', kind: 'mobile' }
     ]
   },
   {
-    id: 'xymart',
-    title: { en: 'XY Mart Back Office and Customer App', id: 'XY Mart Back Office dan Customer App' },
+    id: 'xymart-back-office',
+    category: 'web',
+    title: 'Xymart Back Office',
     client: { en: 'Grocery retail and delivery', id: 'Ritel dan pesan antar kebutuhan harian' },
     period: { en: 'Jul to Nov 2026', id: 'Jul sampai Nov 2026' },
     summary: {
-      en: 'Back office for customer service and banners, plus the customer app for shopping and tracking orders.',
-      id: 'Back office untuk customer service dan banner, plus aplikasi pelanggan untuk belanja dan lacak pesanan.'
+      en: 'Back office for customer service, WhatsApp, and promo banners.',
+      id: 'Back office untuk customer service, WhatsApp, dan banner promo.'
     },
     points: [
       {
@@ -122,20 +145,45 @@ export const featuredProjects = [
       {
         en: 'Built Banner Management with rotation, frequency, and display order in the app.',
         id: 'Membangun Banner Management dengan rotasi, frekuensi, dan urutan tampil di aplikasi.'
-      },
-      {
-        en: 'In the Flutter app: OTP login, guest mode, map pin addresses, and order status.',
-        id: 'Di aplikasi Flutter: login OTP, mode tamu, alamat dengan pin peta, dan status pesanan.'
       }
     ],
-    stack: ['Laravel', 'Livewire', 'Tailwind CSS', 'GOWA', 'Flutter', 'GetX', 'Firebase'],
+    stack: ['Laravel', 'Livewire', 'Tailwind CSS', 'GOWA'],
     // dari prototipe desain resmi proyek; nomor WhatsApp disamarkan
     images: [
       { src: '/images/projects/xymart-bo-support.webp', kind: 'desktop' },
-      { src: '/images/projects/xymart-home-mobile.webp', kind: 'mobile' },
-      { src: '/images/projects/xymart-cart-mobile.webp', kind: 'mobile' },
       { src: '/images/projects/xymart-bo-whatsapp.webp', kind: 'desktop' },
       { src: '/images/projects/xymart-bo-banner.webp', kind: 'desktop' }
+    ]
+  },
+  {
+    id: 'xymart-customer-app',
+    category: 'mobile',
+    title: 'Xymart Customer App',
+    client: { en: 'Grocery retail and delivery', id: 'Ritel dan pesan antar kebutuhan harian' },
+    period: { en: 'Jul to Aug 2026', id: 'Jul sampai Agu 2026' },
+    summary: {
+      en: 'Customer app for shopping, paying, and tracking orders.',
+      id: 'Aplikasi pelanggan untuk belanja, bayar, dan lacak pesanan.'
+    },
+    points: [
+      {
+        en: 'Built phone number login with OTP over WhatsApp, plus guest mode.',
+        id: 'Membangun login nomor HP dengan OTP lewat WhatsApp, plus mode tamu.'
+      },
+      {
+        en: 'Connected home banners and promo details to the back office.',
+        id: 'Menyambungkan banner beranda dan detail promo ke back office.'
+      },
+      {
+        en: 'Built map pin addresses, payment, and order status screens.',
+        id: 'Membangun alamat dengan pin peta, pembayaran, dan status pesanan.'
+      }
+    ],
+    stack: ['Flutter', 'Dart', 'GetX', 'Firebase', 'Google Maps'],
+    images: [
+      { src: '/images/projects/xymart-home-mobile.webp', kind: 'mobile' },
+      { src: '/images/projects/xymart-shelf-mobile.webp', kind: 'mobile' },
+      { src: '/images/projects/xymart-cart-mobile.webp', kind: 'mobile' }
     ]
   }
 ]

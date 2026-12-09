@@ -73,10 +73,7 @@ async function sendMessage() {
 
           <div class="channel card address">
             <span class="channel-icon pin"><AppIcon name="mappin" :size="20" /></span>
-            <span>
-              <small class="label">{{ contact.address }}</small>
-              <a class="text-link" :href="contact.mapsLink" target="_blank" rel="noopener noreferrer">{{ t('contact.maps') }}</a>
-            </span>
+            <small class="label">{{ contact.address }}</small>
           </div>
 
           <div class="map card">
@@ -174,11 +171,6 @@ a.channel:hover {
 
 .address small {
   line-height: 1.5;
-  margin-bottom: 4px;
-}
-
-.address .text-link {
-  font-size: 0.84rem;
 }
 
 .map {

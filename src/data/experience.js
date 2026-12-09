@@ -91,7 +91,7 @@ export const internships = [
         id: 'Menulis test case dan panduan pengguna, serta menindaklanjuti masukan klien.'
       }
     ],
-    projects: ['tulus-bahagia', 'varia-accounting', 'varia-inventory', 'xymart'],
+    projects: ['tulus-bahagia', 'varia-accounting', 'varia-inventory', 'varia-stock-opname', 'xymart-back-office', 'xymart-customer-app'],
     certificate: null
   }
 ]

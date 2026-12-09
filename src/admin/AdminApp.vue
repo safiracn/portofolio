@@ -1,8 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-import { supabase } from '../lib/supabase'
+import { supabase, STORAGE_BUCKET } from '../lib/supabase'
 import { localRows } from '../content'
+import { profile as localProfile } from '../data/profile'
 import { collections } from './collections'
 import CollectionEditor from './CollectionEditor.vue'
 import { toasts, toast } from './toast'
@@ -90,23 +91,81 @@ async function loadCounts() {
     collections.map(async (c) => {
       let q = supabase.from(c.table).select('id', { count: 'exact', head: true })
       for (const [k, v] of Object.entries(c.filter)) q = q.eq(k, v)
-      const { count } = await q
-      return [c.key, count ?? 0]
+      const { count, error } = await q
+      // null = tabel belum ada (migrasi belum dijalankan); tidak dianggap kosong saat impor
+      return [c.key, error ? null : count ?? 0]
     })
   )
   counts.value = Object.fromEntries(entries)
 }
 
-const totalCount = computed(() => Object.values(counts.value).reduce((a, b) => a + b, 0))
 
 // ---------- Badge status ----------
 const settings = ref({ status_show: true, status_en: '', status_id: '' })
 const savingSettings = ref(false)
 
+// ---------- Profil & CV (kosong = pakai teks bawaan di src/data/profile.js) ----------
+const profileForm = ref({ tagline_en: '', tagline_id: '', about_en: '', about_id: '', roles: '', cv_url: '' })
+const savingProfile = ref(false)
+const uploadingCv = ref(false)
+const fallbackAbout = (lang) => localProfile.about.map((p) => p[lang]).join('\n\n')
+
 async function loadSettings() {
   const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
+  if (error) {
+    toast(error.message, 'error')
+    return
+  }
+  if (!data) return
+  settings.value = data
+  profileForm.value = {
+    tagline_en: data.tagline_en || localProfile.tagline.en,
+    tagline_id: data.tagline_id || localProfile.tagline.id,
+    about_en: data.about_en || fallbackAbout('en'),
+    about_id: data.about_id || fallbackAbout('id'),
+    roles: (data.roles?.length ? data.roles : localProfile.roles).join(', '),
+    cv_url: data.cv_url || ''
+  }
+}
+
+async function saveProfile() {
+  savingProfile.value = true
+  const f = profileForm.value
+  const { error } = await supabase
+    .from('site_settings')
+    .update({
+      tagline_en: f.tagline_en.trim(),
+      tagline_id: f.tagline_id.trim(),
+      about_en: f.about_en.trim(),
+      about_id: f.about_id.trim(),
+      roles: f.roles.split(',').map((x) => x.trim()).filter(Boolean),
+      cv_url: f.cv_url || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', 1)
+  savingProfile.value = false
   if (error) toast(error.message, 'error')
-  else if (data) settings.value = data
+  else toast('Profil disimpan.')
+}
+
+async function uploadCv(e) {
+  const file = e.target.files?.[0]
+  e.target.value = ''
+  if (!file) return
+  if (file.type !== 'application/pdf') {
+    toast('CV harus berupa PDF.', 'error')
+    return
+  }
+  uploadingCv.value = true
+  const path = `cv/${Date.now()}-cv.pdf`
+  const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file, { contentType: 'application/pdf' })
+  uploadingCv.value = false
+  if (error) {
+    toast(`Upload gagal: ${error.message}`, 'error')
+    return
+  }
+  profileForm.value.cv_url = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl
+  await saveProfile()
 }
 
 async function saveSettings() {
@@ -128,19 +187,27 @@ function loadOverview() {
 // ---------- Impor data lokal (sekali, saat database masih kosong) ----------
 const importing = ref(false)
 
+// Hanya tabel yang masih kosong yang diisi, jadi data yang sudah ada tidak pernah dobel.
+const emptyTables = computed(() => {
+  const tables = [...new Set(collections.map((c) => c.table))]
+  return tables.filter((t) => collections.filter((c) => c.table === t).every((c) => counts.value[c.key] === 0))
+})
+
 async function importLocal() {
-  if (totalCount.value > 0) {
-    toast('Database sudah berisi data. Impor dibatalkan supaya tidak dobel.', 'error')
-    return
-  }
+  const tables = emptyTables.value
+  if (!tables.length) return
   importing.value = true
   try {
-    const { projectRows, activityRows, writingRows } = localRows()
-    for (const [table, rows] of [['projects', projectRows], ['activities', activityRows], ['writings', writingRows]]) {
+    const all = localRows()
+    const done = []
+    for (const table of tables) {
+      const rows = all[table] || []
+      if (!rows.length) continue
       const { error } = await supabase.from(table).insert(rows)
       if (error) throw error
+      done.push(`${rows.length} ${table}`)
     }
-    toast(`Impor selesai: ${projectRows.length} proyek, ${activityRows.length} organisasi/kepanitiaan, ${writingRows.length} tulisan.`)
+    toast(`Impor selesai: ${done.join(', ')}.`)
     loadCounts()
   } catch (err) {
     toast(err.message, 'error')
@@ -303,15 +370,68 @@ async function importLocal() {
                 </button>
               </form>
 
+              <form class="panel wide" @submit.prevent="saveProfile">
+                <div class="panel-head">
+                  <h2>Profil &amp; CV</h2>
+                </div>
+
+                <div class="cv-row">
+                  <span>
+                    <strong>File CV</strong>
+                    <small v-if="profileForm.cv_url">
+                      <a :href="profileForm.cv_url" target="_blank" rel="noopener">Lihat CV yang dipakai</a>
+                    </small>
+                    <small v-else>Masih memakai <code>{{ localProfile.cv }}</code> bawaan situs</small>
+                  </span>
+                  <label class="btn-ghost">
+                    <AppIcon name="upload" :size="16" />
+                    {{ uploadingCv ? 'Mengunggah...' : 'Unggah CV (PDF)' }}
+                    <input type="file" accept="application/pdf" hidden :disabled="uploadingCv" @change="uploadCv" />
+                  </label>
+                </div>
+
+                <label class="field-label" for="roles">Peran yang diketik di hero (pisahkan dengan koma)</label>
+                <input id="roles" v-model="profileForm.roles" type="text" placeholder="Full Stack Developer, Data Analyst" />
+
+                <span class="field-label">Tagline di hero</span>
+                <label class="lang-input">
+                  <span class="lang">EN</span>
+                  <input v-model="profileForm.tagline_en" type="text" />
+                </label>
+                <label class="lang-input">
+                  <span class="lang">ID</span>
+                  <input v-model="profileForm.tagline_id" type="text" />
+                </label>
+
+                <span class="field-label">About me (pisahkan paragraf dengan baris kosong, **teks** jadi tebal)</span>
+                <label class="lang-input">
+                  <span class="lang">EN</span>
+                  <textarea v-model="profileForm.about_en" rows="6"></textarea>
+                </label>
+                <label class="lang-input">
+                  <span class="lang">ID</span>
+                  <textarea v-model="profileForm.about_id" rows="6"></textarea>
+                </label>
+
+                <button class="btn-primary" type="submit" :disabled="savingProfile">
+                  <AppIcon name="check" :size="16" />
+                  {{ savingProfile ? 'Menyimpan...' : 'Simpan profil' }}
+                </button>
+              </form>
+
               <div class="panel">
                 <div class="panel-head">
                   <h2>Impor data lokal</h2>
                 </div>
-                <p>Salin isi <code>src/data/</code> (proyek, organisasi, kepanitiaan, publikasi, blog) ke database. Cukup sekali, saat database masih kosong.</p>
-                <p v-if="totalCount > 0" class="hint">
-                  <AppIcon name="check" :size="15" /> Database sudah berisi {{ totalCount }} data, impor tidak diperlukan.
+                <p>Salin isi <code>src/data/</code> ke database. Hanya bagian yang masih kosong yang diisi, jadi aman diklik kapan saja.</p>
+                <p v-if="Object.values(counts).includes(null)" class="hint warn">
+                  <AppIcon name="alert" :size="15" /> Sebagian tabel belum ada. Jalankan dulu
+                  <code>supabase/migrations/2026-12-10-konten-dinamis.sql</code> di Supabase SQL Editor.
                 </p>
-                <button class="btn-ghost" :disabled="importing || totalCount > 0" @click="importLocal">
+                <p v-if="!emptyTables.length" class="hint">
+                  <AppIcon name="check" :size="15" /> Semua bagian sudah berisi data, impor tidak diperlukan.
+                </p>
+                <button class="btn-ghost" :disabled="importing || !emptyTables.length" @click="importLocal">
                   <AppIcon name="upload" :size="16" />
                   {{ importing ? 'Mengimpor...' : 'Impor data lokal' }}
                 </button>
@@ -866,6 +986,11 @@ async function importLocal() {
   font-weight: 600;
 }
 
+.admin .hint.warn {
+  display: block;
+  color: #b45309;
+}
+
 .admin .badge-preview {
   display: inline-flex;
   align-items: center;
@@ -955,6 +1080,73 @@ async function importLocal() {
   color: var(--text-2);
   font-size: 0.72rem;
   font-weight: 800;
+}
+
+.admin .lang-input textarea,
+.admin .panel > input[type='text'] {
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 0 10px 10px 0;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.admin .panel > input[type='text'] {
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+.admin .lang-input textarea:focus,
+.admin .panel > input[type='text']:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* panel profil memenuhi satu baris penuh, di bawah badge dan impor */
+.admin .panel.wide {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.admin .panel .field-label {
+  margin-bottom: -6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.admin .cv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+}
+
+.admin .cv-row > span {
+  display: grid;
+  gap: 2px;
+}
+
+.admin .cv-row small,
+.admin .cv-row a {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+.admin .cv-row a {
+  color: var(--accent);
+}
+
+.admin .cv-row .btn-ghost {
+  cursor: pointer;
 }
 
 .admin .lang-input input {

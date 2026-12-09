@@ -11,6 +11,9 @@ const projects = computed(() => content.projects)
 const shown = reactive({})
 const shotIndex = (p) => shown[p.id] || 0
 const currentShot = (p) => p.images[shotIndex(p)]
+// Aplikasi HP: semua screenshot tampil sekaligus dalam bingkai HP (maks. 3)
+const isMobile = (p) => p.category === 'mobile' || (p.images.length > 0 && p.images.every((img) => img.kind === 'mobile'))
+const phones = (p) => p.images.slice(0, 3)
 
 // ---------- Proyek lain: filter kategori ----------
 const filters = computed(() => [
@@ -48,8 +51,24 @@ const visibleProjects = computed(() =>
           :class="{ flip: i % 2 === 1 }"
         >
           <div class="media">
+            <!-- aplikasi HP: mockup beberapa layar di atas latar lembut -->
+            <div v-if="isMobile(p) && p.images.length" class="stage" :class="'n' + phones(p).length">
+              <a
+                v-for="(img, k) in phones(p)"
+                :key="img.src"
+                class="device"
+                :href="img.src"
+                target="_blank"
+                rel="noopener"
+                :title="t('proj.open')"
+              >
+                <span class="island" aria-hidden="true"></span>
+                <img :src="img.src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (k + 1)" loading="lazy" />
+              </a>
+            </div>
+
             <a
-              v-if="p.images.length"
+              v-else-if="p.images.length"
               class="main"
               :class="currentShot(p).kind"
               :href="currentShot(p).src"
@@ -64,7 +83,7 @@ const visibleProjects = computed(() =>
               <span>{{ t('proj.noShots') }}</span>
             </div>
 
-            <div v-if="p.images.length > 1" class="thumbs">
+            <div v-if="!isMobile(p) && p.images.length > 1" class="thumbs">
               <button
                 v-for="(img, k) in p.images"
                 :key="img.src"
@@ -80,7 +99,13 @@ const visibleProjects = computed(() =>
           </div>
 
           <div class="info">
-            <p class="label">{{ tr(p.client) }} · {{ tr(p.period) }}</p>
+            <p class="label">
+              <span class="kind">
+                <AppIcon :name="isMobile(p) ? 'phone' : 'layout'" :size="13" />
+                {{ isMobile(p) ? t('proj.kindMobile') : t('proj.kindWeb') }}
+              </span>
+              {{ tr(p.client) }} · {{ tr(p.period) }}
+            </p>
             <h4 class="show-title">{{ tr(p.title) }}</h4>
             <p class="summary">{{ tr(p.summary) }}</p>
 
@@ -191,7 +216,11 @@ const visibleProjects = computed(() =>
   padding: 18px;
 }
 
-/* baris genap: gambar di kanan, supaya halaman tidak monoton */
+/* baris genap: gambar di kanan, supaya halaman tidak monoton; kolom gambar tetap yang lebar */
+.show.flip {
+  grid-template-columns: 0.8fr 1.2fr;
+}
+
 .show.flip .media {
   order: 2;
 }
@@ -217,6 +246,99 @@ const visibleProjects = computed(() =>
   height: 100%;
   object-fit: cover;
   object-position: top left;
+}
+
+/* ---------- Mockup HP ---------- */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 1px 1px, var(--border-strong) 1px, transparent 0) 0 0 / 18px 18px,
+    linear-gradient(140deg, var(--accent-soft), var(--surface-2) 70%);
+}
+
+/* lingkaran lembut di belakang HP */
+.stage::before {
+  content: '';
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%);
+}
+
+.device {
+  position: relative;
+  z-index: 1;
+  height: 82%;
+  aspect-ratio: 9 / 19;
+  padding: 1.6%;
+  border-radius: 13% / 6%;
+  background: #0d1220;
+  box-shadow:
+    0 0 0 1px #2a3350,
+    0 18px 36px -12px rgba(15, 27, 61, 0.45);
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.device:hover {
+  transform: translateY(-4px);
+}
+
+.device img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 11% / 5%;
+  background: #fff;
+}
+
+.island {
+  position: absolute;
+  z-index: 1;
+  top: 3.2%;
+  left: 50%;
+  width: 30%;
+  height: 2.4%;
+  border-radius: 99px;
+  background: #0d1220;
+  transform: translateX(-50%);
+}
+
+/* dua layar: yang kedua sedikit turun; tiga layar: yang tengah paling depan */
+.stage.n2 .device:nth-child(2) {
+  margin-top: 6%;
+}
+
+.stage.n3 .device {
+  height: 74%;
+}
+
+.stage.n3 .device:nth-child(2) {
+  height: 88%;
+  margin: 0 -2%;
+  z-index: 2;
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 /* screenshot HP ditampilkan utuh di tengah */
@@ -463,7 +585,8 @@ const visibleProjects = computed(() =>
 }
 
 @media (max-width: 900px) {
-  .show {
+  .show,
+  .show.flip {
     grid-template-columns: 1fr;
   }
 
@@ -478,6 +601,7 @@ const visibleProjects = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .device,
   .item-img img {
     transition: none;
   }

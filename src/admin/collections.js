@@ -8,7 +8,7 @@
 //   images                   -> jsonb [{ src, kind }] dengan upload
 //   image                    -> satu URL gambar dengan upload
 //   links                    -> jsonb [{ label, href }]
-//   checkbox                 -> boolean
+//   checkbox                 -> boolean (hintOn / hintOff = keterangan di bawah saklar)
 
 const categoryOptions = [
   { value: 'data', label: 'Analisis Data' },
@@ -18,6 +18,13 @@ const categoryOptions = [
   { value: 'desktop', label: 'Aplikasi Desktop' },
   { value: 'pm', label: 'Manajemen Proyek' }
 ]
+
+const kindOptions = [
+  { value: 'web', label: 'Web / back office (screenshot layar lebar)' },
+  { value: 'mobile', label: 'Aplikasi HP (tampil dalam bingkai HP, maks. 3 layar)' }
+]
+
+const published = { key: 'published', type: 'checkbox', label: 'Tampilkan di situs', default: true }
 
 export const collections = [
   {
@@ -32,13 +39,14 @@ export const collections = [
     fields: [
       { key: 'title', type: 'bi', label: 'Judul', required: true },
       { key: 'slug', type: 'text', label: 'Slug (anchor, huruf kecil-dan-strip)', placeholder: 'tulus-bahagia' },
+      { key: 'category', type: 'select', label: 'Jenis', options: kindOptions, default: 'web' },
       { key: 'client', type: 'bi', label: 'Klien' },
       { key: 'period', type: 'bi', label: 'Periode' },
       { key: 'summary', type: 'bi-textarea', label: 'Ringkasan (1 kalimat)' },
       { key: 'points', type: 'points', label: 'Yang saya kerjakan (maks. 3 poin)' },
       { key: 'tools', type: 'tags', label: 'Stack (pisahkan dengan koma)' },
-      { key: 'images', type: 'images', label: 'Screenshot' },
-      { key: 'published', type: 'checkbox', label: 'Tampilkan di situs', default: true }
+      { key: 'images', type: 'images', label: 'Screenshot (untuk aplikasi HP cukup screenshot mentah)' },
+      published
     ]
   },
   {
@@ -57,7 +65,7 @@ export const collections = [
       { key: 'tools', type: 'tags', label: 'Tools (pisahkan dengan koma)' },
       { key: 'images', type: 'images', label: 'Gambar (yang pertama dipakai sebagai cover)' },
       { key: 'links', type: 'links', label: 'Tautan (GitHub, Figma, Report, ...)' },
-      { key: 'published', type: 'checkbox', label: 'Tampilkan di situs', default: true }
+      published
     ]
   },
   {
@@ -72,7 +80,8 @@ export const collections = [
     fields: [
       { key: 'name', type: 'bi', label: 'Nama organisasi', required: true },
       { key: 'role', type: 'bi', label: 'Peran' },
-      { key: 'image', type: 'image', label: 'Foto' }
+      { key: 'image', type: 'image', label: 'Foto' },
+      published
     ]
   },
   {
@@ -87,7 +96,8 @@ export const collections = [
     fields: [
       { key: 'name', type: 'bi', label: 'Nama kegiatan', required: true },
       { key: 'role', type: 'bi', label: 'Peran' },
-      { key: 'image', type: 'image', label: 'Foto' }
+      { key: 'image', type: 'image', label: 'Foto' },
+      published
     ]
   },
   {
@@ -103,7 +113,8 @@ export const collections = [
       { key: 'type', type: 'bi', label: 'Jenis (mis. Journal article / Artikel jurnal)' },
       { key: 'source', type: 'text', label: 'Jurnal / prosiding' },
       { key: 'date', type: 'bi', label: 'Tanggal (mis. Dec 26, 2025 / 26 Des 2025)' },
-      { key: 'href', type: 'text', label: 'Link artikel', required: true }
+      { key: 'href', type: 'text', label: 'Link artikel', required: true },
+      published
     ]
   },
   {
@@ -117,7 +128,63 @@ export const collections = [
     fields: [
       { key: 'title', type: 'text', label: 'Judul', required: true },
       { key: 'source', type: 'text', label: 'Platform', default: 'Kompasiana' },
-      { key: 'href', type: 'text', label: 'Link tulisan', required: true }
+      { key: 'href', type: 'text', label: 'Link tulisan', required: true },
+      published
+    ]
+  },
+  {
+    key: 'experiences',
+    label: 'Pengalaman kerja',
+    icon: 'briefcase',
+    subtitle: (r) => [r.role_en, r.period_en].filter(Boolean).join(' · '),
+    table: 'experiences',
+    filter: {},
+    titleKey: 'company',
+    thumb: (r) => r.logo,
+    fields: [
+      { key: 'company', type: 'text', label: 'Perusahaan', required: true },
+      { key: 'role', type: 'bi', label: 'Posisi', required: true },
+      { key: 'period', type: 'bi', label: 'Periode (mis. Jul to Dec 2026 / Jul sampai Des 2026)' },
+      { key: 'location', type: 'text', label: 'Lokasi' },
+      { key: 'description', type: 'bi-textarea', label: 'Deskripsi singkat' },
+      { key: 'highlights', type: 'points', label: 'Poin pencapaian' },
+      {
+        key: 'project_slugs',
+        type: 'tags',
+        label: 'Proyek terkait (slug proyek magang, pisahkan dengan koma)',
+        placeholder: 'tulus-bahagia, xymart-back-office'
+      },
+      { key: 'logo', type: 'image', label: 'Logo perusahaan' },
+      { key: 'certificate', type: 'image', label: 'Sertifikat (opsional, tombol muncul kalau diisi)' },
+      published
+    ]
+  },
+  {
+    key: 'education',
+    label: 'Pendidikan',
+    icon: 'graduation',
+    subtitle: (r) => r.period_en,
+    table: 'education',
+    filter: {},
+    titleKey: 'school',
+    thumb: (r) => r.logo,
+    fields: [
+      { key: 'school', type: 'text', label: 'Nama sekolah / kampus', required: true },
+      { key: 'degree', type: 'bi', label: 'Jurusan' },
+      { key: 'meta', type: 'bi', label: 'Keterangan (mis. GPA 3.89 / 4.00 / IPK 3.89 / 4.00)' },
+      { key: 'period', type: 'bi', label: 'Periode' },
+      { key: 'location', type: 'text', label: 'Lokasi' },
+      { key: 'initials', type: 'text', label: 'Inisial (dipakai kalau logo tidak ada)', placeholder: 'UPN' },
+      { key: 'logo', type: 'image', label: 'Logo' },
+      {
+        key: 'current',
+        type: 'checkbox',
+        label: 'Sedang berjalan',
+        hintOn: 'Ditandai border biru dan label Ongoing',
+        hintOff: 'Sudah selesai',
+        default: false
+      },
+      published
     ]
   }
 ]
@@ -129,6 +196,8 @@ export function emptyRecord(collection) {
     if (f.type === 'bi' || f.type === 'bi-textarea') {
       record[`${f.key}_en`] = ''
       record[`${f.key}_id`] = ''
+    } else if (f.type === 'image') {
+      record[f.key] = null
     } else if (['points', 'images', 'links'].includes(f.type)) {
       record[f.key] = []
     } else if (f.type === 'tags') {

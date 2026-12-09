@@ -50,7 +50,6 @@ export const contact = {
   email: 'firafizua@gmail.com',
   address:
     'Jl. Raya Wonoayu, Dsn. Pager RT. 03, RW. 01, Ds. Pagerngumbuk, Kec. Wonoayu, Kab. Sidoarjo, Jawa Timur 61261',
-  mapsLink: 'https://maps.app.goo.gl/d75981oLqx8ihr2RA?g_st=ic',
   mapEmbedSrc:
     'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3956.355853725231!2d112.6156500745484!3d-7.425813673148017!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zN8KwMjUnMzMuMCJTIDExMsKwMzcnMDUuNiJF!5e0!3m2!1sid!2sid!4v1783490133446!5m2!1sid!2sid'
 }

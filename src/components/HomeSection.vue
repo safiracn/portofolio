@@ -34,7 +34,9 @@ let charIdx = 0
 let deleting = false
 
 function tick() {
-  const word = profile.roles[roleIdx]
+  // daftar peran bisa berganti setelah data admin dimuat, jadi indeks selalu dibatasi
+  const roles = content.profile.roles
+  const word = roles[roleIdx % roles.length]
   if (!deleting) {
     typed.value = word.slice(0, ++charIdx)
     if (charIdx === word.length) {
@@ -47,7 +49,7 @@ function tick() {
     typed.value = word.slice(0, --charIdx)
     if (charIdx === 0) {
       deleting = false
-      roleIdx = (roleIdx + 1) % profile.roles.length
+      roleIdx = (roleIdx + 1) % roles.length
       timer = setTimeout(tick, 350)
       return
     }
@@ -57,7 +59,7 @@ function tick() {
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    typed.value = profile.roles[0]
+    typed.value = content.profile.roles[0]
     return
   }
   timer = setTimeout(tick, 500)
@@ -76,13 +78,13 @@ onBeforeUnmount(() => clearTimeout(timer))
         </h1>
         <!-- pembaca layar mendapat semua peran sekaligus, bukan huruf yang sedang diketik -->
         <p class="role">
-          <span class="sr-only">{{ profile.roles.join(', ') }}</span>
+          <span class="sr-only">{{ content.profile.roles.join(', ') }}</span>
           <span aria-hidden="true">{{ typed }}<span class="caret"></span></span>
         </p>
-        <p class="tagline">{{ tr(profile.tagline) }}</p>
+        <p class="tagline">{{ tr(content.profile.tagline) }}</p>
 
         <div class="actions">
-          <a class="btn" :href="profile.cv" download>
+          <a class="btn" :href="content.profile.cv" download>
             <AppIcon name="download" :size="18" />
             {{ t('hero.cv') }}
           </a>
