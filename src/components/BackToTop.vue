@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease, background 0.2s ease, color 0.2s ease;
+  transition: opacity 0.25s ease, background 0.2s ease, translate 0.2s ease;
 }
 
 .to-top.visible {
@@ -97,9 +97,10 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
+/* hover halus: latar biru tipis + naik sedikit, bukan blok biru penuh */
 .to-top:hover {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--accent-soft);
+  translate: 0 -2px;
 }
 
 .ring {
@@ -113,7 +114,7 @@ onBeforeUnmount(() => {
 .ring-track,
 .ring-fill {
   fill: none;
-  stroke-width: 3;
+  stroke-width: 2;
 }
 
 /* cincin = seberapa jauh halaman sudah dibaca */

@@ -62,7 +62,6 @@ const visibleProjects = computed(() =>
                 :title="t('proj.open')"
                 @click="preview(p, k)"
               >
-                <span class="island" aria-hidden="true"></span>
                 <img :src="img.src" :alt="tr(p.title) + ' ' + t('proj.shot') + ' ' + (k + 1)" loading="lazy" />
               </button>
             </div>
@@ -279,21 +278,23 @@ const visibleProjects = computed(() =>
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%);
 }
 
+/* layar HP tanpa bingkai: kartu screenshot melayang dengan sudut membulat */
 .device {
   position: relative;
   z-index: 1;
   flex-shrink: 0;
   height: 86%;
   aspect-ratio: 9 / 19.3;
-  padding: 1.2%;
+  padding: 0;
+  overflow: hidden;
   border: none;
-  border-radius: 15% / 7%;
-  background: #121318;
+  border-radius: 14px;
+  background: var(--surface);
   box-shadow:
-    0 0 0 1.5px #3a3d46,
-    0 26px 44px -22px rgba(15, 27, 61, 0.5);
-  cursor: zoom-in;
-  transition: translate 0.25s ease;
+    0 0 0 1px var(--border),
+    0 22px 40px -20px rgba(15, 27, 61, 0.4);
+  cursor: pointer;
+  transition: translate 0.25s ease, box-shadow 0.25s ease;
 }
 
 .device img {
@@ -301,20 +302,6 @@ const visibleProjects = computed(() =>
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  border-radius: 13.5% / 6.3%;
-  background: #fff;
-}
-
-.island {
-  position: absolute;
-  z-index: 1;
-  top: 2.6%;
-  left: 50%;
-  width: 26%;
-  height: 2.1%;
-  border-radius: 99px;
-  background: #000;
-  transform: translateX(-50%);
 }
 
 /* susunan bertingkat: dua layar = yang kedua lebih rendah; tiga layar = yang tengah naik */
@@ -341,6 +328,9 @@ const visibleProjects = computed(() =>
 
 .stage .device:hover {
   translate: 0 -6px;
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 26px 44px -20px rgba(15, 27, 61, 0.45);
 }
 
 .kind {
