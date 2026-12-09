@@ -79,8 +79,8 @@ export const internships = [
     },
     highlights: [
       {
-        en: 'Shipped features in four client systems: distribution, accounting, inventory, and grocery retail.',
-        id: 'Mengerjakan fitur di empat sistem klien: distribusi, akuntansi, inventori, dan ritel kebutuhan harian.'
+        en: 'Shipped six apps across four client projects: four back offices, a Flutter customer app, and a stock opname PWA.',
+        id: 'Mengerjakan enam aplikasi di empat proyek klien: empat back office, aplikasi pelanggan Flutter, dan PWA stock opname.'
       },
       {
         en: 'Built on top of a client\'s live SQL Server database without breaking their existing desktop system.',

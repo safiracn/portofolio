@@ -243,8 +243,10 @@ const visibleProjects = computed(() =>
   gap: 8px;
 }
 
+/* banyak screenshot: thumbnail menyusut agar tetap muat satu baris */
 .thumb {
-  width: 76px;
+  flex: 0 1 76px;
+  min-width: 0;
   height: 52px;
   padding: 0;
   overflow: hidden;

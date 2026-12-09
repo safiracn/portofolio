@@ -257,29 +257,9 @@ const logoError = ref({})
   object-fit: contain;
 }
 
-/* posisi sekarang: lingkar biru dengan gelombang */
+/* posisi sekarang: cukup lingkar biru */
 .stop.current .node {
   border-color: var(--accent);
-}
-
-.stop.current .node::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  animation: pulse 2.2s ease-out infinite;
-}
-
-@keyframes pulse {
-  from {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  to {
-    transform: scale(1.45);
-    opacity: 0;
-  }
 }
 
 .edu-period {
@@ -294,8 +274,8 @@ const logoError = ref({})
 .ongoing {
   padding: 1px 8px;
   border-radius: 6px;
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -334,12 +314,6 @@ const logoError = ref({})
   .facts,
   .extras {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stop.current .node::after {
-    animation: none;
   }
 }
 </style>

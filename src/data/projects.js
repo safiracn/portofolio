@@ -103,29 +103,40 @@ export const featuredProjects = [
   },
   {
     id: 'xymart',
-    title: 'XYMart User App',
+    title: { en: 'XY Mart Back Office and Customer App', id: 'XY Mart Back Office dan Customer App' },
     client: { en: 'Grocery retail and delivery', id: 'Ritel dan pesan antar kebutuhan harian' },
-    period: { en: 'Jul to Aug 2026', id: 'Jul sampai Agu 2026' },
+    period: { en: 'Jul to Nov 2026', id: 'Jul sampai Nov 2026' },
     summary: {
-      en: 'Customer app for shopping, paying, and tracking orders. I worked on the v2 redesign and backend integration.',
-      id: 'Aplikasi pelanggan untuk belanja, bayar, dan lacak pesanan. Saya mengerjakan redesign v2 dan integrasi backend.'
+      en: 'Back office for customer service and banners, plus the customer app for shopping and tracking orders.',
+      id: 'Back office untuk customer service dan banner, plus aplikasi pelanggan untuk belanja dan lacak pesanan.'
     },
     points: [
       {
-        en: 'Built guest mode, phone number login with OTP, and ID card verification.',
-        id: 'Membangun mode tamu, login nomor HP dengan OTP, dan verifikasi KTP.'
+        en: 'Built Customer Service: support tickets, CS assignment, and chats that come in from WhatsApp.',
+        id: 'Membangun Customer Service: tiket support, pembagian CS, dan chat yang masuk dari WhatsApp.'
       },
       {
-        en: 'Reworked delivery addresses with a map pin.',
-        id: 'Merombak alamat pengiriman dengan pin peta.'
+        en: 'Deployed GOWA, a WhatsApp gateway written in Go, for OTP, CS chat, and follow-ups.',
+        id: 'Men-deploy GOWA, gateway WhatsApp berbasis Go, untuk OTP, chat CS, dan follow-up.'
       },
       {
-        en: 'Built payment, order status, and invoice screens.',
-        id: 'Membangun halaman pembayaran, status pesanan, dan invoice.'
+        en: 'Built Banner Management with rotation, frequency, and display order in the app.',
+        id: 'Membangun Banner Management dengan rotasi, frekuensi, dan urutan tampil di aplikasi.'
+      },
+      {
+        en: 'In the Flutter app: OTP login, guest mode, map pin addresses, and order status.',
+        id: 'Di aplikasi Flutter: login OTP, mode tamu, alamat dengan pin peta, dan status pesanan.'
       }
     ],
-    stack: ['Flutter', 'Dart', 'GetX', 'Firebase', 'Google Maps'],
-    images: []
+    stack: ['Laravel', 'Livewire', 'Tailwind CSS', 'GOWA', 'Flutter', 'GetX', 'Firebase'],
+    // dari prototipe desain resmi proyek; nomor WhatsApp disamarkan
+    images: [
+      { src: '/images/projects/xymart-bo-support.webp', kind: 'desktop' },
+      { src: '/images/projects/xymart-home-mobile.webp', kind: 'mobile' },
+      { src: '/images/projects/xymart-cart-mobile.webp', kind: 'mobile' },
+      { src: '/images/projects/xymart-bo-whatsapp.webp', kind: 'desktop' },
+      { src: '/images/projects/xymart-bo-banner.webp', kind: 'desktop' }
+    ]
   }
 ]
 
