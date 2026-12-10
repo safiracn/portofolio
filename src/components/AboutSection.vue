@@ -27,33 +27,31 @@ const logoError = ref({})
             </p>
           </div>
 
-          <ul class="facts">
-            <li v-for="f in content.profile.facts" :key="f.value" class="fact card">
-              <span class="fact-icon"><AppIcon :name="f.icon" :size="18" /></span>
-              <span>
-                <small class="label">{{ tr(f.label) }}</small>
-                <strong>{{ f.value }}</strong>
-              </span>
-            </li>
-          </ul>
+          <!-- fakta singkat dalam satu strip, dipisah garis tipis (bukan tiga kartu) -->
+          <dl class="facts">
+            <div v-for="f in content.profile.facts" :key="f.value" class="fact">
+              <dt class="label"><AppIcon :name="f.icon" :size="14" /> {{ tr(f.label) }}</dt>
+              <dd>{{ f.value }}</dd>
+            </div>
+          </dl>
 
-          <div class="extras">
-            <div>
-              <h3 class="sub">{{ t('about.soft') }}</h3>
-              <div class="tags">
-                <span v-for="s in content.softSkills" :key="s.en" class="chip">{{ tr(s) }}</span>
-              </div>
+          <!-- soft skill dan bahasa sebagai dua baris teks, tanpa kotak -->
+          <dl class="extras">
+            <div class="extra">
+              <dt>{{ t('about.soft') }}</dt>
+              <dd class="inline-list">
+                <span v-for="s in content.softSkills" :key="s.en">{{ tr(s) }}</span>
+              </dd>
             </div>
-            <div>
-              <h3 class="sub">{{ t('about.languages') }}</h3>
-              <ul class="langs">
-                <li v-for="l in content.languages" :key="l.name.en">
-                  <span>{{ tr(l.name) }}</span>
-                  <span class="label">{{ tr(l.level) }}</span>
-                </li>
-              </ul>
+            <div class="extra">
+              <dt>{{ t('about.languages') }}</dt>
+              <dd class="inline-list">
+                <span v-for="l in content.languages" :key="l.name.en">
+                  {{ tr(l.name) }} <span class="level">({{ tr(l.level) }})</span>
+                </span>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
         <!-- Pendidikan sebagai route map: titik-titik perjalanan disambung garis putus-putus -->
@@ -117,46 +115,78 @@ const logoError = ref({})
   font-weight: 700;
 }
 
+.facts dd,
+.extras dd {
+  margin: 0;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
   margin-top: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .fact {
+  padding: 16px 18px;
+}
+
+.fact + .fact {
+  border-left: 1px solid var(--border);
+}
+
+.fact dt {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 6px;
 }
 
-.fact-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.fact small {
-  display: block;
-}
-
-.fact strong {
-  font-size: 0.86rem;
-  line-height: 1.3;
+.fact dd {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
 }
 
 .extras {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 28px;
-  margin-top: 28px;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.extra {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.extra dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 0.92rem;
+  color: var(--text-2);
+}
+
+.level {
+  color: var(--text-3);
+}
+
+/* titik pemisah di antara item */
+.inline-list > span:not(:last-child)::after {
+  content: '·';
+  margin: 0 10px;
+  color: var(--text-3);
 }
 
 .sub {
@@ -166,33 +196,6 @@ const logoError = ref({})
   margin-bottom: 12px;
   font-size: 1rem;
   font-weight: 700;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tags .chip {
-  padding: 6px 12px;
-  font-size: 0.82rem;
-}
-
-.langs {
-  display: grid;
-  gap: 8px;
-}
-
-.langs li {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-weight: 600;
-  font-size: 0.9rem;
 }
 
 /* ---------- Pendidikan: route map ---------- */
@@ -309,9 +312,18 @@ const logoError = ref({})
 }
 
 @media (max-width: 640px) {
-  .facts,
-  .extras {
+  .facts {
     grid-template-columns: 1fr;
+  }
+
+  .fact + .fact {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .extra {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 </style>

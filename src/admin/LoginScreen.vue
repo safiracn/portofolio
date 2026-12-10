@@ -6,7 +6,7 @@
 // jadi pengecekan di halaman ini untuk alur tampilan; keamanannya tetap di database.
 import { ref, watch, onMounted } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-import BrandMark from './BrandMark.vue'
+import BrandMark from '../components/BrandMark.vue'
 import { supabase } from '../lib/supabase'
 import { ADMIN_EMAIL } from './auth'
 import { theme, toggleTheme } from '../theme'
@@ -168,7 +168,7 @@ onMounted(() => {
     <!-- ---------- Panel merek ---------- -->
     <aside class="auth-brand">
       <div class="auth-brand-top">
-        <BrandMark :size="44" />
+        <BrandMark :size="44" on-dark />
         <span>
           <strong>Safira</strong>
           <small>Backoffice portofolio</small>
@@ -187,6 +187,23 @@ onMounted(() => {
 
     <!-- ---------- Form ---------- -->
     <main class="auth-main">
+      <!-- bilah atas: kembali ke situs + tema -->
+      <div class="auth-top">
+        <a class="back" href="/"><AppIcon name="arrowup" :size="15" class="back-arrow" /> Kembali ke situs</a>
+        <span class="auth-top-actions">
+          <button v-if="step !== 'email'" class="link-btn" type="button" @click="emit('signout')">Keluar</button>
+          <button
+            type="button"
+            class="icon-btn theme-btn"
+            :aria-label="theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+            :title="theme === 'dark' ? 'Tema terang' : 'Tema gelap'"
+            @click="toggleTheme"
+          >
+            <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="17" />
+          </button>
+        </span>
+      </div>
+
       <div class="auth-card">
         <BrandMark class="auth-mobile-mark" :size="44" />
 
@@ -307,19 +324,6 @@ onMounted(() => {
           HP hilang? Hapus faktor MFA akun ini di Supabase (Authentication &gt; Users), lalu masuk lagi untuk scan QR baru.
         </p>
 
-        <div class="auth-foot">
-          <a class="back" href="/">← Kembali ke situs</a>
-          <button
-            type="button"
-            class="icon-btn"
-            :aria-label="theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
-            :title="theme === 'dark' ? 'Tema terang' : 'Tema gelap'"
-            @click="toggleTheme"
-          >
-            <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="17" />
-          </button>
-          <button v-if="step !== 'email'" class="link-btn" type="button" @click="emit('signout')">Keluar</button>
-        </div>
       </div>
     </main>
   </div>

@@ -1,17 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <defs>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3b6cff"/>
-      <stop offset="1" stop-color="#1a2f8f"/>
-    </linearGradient>
-  </defs>
-  <rect width="48" height="48" rx="13" fill="url(#t)"/>
-  <polygon points="8,20 15,12 18,20" fill="#fff" fill-opacity="0.78"/>
-  <polygon points="15,12 24,12 18,20" fill="#fff" fill-opacity="0.95"/>
-  <polygon points="18,20 24,12 30,20" fill="#fff"/>
-  <polygon points="24,12 33,12 30,20" fill="#fff" fill-opacity="0.7"/>
-  <polygon points="33,12 40,20 30,20" fill="#fff" fill-opacity="0.5"/>
-  <polygon points="8,20 18,20 24,37" fill="#fff" fill-opacity="0.66"/>
-  <polygon points="18,20 30,20 24,37" fill="#fff" fill-opacity="0.9"/>
-  <polygon points="30,20 40,20 24,37" fill="#fff" fill-opacity="0.42"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <title>Safira — ikon aplikasi / favicon</title>
+  <rect width="64" height="64" rx="15" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#dde3f0" stroke-width="1.5"/>
+  <path d="M25 12 C19 12 18 16 18 22 C18 27 17 31 11 32 C17 33 18 37 18 42 C18 48 19 52 25 52" fill="none" stroke="#2f5bea" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 12 C45 12 46 16 46 22 C46 27 47 31 53 32 C47 33 46 37 46 42 C46 48 45 52 39 52" fill="none" stroke="#2f5bea" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 23 L40 32 L32 41 L24 32 Z" fill="#f5a524"/>
 </svg>

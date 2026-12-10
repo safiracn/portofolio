@@ -20,6 +20,9 @@ const stats = computed(() => [
   }
 ])
 
+// ikon yang mengorbit foto: kode, data, aplikasi
+const orbit = ['code', 'database', 'stats']
+
 function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
@@ -69,6 +72,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <section id="home" class="hero">
+    <!-- latar: grid titik + dua cahaya lembut yang bergeser pelan -->
+    <div class="hero-bg" aria-hidden="true">
+      <span class="glow glow-1"></span>
+      <span class="glow glow-2"></span>
+    </div>
+
     <div class="wrap hero-grid">
       <div class="hero-text">
         <p class="hello">{{ t('hero.hello') }}</p>
@@ -126,7 +135,15 @@ onBeforeUnmount(() => clearTimeout(timer))
           <span class="dot" aria-hidden="true"></span>
           {{ tr(content.status.text) }}
         </p>
-        <div class="circle" aria-hidden="true"></div>
+        <div class="disc" aria-hidden="true">
+          <div class="circle"></div>
+          <!-- orbit: tiga ikon keahlian berputar mengelilingi foto -->
+          <div class="orbit">
+            <span v-for="o in orbit" :key="o" class="planet" :class="'p-' + o">
+              <span class="planet-in"><AppIcon :name="o" :size="18" /></span>
+            </span>
+          </div>
+        </div>
         <img class="photo" :src="content.profile.photo" :alt="fullName()" width="420" height="470" />
       </div>
     </div>
@@ -135,9 +152,85 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <style scoped>
 .hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: calc(var(--nav-height) + 56px) 0 72px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Latar bergerak ---------- */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 35% 45%, black 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 75% at 35% 45%, black 20%, transparent 75%);
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+}
+
+.glow-1 {
+  top: -10%;
+  left: -6%;
+  width: 46vw;
+  max-width: 620px;
+  aspect-ratio: 1;
+  background: var(--accent-soft);
+  animation: drift-1 18s ease-in-out infinite alternate;
+}
+
+.glow-2 {
+  right: -8%;
+  bottom: -20%;
+  width: 38vw;
+  max-width: 520px;
+  aspect-ratio: 1;
+  background: rgba(245, 165, 36, 0.16);
+  animation: drift-2 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift-1 {
+  to {
+    transform: translate(12vw, 10%) scale(1.15);
+  }
+}
+
+@keyframes drift-2 {
+  to {
+    transform: translate(-10vw, -18%) scale(0.9);
+  }
+}
+
+/* teks muncul bertahap saat halaman dibuka */
+.hero-text > * {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-text > :nth-child(2) { animation-delay: 0.08s; }
+.hero-text > :nth-child(3) { animation-delay: 0.16s; }
+.hero-text > :nth-child(4) { animation-delay: 0.24s; }
+.hero-text > :nth-child(5) { animation-delay: 0.32s; }
+.hero-text > :nth-child(6) { animation-delay: 0.4s; }
+
+.visual {
+  animation: rise 0.9s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 
 .hero-grid {
@@ -286,14 +379,58 @@ onBeforeUnmount(() => clearTimeout(timer))
   justify-self: center;
 }
 
-.circle {
+.disc {
   position: absolute;
   left: 8%;
   right: 8%;
   bottom: 4%;
   aspect-ratio: 1;
+}
+
+.circle {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/* cincin putus-putus sedikit lebih besar dari lingkaran, berputar pelan */
+.orbit {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-strong);
+  animation: spin 40s linear infinite;
+}
+
+.planet {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.p-code { top: 0; left: 50%; }
+.p-database { top: 75%; left: 93.3%; }
+.p-stats { top: 75%; left: 6.7%; }
+
+/* ikon diputar balik supaya tetap tegak selama orbit berputar */
+.planet-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 24px -14px rgba(15, 27, 61, 0.5);
+  color: var(--accent);
+  animation: spin 40s linear infinite reverse;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .photo {
@@ -354,7 +491,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 @media (prefers-reduced-motion: reduce) {
   .dot::after,
-  .caret {
+  .caret,
+  .glow,
+  .orbit,
+  .planet-in,
+  .hero-text > *,
+  .visual {
     animation: none;
   }
 }

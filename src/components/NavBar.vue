@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
+import BrandMark from './BrandMark.vue'
 import { lang, setLang, t } from '../i18n'
 import { theme, toggleTheme } from '../theme'
 
@@ -68,6 +69,11 @@ onBeforeUnmount(() => {
 <template>
   <header class="nav" :class="{ scrolled: scrolled || isOpen }">
     <div class="capsule">
+      <a class="logo" href="#home" aria-label="Safira, kembali ke atas" @click.prevent="go('home')">
+        <BrandMark :size="26" />
+      </a>
+      <span class="divider logo-divider" aria-hidden="true"></span>
+
       <nav class="links" :aria-label="t('nav.menu')">
         <span
           class="indicator"
@@ -159,6 +165,20 @@ onBeforeUnmount(() => {
 /* bayangan hanya setelah scroll, supaya navbar terpisah dari konten di bawahnya */
 .scrolled .capsule {
   box-shadow: 0 10px 28px -16px rgba(15, 27, 61, 0.45);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.logo:hover {
+  background: var(--surface-2);
 }
 
 .links {
