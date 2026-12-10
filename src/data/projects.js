@@ -165,10 +165,6 @@ export const featuredProjects = [
       {
         en: 'Built Banner Management with placement, rotation, frequency, and display order.',
         id: 'Membangun Banner Management dengan posisi tampil, rotasi, frekuensi, dan urutan.'
-      },
-      {
-        en: 'Load-tested 30+ driver and customer API endpoints with JMeter at 150 concurrent users; every GET endpoint held a 0% error rate.',
-        id: 'Menguji beban 30+ endpoint API driver dan customer dengan JMeter, 150 pengguna bersamaan; semua endpoint GET 0% error.'
       }
     ],
     stack: ['Laravel', 'Livewire', 'Tailwind CSS', 'GOWA'],

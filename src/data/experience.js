@@ -87,8 +87,8 @@ export const internships = [
         id: 'Membangun di atas database SQL Server klien yang sedang berjalan tanpa mengganggu sistem desktop mereka.'
       },
       {
-        en: 'Wrote 1,300+ automated tests and 266 UAT test cases, load-tested 30+ APIs at 150 concurrent users, and wrote 2 user guides.',
-        id: 'Menulis 1.300+ tes otomatis dan 266 test case UAT, menguji beban 30+ API dengan 150 pengguna bersamaan, dan menulis 2 panduan pengguna.'
+        en: 'Wrote 1,300+ automated tests, 266 UAT test cases, and 2 user guides.',
+        id: 'Menulis 1.300+ tes otomatis, 266 test case UAT, dan 2 panduan pengguna.'
       }
     ],
     projects: ['tulus-bahagia', 'varia-accounting', 'varia-inventory', 'varia-stock-opname', 'xymart-back-office', 'xymart-customer-app'],
