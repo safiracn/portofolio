@@ -2,6 +2,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { lang, setLang, t } from '../i18n'
+import { theme, toggleTheme } from '../theme'
 
 const props = defineProps({
   sections: { type: Array, required: true },
@@ -10,8 +11,6 @@ const props = defineProps({
 
 const isOpen = ref(false)
 const scrolled = ref(false)
-// Tema awal sudah dipasang oleh script kecil di index.html (sebelum halaman tampil)
-const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
 const currentLabel = computed(() => {
   const item = props.sections.find((s) => s.id === props.active)
@@ -38,15 +37,6 @@ async function go(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-function toggleTheme() {
-  theme.value = theme.value === 'dark' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = theme.value
-  try {
-    localStorage.setItem('theme', theme.value)
-  } catch (e) {
-    // storage bisa diblokir (mode private); tema tetap berubah untuk sesi ini
-  }
-}
 
 function onScroll() {
   scrolled.value = window.scrollY > 8

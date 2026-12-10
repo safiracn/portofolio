@@ -2,10 +2,22 @@
    sidebar selalu biru tua. Semua selector diawali .admin supaya tidak bocor ke situs. */
 
 .admin {
-  --side-bg: #0c1534;
-  --side-bg-2: #101d47;
-  --side-text: rgba(226, 233, 255, 0.72);
-  --side-muted: rgba(226, 233, 255, 0.42);
+  /* sidebar: terang di tema terang, biru tua di tema gelap */
+  --side-bg: var(--surface);
+  --side-bg-2: var(--surface);
+  --side-text: var(--text-2);
+  --side-muted: var(--text-3);
+  --side-strong: var(--text);
+  --side-hover: var(--surface-2);
+  --side-active-bg: var(--accent-soft);
+  --side-active-text: var(--accent);
+  --side-line: var(--border);
+  --side-chip: var(--surface-2);
+  --side-bar: var(--accent);
+  /* panel merek di halaman login selalu biru tua */
+  --brand-navy: #0c1534;
+  --brand-navy-2: #101d47;
+  --brand-text: rgba(226, 233, 255, 0.72);
   --ok: #15803d;
   --ok-soft: #dcfce7;
   --warn: #b45309;
@@ -28,6 +40,15 @@
   --bad-soft: rgba(248, 113, 113, 0.14);
   --side-bg: #080e22;
   --side-bg-2: #0c1532;
+  --side-text: rgba(226, 233, 255, 0.72);
+  --side-muted: rgba(226, 233, 255, 0.42);
+  --side-strong: #fff;
+  --side-hover: rgba(255, 255, 255, 0.06);
+  --side-active-bg: rgba(91, 128, 255, 0.24);
+  --side-active-text: #fff;
+  --side-line: rgba(255, 255, 255, 0.08);
+  --side-chip: rgba(255, 255, 255, 0.08);
+  --side-bar: #7b9bff;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -372,6 +393,7 @@
 .admin .field input[type='text'],
 .admin .field input[type='url'],
 .admin .field input:not([type]),
+.admin .field input[type='password'],
 .admin .field select,
 .admin .field textarea,
 .admin .text-row input {
@@ -781,7 +803,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 1040px;
   padding: 12px 12px 12px 18px;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -837,7 +858,7 @@
   background:
     radial-gradient(circle at 85% 10%, rgba(80, 120, 255, 0.45), transparent 45%),
     radial-gradient(circle at 0% 100%, rgba(59, 108, 255, 0.35), transparent 50%),
-    linear-gradient(160deg, var(--side-bg-2), var(--side-bg));
+    linear-gradient(160deg, var(--brand-navy-2), var(--brand-navy));
   color: #fff;
 }
 
@@ -870,7 +891,7 @@
 
 .admin .auth-brand-top small {
   font-size: 0.8rem;
-  color: var(--side-text);
+  color: var(--brand-text);
 }
 
 .admin .auth-brand-copy h2 {
@@ -884,7 +905,7 @@
 .admin .auth-brand-copy p {
   max-width: 400px;
   margin-top: 14px;
-  color: var(--side-text);
+  color: var(--brand-text);
 }
 
 .admin .auth-points {
@@ -899,7 +920,7 @@
   align-items: center;
   gap: 10px;
   font-size: 0.88rem;
-  color: var(--side-text);
+  color: var(--brand-text);
 }
 
 .admin .auth-points svg {
@@ -1078,6 +1099,47 @@
   color: var(--accent);
 }
 
+/* pilihan cara masuk: password / link email */
+.admin .seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.admin .seg button {
+  min-height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin .seg button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 27, 61, 0.12);
+}
+
+.admin .input-icon .icon-btn {
+  margin-right: -6px;
+}
+
+.admin .theme-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
 /* ---------- Kerangka dashboard ---------- */
 .admin .shell {
   display: grid;
@@ -1094,6 +1156,7 @@
   height: 100vh;
   padding: 20px 14px 16px;
   overflow-y: auto;
+  border-right: 1px solid var(--side-line);
   background: linear-gradient(180deg, var(--side-bg-2), var(--side-bg));
   color: var(--side-text);
 }
@@ -1108,7 +1171,7 @@
 .admin .brand strong {
   display: block;
   font-size: 1rem;
-  color: #fff;
+  color: var(--side-strong);
 }
 
 .admin .brand small {
@@ -1154,13 +1217,13 @@
 }
 
 .admin .nav-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  background: var(--side-hover);
+  color: var(--side-strong);
 }
 
 .admin .nav-item.on {
-  background: linear-gradient(90deg, rgba(91, 128, 255, 0.32), rgba(91, 128, 255, 0.12));
-  color: #fff;
+  background: var(--side-active-bg);
+  color: var(--side-active-text);
 }
 
 .admin .nav-item.on::before {
@@ -1171,14 +1234,14 @@
   left: -14px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #7b9bff;
+  background: var(--side-bar);
 }
 
 .admin .count {
   min-width: 24px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--side-chip);
   color: var(--side-text);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1186,8 +1249,12 @@
 }
 
 .admin .nav-item.on .count {
+  background: var(--surface);
+  color: var(--side-active-text);
+}
+
+:root[data-theme='dark'] .admin .nav-item.on .count {
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
 }
 
 .admin .side-foot {
@@ -1195,8 +1262,9 @@
   gap: 10px;
   margin-top: auto;
   padding: 12px;
+  border: 1px solid var(--side-line);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--side-hover);
 }
 
 .admin .who {
@@ -1229,7 +1297,7 @@
   overflow: hidden;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--side-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1248,7 +1316,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--side-line);
   border-radius: 9px;
   background: transparent;
   color: var(--side-text);
@@ -1259,9 +1327,9 @@
 }
 
 .admin .side-logout:hover {
-  border-color: rgba(248, 113, 113, 0.5);
-  background: rgba(248, 113, 113, 0.12);
-  color: #fecaca;
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
 }
 
 .admin .body {
@@ -1305,7 +1373,6 @@
 }
 
 .admin .content {
-  max-width: 1100px;
   padding: 28px clamp(16px, 4vw, 36px) 64px;
 }
 
@@ -1370,8 +1437,21 @@
 
 .admin .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* 8 koleksi: dibagi rata 8 / 4 / 2 kolom supaya tidak ada kartu yatim */
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
+}
+
+@media (min-width: 1500px) {
+  .admin .stat-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .admin .stat {

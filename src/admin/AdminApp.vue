@@ -11,6 +11,8 @@ import BrandMark from './BrandMark.vue'
 import LoginScreen from './LoginScreen.vue'
 import CollectionEditor from './CollectionEditor.vue'
 import SettingsPage from './SettingsPage.vue'
+import PasswordCard from './PasswordCard.vue'
+import { theme, toggleTheme } from '../theme'
 import { toasts, toast } from './toast'
 import './admin.css'
 
@@ -339,6 +341,14 @@ const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'nu
             <h1>{{ activePage.label }}</h1>
             <p v-if="activePage.description">{{ activePage.description }}</p>
           </div>
+          <button
+            class="icon-btn theme-btn"
+            :aria-label="theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+            :title="theme === 'dark' ? 'Tema terang' : 'Tema gelap'"
+            @click="toggleTheme"
+          >
+            <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="18" />
+          </button>
           <a class="btn-ghost" href="/" target="_blank" rel="noopener">
             <AppIcon name="external" :size="15" />
             <span class="hide-sm">Lihat situs</span>
@@ -377,25 +387,29 @@ const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'nu
             </section>
 
             <div class="panels">
-              <section class="card">
-                <div class="card-head">
-                  <h2 class="card-title">Keamanan</h2>
-                  <span class="pill" :class="securityScore === securityChecks.length ? 'on' : 'warn'">
-                    {{ securityScore }}/{{ securityChecks.length }} aman
-                  </span>
-                </div>
-                <ul class="checks">
-                  <li v-for="c in securityChecks" :key="c.title" :class="c.ok === null ? 'wait' : c.ok ? 'ok' : 'bad'">
-                    <span class="check-icon">
-                      <AppIcon :name="c.ok === null ? 'search' : c.ok ? 'check' : 'alert'" :size="15" />
+              <div class="panel-col">
+                <section class="card">
+                  <div class="card-head">
+                    <h2 class="card-title">Keamanan</h2>
+                    <span class="pill" :class="securityScore === securityChecks.length ? 'on' : 'warn'">
+                      {{ securityScore }}/{{ securityChecks.length }} aman
                     </span>
-                    <span>
-                      <strong>{{ c.title }}</strong>
-                      <small>{{ c.ok === null ? 'Memeriksa...' : c.detail }}</small>
-                    </span>
-                  </li>
-                </ul>
-              </section>
+                  </div>
+                  <ul class="checks">
+                    <li v-for="c in securityChecks" :key="c.title" :class="c.ok === null ? 'wait' : c.ok ? 'ok' : 'bad'">
+                      <span class="check-icon">
+                        <AppIcon :name="c.ok === null ? 'search' : c.ok ? 'check' : 'alert'" :size="15" />
+                      </span>
+                      <span>
+                        <strong>{{ c.title }}</strong>
+                        <small>{{ c.ok === null ? 'Memeriksa...' : c.detail }}</small>
+                      </span>
+                    </li>
+                  </ul>
+                </section>
+
+                <PasswordCard />
+              </div>
 
               <div class="panel-col">
                 <section class="card">

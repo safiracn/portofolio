@@ -1,6 +1,6 @@
 <script setup>
 // Masuk ke backoffice dalam dua langkah:
-//   1. link masuk ke email admin (tanpa password)
+//   1. email + password, atau link masuk ke email admin
 //   2. kode 6 digit dari aplikasi authenticator (2FA). Kunjungan pertama: scan QR dulu.
 // Database hanya menerima perubahan dari sesi yang lolos dua-duanya (lihat is_admin() di Supabase),
 // jadi pengecekan di halaman ini untuk alur tampilan; keamanannya tetap di database.
@@ -9,6 +9,7 @@ import AppIcon from '../components/AppIcon.vue'
 import BrandMark from './BrandMark.vue'
 import { supabase } from '../lib/supabase'
 import { ADMIN_EMAIL } from './auth'
+import { theme, toggleTheme } from '../theme'
 
 const props = defineProps({
   step: { type: String, required: true }, // email | mfa-enroll | mfa-verify
@@ -17,11 +18,46 @@ const props = defineProps({
 })
 const emit = defineEmits(['verified', 'signout'])
 
-// ---------- Langkah 1: link email ----------
+// ---------- Langkah 1: password atau link email ----------
+const mode = ref('password') // password | link
 const address = ref('')
+const password = ref('')
+const showPassword = ref(false)
 const sent = ref(false)
 const sending = ref(false)
 const error = ref('')
+
+async function signInPassword() {
+  error.value = ''
+  const value = address.value.trim().toLowerCase()
+  if (!value || !password.value) {
+    error.value = 'Isi email dan password dulu.'
+    return
+  }
+  sending.value = true
+  // Email selain admin tidak dikirim ke server sama sekali; pesannya sama dengan password salah.
+  let err = null
+  if (value === ADMIN_EMAIL) {
+    ;({ error: err } = await supabase.auth.signInWithPassword({ email: value, password: password.value }))
+  } else {
+    await new Promise((r) => setTimeout(r, 700))
+    err = { message: 'Invalid login credentials' }
+  }
+  sending.value = false
+  password.value = ''
+  if (!err) return // langkah 2FA diambil alih AdminApp lewat onAuthStateChange
+  error.value = /fetch|network/i.test(err.message)
+    ? 'Tidak bisa terhubung ke server. Cek koneksi internet.'
+    : /rate limit|too many|security purposes/i.test(err.message)
+      ? 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
+      : 'Email atau password salah. Belum pernah membuat password? Pakai "Link ke email" lalu buat password di Ringkasan.'
+}
+
+function switchMode(next) {
+  mode.value = next
+  error.value = ''
+  sent.value = false
+}
 
 async function sendLink() {
   error.value = ''
@@ -143,8 +179,8 @@ onMounted(() => {
         <p>Proyek, pengalaman, profil, kontak, sampai teks tombol. Ubah di sini, situs langsung ikut berubah.</p>
       </div>
       <ul class="auth-points">
-        <li><AppIcon name="mail" :size="16" /> Link masuk hanya ke email pemilik</li>
-        <li><AppIcon name="phone" :size="16" /> Kode 2FA dari aplikasi authenticator</li>
+        <li><AppIcon name="mail" :size="16" /> Hanya email pemilik yang bisa masuk</li>
+        <li><AppIcon name="shield" :size="16" /> Kode 2FA dari aplikasi authenticator</li>
         <li><AppIcon name="database" :size="16" /> Database menolak semua akun lain</li>
       </ul>
     </aside>
@@ -161,8 +197,46 @@ onMounted(() => {
 
           <p v-if="notice" class="notice warn"><AppIcon name="alert" :size="16" /> <span>{{ notice }}</span></p>
 
-          <template v-if="!sent">
-            <p class="muted">Masukkan email admin. Link masuk dikirim ke sana, tanpa password.</p>
+          <div class="seg" role="tablist" aria-label="Cara masuk">
+            <button type="button" role="tab" :aria-selected="mode === 'password'" :class="{ on: mode === 'password' }" @click="switchMode('password')">
+              Password
+            </button>
+            <button type="button" role="tab" :aria-selected="mode === 'link'" :class="{ on: mode === 'link' }" @click="switchMode('link')">
+              Link ke email
+            </button>
+          </div>
+
+          <form v-if="mode === 'password'" class="auth-form" @submit.prevent="signInPassword">
+            <label class="input-icon">
+              <AppIcon name="mail" :size="18" />
+              <input v-model="address" type="email" autocomplete="username" placeholder="email@contoh.com" required />
+            </label>
+            <label class="input-icon">
+              <AppIcon name="lock" :size="18" />
+              <input
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="Password backoffice"
+                required
+              />
+              <button
+                type="button"
+                class="icon-btn mini"
+                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                @click="showPassword = !showPassword"
+              >
+                <AppIcon :name="showPassword ? 'eyeoff' : 'eye'" :size="16" />
+              </button>
+            </label>
+            <button class="btn-primary block" type="submit" :disabled="sending">
+              {{ sending ? 'Memeriksa...' : 'Masuk' }}
+            </button>
+            <p class="fine">Password ini khusus backoffice, bukan password Gmail. Buat atau ganti di Ringkasan &gt; Password masuk.</p>
+          </form>
+
+          <template v-else-if="!sent">
+            <p class="muted">Link masuk dikirim ke email admin, tanpa password.</p>
             <form class="auth-form" @submit.prevent="sendLink">
               <label class="input-icon">
                 <AppIcon name="mail" :size="18" />
@@ -235,6 +309,15 @@ onMounted(() => {
 
         <div class="auth-foot">
           <a class="back" href="/">← Kembali ke situs</a>
+          <button
+            type="button"
+            class="icon-btn"
+            :aria-label="theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+            :title="theme === 'dark' ? 'Tema terang' : 'Tema gelap'"
+            @click="toggleTheme"
+          >
+            <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="17" />
+          </button>
           <button v-if="step !== 'email'" class="link-btn" type="button" @click="emit('signout')">Keluar</button>
         </div>
       </div>

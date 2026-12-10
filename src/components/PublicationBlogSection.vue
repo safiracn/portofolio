@@ -1,7 +1,12 @@
 <script setup>
+import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { content } from '../content'
 import { t, tr } from '../i18n'
+
+// Dua kolom berbagi baris yang sama (subgrid): kartu ke-n publikasi dan blog selalu sejajar
+// dan sama tinggi, walau panjang judulnya berbeda. +1 untuk baris judul kolom.
+const rows = computed(() => Math.max(content.publications.length, content.blogPosts.length) + 1)
 </script>
 
 <template>
@@ -9,28 +14,24 @@ import { t, tr } from '../i18n'
     <div class="wrap">
       <h2 class="section-title">{{ t('pub.title') }}</h2>
 
-      <div class="cols">
-        <div>
+      <div class="cols" :style="{ '--rows': rows }">
+        <div class="col">
           <h3 class="sub">{{ t('pub.publications') }}</h3>
-          <div class="list">
-            <a v-for="p in content.publications" :key="p.href" class="entry card" :href="p.href" target="_blank" rel="noopener noreferrer">
-              <span class="chip">{{ tr(p.type) }}</span>
-              <span class="entry-title">{{ p.title }}</span>
-              <span class="label">{{ p.source }} · {{ tr(p.date) }}</span>
-              <span class="read">{{ t('pub.read') }} <AppIcon name="arrowupright" :size="14" /></span>
-            </a>
-          </div>
+          <a v-for="p in content.publications" :key="p.href" class="entry card" :href="p.href" target="_blank" rel="noopener noreferrer">
+            <span class="chip">{{ tr(p.type) }}</span>
+            <span class="entry-title">{{ p.title }}</span>
+            <span class="label">{{ p.source }} · {{ tr(p.date) }}</span>
+            <span class="read">{{ t('pub.read') }} <AppIcon name="arrowupright" :size="14" /></span>
+          </a>
         </div>
 
-        <div>
+        <div class="col">
           <h3 class="sub">{{ t('pub.blog') }}</h3>
-          <div class="list">
-            <a v-for="b in content.blogPosts" :key="b.href" class="entry card" :href="b.href" target="_blank" rel="noopener noreferrer">
-              <span class="chip">{{ b.platform }}</span>
-              <span class="entry-title">{{ b.title }}</span>
-              <span class="read">{{ t('pub.read') }} <AppIcon name="arrowupright" :size="14" /></span>
-            </a>
-          </div>
+          <a v-for="b in content.blogPosts" :key="b.href" class="entry card" :href="b.href" target="_blank" rel="noopener noreferrer">
+            <span class="chip">{{ b.platform }}</span>
+            <span class="entry-title">{{ b.title }}</span>
+            <span class="read">{{ t('pub.read') }} <AppIcon name="arrowupright" :size="14" /></span>
+          </a>
         </div>
       </div>
     </div>
@@ -41,18 +42,22 @@ import { t, tr } from '../i18n'
 .cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
+  grid-template-rows: repeat(var(--rows), auto);
+  column-gap: 24px;
+  row-gap: 14px;
+}
+
+.col {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  align-content: start;
 }
 
 .sub {
-  margin-bottom: 12px;
+  align-self: end;
   font-size: 1rem;
   font-weight: 700;
-}
-
-.list {
-  display: grid;
-  gap: 12px;
 }
 
 .entry {
@@ -60,6 +65,7 @@ import { t, tr } from '../i18n'
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+  min-width: 0;
   padding: 20px 22px;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
@@ -76,7 +82,10 @@ import { t, tr } from '../i18n'
   color: var(--text);
 }
 
+/* tombol Baca selalu di dasar kartu, jadi sejajar antar kolom */
 .read {
+  margin-top: auto;
+  padding-top: 4px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -88,6 +97,14 @@ import { t, tr } from '../i18n'
 @media (max-width: 860px) {
   .cols {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 32px;
+  }
+
+  .col {
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: 12px;
   }
 }
 </style>
