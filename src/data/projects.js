@@ -28,12 +28,12 @@ export const featuredProjects = [
         id: 'Membangun 57 menu, dari master data sampai faktur pajak.'
       },
       {
-        en: 'Built 9 financial and operational reports with Excel and PDF export.',
-        id: 'Membuat 9 laporan keuangan dan operasional yang bisa diekspor ke Excel dan PDF.'
+        en: 'Wrote the SQL queries behind 9 financial and operational reports with Excel and PDF export.',
+        id: 'Menulis query SQL untuk 9 laporan keuangan dan operasional yang bisa diekspor ke Excel dan PDF.'
       },
       {
-        en: 'Made forms faster with search in every dropdown.',
-        id: 'Mempercepat form dengan pencarian di semua dropdown.'
+        en: 'Built a finance dashboard: sales, receivables, cash flow, receivable aging, and stock per warehouse.',
+        id: 'Membuat dashboard keuangan: penjualan, piutang, arus kas, umur piutang, dan stok per gudang.'
       }
     ],
     stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
