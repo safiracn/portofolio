@@ -469,7 +469,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   height: 9px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 .dot::after {

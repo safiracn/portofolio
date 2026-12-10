@@ -328,28 +328,30 @@ export async function loadContent() {
     applyExtra(settings.extra || {})
   }
 
-  // Tabel yang masih kosong tidak menimpa data lokal (misalnya sebelum impor pertama).
-  // Yang disembunyikan disaring sesudahnya, jadi menyembunyikan semuanya tetap menyembunyikan semuanya.
-  if (projectRows?.length) {
+  // Tabel yang berhasil dimuat selalu menang, walau hasilnya kosong: database tidak mengirim baris
+  // yang disembunyikan ke pengunjung, jadi "semua disembunyikan" juga tiba sebagai daftar kosong.
+  // Data lokal hanya dipakai kalau tabelnya gagal dimuat atau belum dibuat (null).
+  // Section yang isinya kosong disembunyikan oleh PortfolioSite.
+  if (projectRows) {
     const visible = projectRows.filter(shown)
     content.featuredProjects = visible.filter((r) => r.featured).map(featuredFromRow)
     content.projects = visible.filter((r) => !r.featured).map(projectFromRow)
   }
 
-  if (activityRows?.length) {
+  if (activityRows) {
     const visible = activityRows.filter(shown)
     content.organizations = visible.filter((r) => r.kind === 'organization').map(activityFromRow)
     content.committees = visible.filter((r) => r.kind === 'committee').map(activityFromRow)
   }
 
-  if (writingRows?.length) {
+  if (writingRows) {
     const visible = writingRows.filter(shown)
     content.publications = visible.filter((r) => r.kind === 'publication').map(publicationFromRow)
     content.blogPosts = visible.filter((r) => r.kind === 'blog').map(blogFromRow)
   }
 
-  if (experienceRows?.length) content.internships = experienceRows.filter(shown).map(internshipFromRow)
-  if (educationRows?.length) content.education = educationRows.filter(shown).map(educationFromRow)
+  if (experienceRows) content.internships = experienceRows.filter(shown).map(internshipFromRow)
+  if (educationRows) content.education = educationRows.filter(shown).map(educationFromRow)
 
   if ([settings, projectRows, activityRows, writingRows, experienceRows, educationRows].some(Boolean)) {
     content.source = 'supabase'

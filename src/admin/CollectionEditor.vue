@@ -6,18 +6,21 @@ import { emptyRecord } from './collections'
 import FieldInput from './FieldInput.vue'
 import { toast } from './toast'
 
+// `item` = bagian alamat sesudah halaman: '' (daftar), 'new' (form baru), atau id baris (form edit).
+// Form tampil sebagai halaman sendiri; buka/tutupnya lewat AdminApp supaya tombol kembali browser jalan.
 const props = defineProps({
-  collection: { type: Object, required: true }
+  collection: { type: Object, required: true },
+  item: { type: String, default: '' }
 })
-const emit = defineEmits(['changed'])
+const emit = defineEmits(['changed', 'open', 'close'])
 
 const rows = ref([])
 const loading = ref(false)
 const loadError = ref('')
 const query = ref('')
 
-const drawer = ref(null)
 const editing = ref(null) // salinan record yang sedang diedit
+const openedFor = ref('') // nilai `item` yang dipakai untuk mengisi `editing`
 const formError = ref('')
 const saving = ref(false)
 const busy = ref(0) // jumlah upload yang sedang berjalan
@@ -42,6 +45,8 @@ async function load() {
 
 watch(() => props.collection.key, () => {
   query.value = ''
+  editing.value = null
+  openedFor.value = ''
   load()
 }, { immediate: true })
 
@@ -55,18 +60,113 @@ const filtered = computed(() => {
   return rows.value.filter((r) => `${title(r)} ${subtitle(r)}`.toLowerCase().includes(q))
 })
 
-// ---------- Form ----------
-async function openForm(row) {
-  editing.value = row ? JSON.parse(JSON.stringify(row)) : emptyRecord(props.collection)
-  formError.value = ''
-  busy.value = 0
-  await nextTick()
-  drawer.value.showModal()
+// ---------- Relasi (mis. proyek magang -> tempat magang) ----------
+// Tabel lain menyimpan slug baris ini di kolom array (experiences.project_slugs). Form menampilkannya
+// sebagai dropdown; saat disimpan, slug dipindahkan ke baris yang dipilih.
+const relField = computed(() => props.collection.fields.find((f) => f.type === 'relation'))
+const relRows = ref([])
+
+async function loadRelation() {
+  const rel = relField.value?.relation
+  if (!rel) return
+  const { data, error } = await supabase.from(rel.table).select(`id, ${rel.labelKey}, ${rel.imageKey}, ${rel.listKey}`).order('sort')
+  if (error) toast(error.message, 'error')
+  relRows.value = data || []
 }
 
-function closeForm() {
-  drawer.value.close()
+const formFields = computed(() =>
+  props.collection.fields.map((f) => {
+    if (f.type !== 'relation') return f
+    const rel = f.relation
+    return {
+      ...f,
+      type: 'select',
+      options: [
+        { value: '', label: rel.empty },
+        ...relRows.value.map((r) => ({ value: r.id, label: r[rel.labelKey], image: r[rel.imageKey] || undefined }))
+      ]
+    }
+  })
+)
+
+async function syncRelation(oldSlug, newSlug, chosenId) {
+  const rel = relField.value?.relation
+  if (!rel) return
+  const jobs = []
+  for (const r of relRows.value) {
+    const list = r[rel.listKey] || []
+    const next = list.filter((s) => s !== oldSlug && s !== newSlug)
+    if (newSlug && r.id === chosenId) {
+      // tetap di posisi lamanya kalau sudah ada, kalau belum ditaruh paling akhir
+      const at = list.findIndex((s) => s === oldSlug || s === newSlug)
+      next.splice(at === -1 ? next.length : at, 0, newSlug)
+    }
+    if (JSON.stringify(next) !== JSON.stringify(list)) {
+      jobs.push(supabase.from(rel.table).update({ [rel.listKey]: next }).eq('id', r.id))
+    }
+  }
+  const failed = (await Promise.all(jobs)).find((res) => res.error)
+  if (failed) toast(`Tempat magang gagal diperbarui: ${failed.error.message}`, 'error')
 }
+
+const slugify = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'proyek'
+
+// slug unik di seluruh tabel (kolomnya unique)
+async function uniqueSlug(base, ownId) {
+  const { data } = await supabase.from(props.collection.table).select('id, slug').like('slug', `${base}%`)
+  const taken = new Set((data || []).filter((r) => r.id !== ownId).map((r) => r.slug))
+  let slug = base
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`
+  return slug
+}
+
+// ---------- Form ----------
+const openForm = (row) => emit('open', row ? String(row.id) : 'new')
+const closeForm = () => emit('close')
+
+// isi form mengikuti alamat; data baru juga ikut dimuat ulang setelah daftar selesai dimuat
+watch(
+  [() => props.item, rows],
+  async ([item]) => {
+    if (!item) {
+      editing.value = null
+      openedFor.value = ''
+      return
+    }
+    if (item === openedFor.value) return
+    let record
+    if (item === 'new') record = emptyRecord(props.collection)
+    else {
+      if (loading.value || !rows.value.length) return
+      const row = rows.value.find((r) => String(r.id) === item)
+      if (!row) {
+        toast('Data tidak ditemukan.', 'error')
+        closeForm()
+        return
+      }
+      record = JSON.parse(JSON.stringify(row))
+    }
+    openedFor.value = item
+    await loadRelation()
+    const rel = relField.value
+    if (rel) {
+      const owner = record.slug && relRows.value.find((r) => (r[rel.relation.listKey] || []).includes(record.slug))
+      // data baru: kalau hanya ada satu tempat magang, langsung terpilih
+      record[rel.key] = owner ? owner.id : item === 'new' && relRows.value.length === 1 ? relRows.value[0].id : ''
+    }
+    editing.value = record
+    formError.value = ''
+    busy.value = 0
+  },
+  { immediate: true }
+)
 
 function payload(record) {
   const out = { ...record }
@@ -76,6 +176,7 @@ function payload(record) {
   if (Array.isArray(out.points)) out.points = out.points.filter((p) => p.en || p.id)
   if (Array.isArray(out.links)) out.links = out.links.filter((l) => l.label && l.href)
   if (Array.isArray(out.images)) out.images = out.images.filter((i) => i.src)
+  for (const f of props.collection.fields) if (f.type === 'relation') delete out[f.key]
   return out
 }
 
@@ -97,6 +198,10 @@ async function save() {
   formError.value = ''
   const data = payload(editing.value)
   const isNew = !editing.value.id
+  const rel = relField.value
+  const oldSlug = isNew ? null : rows.value.find((r) => r.id === editing.value.id)?.slug || null
+  // proyek yang ditautkan ke tempat magang butuh slug (dipakai sebagai anchor #slug)
+  if (rel && !data.slug) data.slug = await uniqueSlug(slugify(data.title_en), editing.value.id)
   let res
   if (isNew) {
     data.sort = rows.value.length ? Math.max(...rows.value.map((r) => r.sort)) + 1 : 0
@@ -109,6 +214,7 @@ async function save() {
     formError.value = res.error.message
     return
   }
+  if (rel) await syncRelation(oldSlug, data.slug, editing.value[rel.key])
   closeForm()
   toast(isNew ? 'Data baru ditambahkan.' : 'Perubahan disimpan.')
   await load()
@@ -129,6 +235,10 @@ async function confirmDelete() {
   if (error) {
     toast(error.message, 'error')
     return
+  }
+  if (relField.value && row.slug) {
+    await loadRelation()
+    await syncRelation(row.slug, null, null)
   }
   toast(`"${title(row)}" dihapus.`)
   await load()
@@ -162,6 +272,42 @@ async function togglePublished(row) {
 
 <template>
   <section class="collection">
+    <!-- ---------- Form (halaman sendiri) ---------- -->
+    <div v-if="editing" class="form-page">
+      <button type="button" class="back-link" @click="closeForm">
+        <AppIcon name="arrowup" :size="15" class="back-arrow" /> Kembali ke {{ collection.label.toLowerCase() }}
+      </button>
+      <header class="form-head">
+        <p class="eyebrow">{{ collection.label }}</p>
+        <h2>{{ editing.id ? title(editing) || 'Edit data' : 'Tambah ' + collection.label.toLowerCase() }}</h2>
+      </header>
+
+      <form id="collection-form" class="form-card" novalidate @submit.prevent="save">
+        <FieldInput
+          v-for="f in formFields"
+          :key="collection.key + f.key"
+          :field="f"
+          :record="editing"
+          :folder="collection.key"
+          @busy="busy += $event ? 1 : -1"
+          @error="formError = $event"
+        />
+      </form>
+
+      <div class="save-bar show">
+        <p v-if="formError" class="form-error" role="alert"><AppIcon name="alert" :size="16" /> {{ formError }}</p>
+        <p v-else class="save-note">{{ editing.id ? 'Mengedit data yang sudah ada' : 'Data baru' }}</p>
+        <div class="foot-actions">
+          <button type="button" class="btn-ghost" @click="closeForm">Batal</button>
+          <button type="submit" form="collection-form" class="btn-primary" :disabled="saving || busy > 0">
+            <AppIcon name="check" :size="16" />
+            {{ saving ? 'Menyimpan...' : 'Simpan' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <template v-else>
     <!-- ---------- Toolbar ---------- -->
     <div class="toolbar">
       <label class="search">
@@ -240,45 +386,7 @@ async function togglePublished(row) {
       </li>
     </ul>
 
-    <!-- ---------- Panel edit (geser dari kanan) ---------- -->
-    <dialog ref="drawer" class="drawer" @close="editing = null">
-      <form v-if="editing" class="drawer-box" @submit.prevent="save">
-        <header class="drawer-head">
-          <div>
-            <p class="eyebrow">{{ collection.label }}</p>
-            <h3>{{ editing.id ? 'Edit data' : 'Tambah data' }}</h3>
-          </div>
-          <button type="button" class="icon-btn" aria-label="Tutup" @click="closeForm">
-            <AppIcon name="x" :size="18" />
-          </button>
-        </header>
-
-        <div class="drawer-body">
-          <FieldInput
-            v-for="f in collection.fields"
-            :key="collection.key + f.key"
-            :field="f"
-            :record="editing"
-            :folder="collection.key"
-            @busy="busy += $event ? 1 : -1"
-            @error="formError = $event"
-          />
-        </div>
-
-        <footer class="drawer-foot">
-          <p v-if="formError" class="form-error" role="alert">
-            <AppIcon name="alert" :size="16" /> {{ formError }}
-          </p>
-          <div class="foot-actions">
-            <button type="button" class="btn-ghost" @click="closeForm">Batal</button>
-            <button type="submit" class="btn-primary" :disabled="saving || busy > 0">
-              <AppIcon name="check" :size="16" />
-              {{ saving ? 'Menyimpan...' : 'Simpan' }}
-            </button>
-          </div>
-        </footer>
-      </form>
-    </dialog>
+    </template>
 
     <!-- ---------- Konfirmasi hapus ---------- -->
     <dialog ref="confirmEl" class="confirm" @close="toDelete = null">
@@ -480,48 +588,36 @@ async function togglePublished(row) {
   gap: 2px;
 }
 
-/* ---------- Panel edit ---------- */
-.drawer {
-  width: min(620px, 100vw);
-  max-width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0 0 0 auto;
+/* ---------- Form halaman ---------- */
+.form-page {
+  padding-bottom: 96px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
   padding: 0;
   border: none;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.drawer[open] {
-  animation: slide-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+.back-link:hover {
+  color: var(--accent);
 }
 
-.drawer::backdrop {
-  background: rgba(8, 13, 28, 0.45);
+.back-arrow {
+  transform: rotate(-90deg);
 }
 
-@keyframes slide-in {
-  from {
-    transform: translateX(40px);
-    opacity: 0;
-  }
-}
-
-.drawer-box {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border);
+.form-head {
+  margin-bottom: 18px;
 }
 
 .eyebrow {
@@ -530,24 +626,24 @@ async function togglePublished(row) {
   color: var(--accent);
 }
 
-.drawer-head h3 {
-  font-size: 1.2rem;
+.form-head h2 {
+  font-size: 1.35rem;
   font-weight: 800;
 }
 
-.drawer-body {
+/* isian pendek berdua sebaris, isian panjang selebar kartu */
+.form-card {
   display: grid;
-  flex: 1;
-  align-content: start;
-  gap: 22px;
-  padding: 22px 24px 32px;
-  overflow-y: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
 }
 
-.drawer-foot {
-  padding: 14px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+.form-card > :not(.t-text, .t-select, .t-tags, .t-relation) {
+  grid-column: 1 / -1;
 }
 
 .foot-actions {
@@ -618,6 +714,13 @@ async function togglePublished(row) {
   flex: 1;
 }
 
+@media (max-width: 760px) {
+  .form-card {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}
+
 @media (max-width: 640px) {
   .row {
     flex-wrap: wrap;
@@ -634,7 +737,6 @@ async function togglePublished(row) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drawer[open],
   .spinner {
     animation: none;
   }

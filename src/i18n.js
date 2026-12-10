@@ -63,10 +63,6 @@ export const uiTexts = {
 
   'proj.title': { en: 'Projects', id: 'Proyek' },
   'proj.internship': { en: 'Internship projects', id: 'Proyek magang' },
-  'proj.internshipNote': {
-    en: 'Client systems I worked on at PT. ORDO Teknologi Karya. Client figures and customer names in the screenshots are blurred.',
-    id: 'Sistem klien yang saya kerjakan di PT. ORDO Teknologi Karya. Angka klien dan nama pelanggan di screenshot sudah disamarkan.'
-  },
   'proj.other': { en: 'Other projects', id: 'Proyek lainnya' },
   'proj.all': { en: 'All', id: 'Semua' },
   'proj.did': { en: 'What I did', id: 'Yang saya kerjakan' },

@@ -4,22 +4,26 @@ import AppIcon from './AppIcon.vue'
 import { content } from '../content'
 import { t, tr } from '../i18n'
 
-const tabs = computed(() => [
-  { key: 'organization', label: 'org.organization', items: content.organizations },
-  { key: 'committee', label: 'org.committee', items: content.committees }
-])
+// tab yang semua itemnya disembunyikan tidak ditampilkan
+const tabs = computed(() =>
+  [
+    { key: 'organization', label: 'org.organization', items: content.organizations },
+    { key: 'committee', label: 'org.committee', items: content.committees }
+  ].filter((tab) => tab.items.length)
+)
 
-const activeTab = ref('organization')
+const chosenTab = ref('organization')
+const activeTab = computed(() => (tabs.value.some((tab) => tab.key === chosenTab.value) ? chosenTab.value : tabs.value[0]?.key))
 const showAll = ref(false)
 
 // Daftar panjang diringkas dulu supaya halaman tidak terlalu panjang
 const PREVIEW = 6
 
-const current = computed(() => tabs.value.find((tab) => tab.key === activeTab.value).items)
+const current = computed(() => tabs.value.find((tab) => tab.key === activeTab.value)?.items || [])
 const visible = computed(() => (showAll.value ? current.value : current.value.slice(0, PREVIEW)))
 
 function selectTab(key) {
-  activeTab.value = key
+  chosenTab.value = key
   showAll.value = false
 }
 </script>

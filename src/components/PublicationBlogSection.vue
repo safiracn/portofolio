@@ -14,8 +14,8 @@ const rows = computed(() => Math.max(content.publications.length, content.blogPo
     <div class="wrap">
       <h2 class="section-title">{{ t('pub.title') }}</h2>
 
-      <div class="cols" :style="{ '--rows': rows }">
-        <div class="col">
+      <div class="cols" :class="{ single: !content.publications.length || !content.blogPosts.length }" :style="{ '--rows': rows }">
+        <div v-if="content.publications.length" class="col">
           <h3 class="sub">{{ t('pub.publications') }}</h3>
           <a v-for="p in content.publications" :key="p.href" class="entry card" :href="p.href" target="_blank" rel="noopener noreferrer">
             <span class="chip">{{ tr(p.type) }}</span>
@@ -25,7 +25,7 @@ const rows = computed(() => Math.max(content.publications.length, content.blogPo
           </a>
         </div>
 
-        <div class="col">
+        <div v-if="content.blogPosts.length" class="col">
           <h3 class="sub">{{ t('pub.blog') }}</h3>
           <a v-for="b in content.blogPosts" :key="b.href" class="entry card" :href="b.href" target="_blank" rel="noopener noreferrer">
             <span class="chip">{{ b.platform }}</span>
@@ -45,6 +45,10 @@ const rows = computed(() => Math.max(content.publications.length, content.blogPo
   grid-template-rows: repeat(var(--rows), auto);
   column-gap: 24px;
   row-gap: 14px;
+}
+
+.cols.single {
+  grid-template-columns: 1fr;
 }
 
 .col {

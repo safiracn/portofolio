@@ -9,6 +9,20 @@ import { openLightbox } from '../lightbox'
 // ---------- Proyek magang: screenshot yang sedang dilihat per proyek ----------
 const featuredProjects = computed(() => content.featuredProjects)
 const projects = computed(() => content.projects)
+
+// Proyek magang dikelompokkan per tempat magang (Pengalaman kerja > proyek yang dipilih di form
+// Proyek magang). Yang tidak terkait tempat magang mana pun masuk grup umum di akhir.
+const internGroups = computed(() => {
+  const left = new Map(featuredProjects.value.map((p) => [p.id, p]))
+  const groups = []
+  for (const job of content.internships) {
+    const list = (job.projects || []).map((id) => left.get(id)).filter(Boolean)
+    list.forEach((p) => left.delete(p.id))
+    if (list.length) groups.push({ key: job.company, company: job.company, logo: job.logo, projects: list })
+  }
+  if (left.size) groups.push({ key: '_rest', company: '', logo: '', projects: [...left.values()] })
+  return groups
+})
 const shown = reactive({})
 const shotIndex = (p) => shown[p.id] || 0
 const currentShot = (p) => p.images[shotIndex(p)]
@@ -36,17 +50,17 @@ const visibleProjects = computed(() =>
       <h2 class="section-title">{{ t('proj.title') }}</h2>
 
       <!-- ---------- Proyek magang ---------- -->
-      <div class="group-head">
+      <template v-for="(g, gi) in internGroups" :key="g.key">
+      <div class="group-head" :class="{ next: gi > 0 }">
+        <p v-if="g.company" class="group-kicker">{{ t('proj.internship') }}</p>
         <h3 class="group-title">
-          <img src="/images/ordo-mark.png" alt="" class="group-logo" />
-          {{ t('proj.internship') }}
+          <img v-if="g.logo" :src="g.logo" alt="" class="group-logo" />
+          {{ g.company || t('proj.internship') }}
         </h3>
-        <p class="group-note">{{ t('proj.internshipNote') }}</p>
       </div>
-
       <div class="showcase">
         <article
-          v-for="(p, i) in featuredProjects"
+          v-for="(p, i) in g.projects"
           :id="p.id"
           :key="p.id"
           class="show card"
@@ -117,8 +131,11 @@ const visibleProjects = computed(() =>
         </article>
       </div>
 
+      </template>
+
       <!-- ---------- Proyek lain ---------- -->
-      <h3 class="group-title other-title">
+      <template v-if="projects.length">
+      <h3 class="group-title other-title" :class="{ first: !featuredProjects.length }">
         <AppIcon name="code" :size="18" />
         {{ t('proj.other') }}
       </h3>
@@ -172,6 +189,7 @@ const visibleProjects = computed(() =>
           </div>
         </article>
       </div>
+      </template>
     </div>
   </section>
 </template>
@@ -179,6 +197,19 @@ const visibleProjects = computed(() =>
 <style scoped>
 .group-head {
   margin-bottom: 20px;
+}
+
+.group-head.next {
+  margin-top: 48px;
+}
+
+.group-kicker {
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .group-title {
@@ -197,12 +228,6 @@ const visibleProjects = computed(() =>
 .group-logo {
   width: 30px;
   height: auto;
-}
-
-.group-note {
-  margin-top: 6px;
-  max-width: 660px;
-  font-size: 0.92rem;
 }
 
 /* ---------- Showcase proyek magang ---------- */
@@ -457,6 +482,11 @@ const visibleProjects = computed(() =>
 /* ---------- Proyek lain ---------- */
 .other-title {
   margin-top: 56px;
+}
+
+/* tanpa proyek magang, judul proyek lain langsung di bawah judul section */
+.other-title.first {
+  margin-top: 0;
 }
 
 .filters {

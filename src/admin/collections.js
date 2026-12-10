@@ -9,6 +9,8 @@
 //   image                    -> satu URL gambar dengan upload
 //   links                    -> jsonb [{ label, href }]
 //   checkbox                 -> boolean (hintOn / hintOff = keterangan di bawah saklar)
+//   relation                 -> dropdown baris tabel lain (tidak disimpan di tabel ini). `relation.listKey`
+//                               di tabel itu menyimpan slug baris ini; CollectionEditor yang menyinkronkan.
 
 const categoryOptions = [
   { value: 'data', label: 'Analisis Data' },
@@ -39,8 +41,14 @@ export const collections = [
     thumb: (r) => r.images?.[0]?.src,
     fields: [
       { key: 'title', type: 'bi', label: 'Judul', required: true },
-      { key: 'slug', type: 'text', label: 'Slug (anchor, huruf kecil-dan-strip)', placeholder: 'tulus-bahagia' },
+      {
+        key: '_experience',
+        type: 'relation',
+        label: 'Tempat magang',
+        relation: { table: 'experiences', labelKey: 'company', imageKey: 'logo', listKey: 'project_slugs', empty: 'Tidak terkait tempat magang' }
+      },
       { key: 'category', type: 'select', label: 'Jenis', options: kindOptions, default: 'web' },
+      { key: 'slug', type: 'text', label: 'Slug (kosong = dibuat dari judul)', placeholder: 'tulus-bahagia' },
       { key: 'client', type: 'bi', label: 'Klien' },
       { key: 'period', type: 'bi', label: 'Periode' },
       { key: 'summary', type: 'bi-textarea', label: 'Ringkasan (1 kalimat)' },
@@ -140,7 +148,7 @@ export const collections = [
   },
   {
     key: 'experiences',
-    description: 'Tempat magang atau kerja, lengkap dengan poin pencapaian.',
+    description: 'Tempat magang atau kerja. Proyeknya dipilih dari form Proyek magang.',
     label: 'Pengalaman kerja',
     icon: 'briefcase',
     subtitle: (r) => [r.role_en, r.period_en].filter(Boolean).join(' · '),
@@ -155,12 +163,6 @@ export const collections = [
       { key: 'location', type: 'text', label: 'Lokasi' },
       { key: 'description', type: 'bi-textarea', label: 'Deskripsi singkat' },
       { key: 'highlights', type: 'points', label: 'Poin pencapaian' },
-      {
-        key: 'project_slugs',
-        type: 'tags',
-        label: 'Proyek terkait (slug proyek magang, pisahkan dengan koma)',
-        placeholder: 'tulus-bahagia, xymart-back-office'
-      },
       { key: 'logo', type: 'image', label: 'Logo perusahaan' },
       { key: 'certificate', type: 'image', label: 'Sertifikat (opsional, tombol muncul kalau diisi)' },
       published
@@ -210,6 +212,8 @@ export function emptyRecord(collection) {
       record[f.key] = []
     } else if (f.type === 'tags') {
       record[f.key] = []
+    } else if (f.type === 'relation') {
+      record[f.key] = ''
     } else if (f.type === 'checkbox') {
       record[f.key] = f.default ?? false
     } else {

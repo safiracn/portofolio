@@ -4,7 +4,7 @@
 //   text / url / textarea     -> satu kolom
 //   bi / bi-textarea          -> dua bahasa. Biasa disimpan di `${key}_en` + `${key}_id`;
 //                                dengan `nested` (di dalam list) disimpan sebagai { en, id }
-//   select                    -> pilihan (options: [{ value, label }])
+//   select                    -> dropdown SelectMenu (options: [{ value, label, hint?, image? }])
 //   tags                      -> text[] (dipisah koma)
 //   checkbox                  -> saklar on/off (hintOn / hintOff)
 //   points                    -> [{ en, id }]
@@ -15,6 +15,7 @@
 import { ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import { uploadFile } from './storage'
+import SelectMenu from './SelectMenu.vue'
 
 defineOptions({ name: 'FieldInput' })
 
@@ -27,6 +28,10 @@ const props = defineProps({
 const emit = defineEmits(['busy', 'error'])
 
 const f = props.field
+const kindOptions = [
+  { value: 'desktop', label: 'Desktop' },
+  { value: 'mobile', label: 'HP' }
+]
 const uploading = ref(false)
 const dragOver = ref(false)
 
@@ -154,9 +159,14 @@ function onPick(e) {
       </label>
     </div>
 
-    <select v-else-if="f.type === 'select'" v-model="record[f.key]">
-      <option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option>
-    </select>
+    <SelectMenu
+      v-else-if="f.type === 'select'"
+      v-model="record[f.key]"
+      :options="f.options"
+      :label="f.label"
+      :placeholder="f.placeholder || 'Pilih...'"
+      :compact="nested"
+    />
 
     <input
       v-else-if="f.type === 'tags'"
@@ -252,10 +262,7 @@ function onPick(e) {
           <img :src="img.src" alt="" />
           <span v-if="k === 0" class="cover">Cover</span>
           <figcaption>
-            <select v-model="img.kind" aria-label="Jenis gambar">
-              <option value="desktop">Desktop</option>
-              <option value="mobile">HP</option>
-            </select>
+            <SelectMenu v-model="img.kind" :options="kindOptions" label="Jenis gambar" compact class="kind-select" />
             <button type="button" class="icon-btn mini" aria-label="Geser ke kiri" @click="moveItem(list(), k, -1)">←</button>
             <button type="button" class="icon-btn mini" aria-label="Geser ke kanan" @click="moveItem(list(), k, 1)">→</button>
             <button type="button" class="icon-btn mini danger" aria-label="Hapus gambar" @click="list().splice(k, 1)">

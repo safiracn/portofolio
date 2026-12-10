@@ -37,20 +37,48 @@ const contentPages = contentOrder.map((k) => collections.find((c) => c.key === k
 const sitePages = [...settingsPages, designPage, displayPage]
 const allPages = [overviewPage, ...contentPages, ...sitePages]
 
-const pageFromHash = () => {
-  const key = window.location.hash.replace(/^#\/?/, '')
-  return allPages.some((p) => p.key === key) ? key : 'overview'
+// Alamat: /admin#/<halaman>/<sub>. `sub` dipakai halaman koleksi untuk form: 'new' atau id baris.
+const parseHash = () => {
+  const [key = '', sub = ''] = window.location.hash.replace(/^#\/?/, '').split('/')
+  return allPages.some((p) => p.key === key) ? { key, sub } : { key: 'overview', sub: '' }
 }
-const activeTab = ref(pageFromHash())
+const initialRoute = parseHash()
+const activeTab = ref(initialRoute.key)
+const subRoute = ref(initialRoute.sub)
 const activePage = computed(() => allPages.find((p) => p.key === activeTab.value))
 const activeCollection = computed(() => collections.find((c) => c.key === activeTab.value))
 const menuOpen = ref(false)
 
+const urlOf = (key, sub) => (key === 'overview' ? '/admin' : `/admin#/${key}${sub ? '/' + sub : ''}`)
+
 function openTab(key) {
   activeTab.value = key
+  subRoute.value = ''
   menuOpen.value = false
-  history.replaceState(null, '', key === 'overview' ? '/admin' : `/admin#/${key}`)
+  history.replaceState(null, '', urlOf(key, ''))
   window.scrollTo(0, 0)
+}
+
+// Buka form sebagai halaman sendiri; tombol kembali browser menutupnya lagi
+function openSub(sub) {
+  subRoute.value = sub
+  history.pushState({ form: true }, '', urlOf(activeTab.value, sub))
+  window.scrollTo(0, 0)
+}
+
+function closeSub() {
+  if (history.state?.form) history.back()
+  else {
+    subRoute.value = ''
+    history.replaceState(null, '', urlOf(activeTab.value, ''))
+  }
+  window.scrollTo(0, 0)
+}
+
+function onPopState() {
+  const r = parseHash()
+  activeTab.value = r.key
+  subRoute.value = r.sub
 }
 
 // ---------- Sesi & akses ----------
@@ -124,7 +152,7 @@ onMounted(async () => {
   activityEvents.forEach((e) => window.addEventListener(e, markActive, { passive: true }))
   idleTimer = setInterval(checkIdle, 30 * 1000)
   window.addEventListener('beforeunload', beforeUnload)
-  window.addEventListener('hashchange', () => openTab(pageFromHash()))
+  window.addEventListener('popstate', onPopState)
 })
 
 onBeforeUnmount(() => {
@@ -132,6 +160,7 @@ onBeforeUnmount(() => {
   activityEvents.forEach((e) => window.removeEventListener(e, markActive))
   clearInterval(idleTimer)
   window.removeEventListener('beforeunload', beforeUnload)
+  window.removeEventListener('popstate', onPopState)
 })
 
 function onReady() {
@@ -453,7 +482,14 @@ const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'nu
             </div>
           </div>
 
-          <CollectionEditor v-else-if="activeCollection" :collection="activeCollection" @changed="loadCounts" />
+          <CollectionEditor
+            v-else-if="activeCollection"
+            :collection="activeCollection"
+            :item="subRoute"
+            @open="openSub"
+            @close="closeSub"
+            @changed="loadCounts"
+          />
           <SettingsPage v-else :key="activePage.key" :page="activePage" />
         </main>
       </div>

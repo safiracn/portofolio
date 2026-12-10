@@ -17,8 +17,15 @@ import { listenForPreview } from '../design'
 // Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
 const allSectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
 
-// Section bisa disembunyikan dari /admin > Tampilan section
-const shown = (id) => !content.hiddenSections.includes(id)
+// Section tampil kalau tidak dimatikan di /admin > Tampilan & teks dan isinya tidak kosong
+// (mis. semua item disembunyikan dengan ikon mata)
+const hasContent = {
+  experience: () => content.internships.length > 0,
+  projects: () => content.featuredProjects.length + content.projects.length > 0,
+  publication: () => content.publications.length + content.blogPosts.length > 0,
+  organization: () => content.organizations.length + content.committees.length > 0
+}
+const shown = (id) => !content.hiddenSections.includes(id) && (hasContent[id]?.() ?? true)
 const sectionIds = computed(() => allSectionIds.filter(shown))
 
 // Satu menu bisa mewakili beberapa section (`covers`). Hero tidak punya menu.
