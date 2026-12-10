@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
-import { profile as localProfile } from './data/profile'
+import { profile as localProfile, socials as localSocials, contact as localContact } from './data/profile'
+import { tools as localTools, softSkills as localSoftSkills, languages as localLanguages } from './data/skills'
 import { featuredProjects, projects } from './data/projects'
 import { organizations, committees, internships } from './data/experience'
 import { education } from './data/education'
@@ -10,13 +11,25 @@ import { publications, blogPosts } from './data/publications'
 // atau gagal dimuat tidak menimpa data lokal bagian itu, dan tidak mengganggu bagian lain.
 export const content = reactive({
   status: { ...localProfile.status },
-  // teks profil yang bisa diubah dari admin; sisanya (nama, foto, fakta) tetap dari data lokal
   profile: {
+    firstName: localProfile.firstName,
+    lastName: localProfile.lastName,
+    photo: localProfile.photo,
     roles: localProfile.roles,
     tagline: localProfile.tagline,
     about: localProfile.about,
-    cv: localProfile.cv
+    cv: localProfile.cv,
+    facts: localProfile.facts
   },
+  socials: localSocials,
+  contact: { ...localContact },
+  tools: localTools,
+  softSkills: localSoftSkills,
+  languages: localLanguages,
+  // teks antarmuka yang diganti dari admin: { 'nav.about': { en, id } }
+  texts: {},
+  // id section yang disembunyikan dari admin
+  hiddenSections: [],
   featuredProjects,
   projects,
   internships,
@@ -27,6 +40,16 @@ export const content = reactive({
   blogPosts,
   source: 'local'
 })
+
+export const fullName = () => `${content.profile.firstName} ${content.profile.lastName}`.trim()
+
+// Tautan dari database hanya boleh http(s), mailto, tel, atau alamat di situs ini.
+// Mencegah `javascript:` ikut tersimpan lalu jalan saat pengunjung mengklik.
+export function safeUrl(href) {
+  const v = String(href || '').trim()
+  if (/^(https?:|mailto:|tel:)/i.test(v) || /^[/#](?!\/)/.test(v)) return v
+  return null
+}
 
 // ---------- Pemetaan baris tabel <-> bentuk data situs ----------
 const en = (v) => (v && typeof v === 'object' ? v.en : v) || ''
@@ -65,7 +88,7 @@ export function projectFromRow(r) {
     description: bi(r.summary_en, r.summary_id),
     tools: r.tools || [],
     image: r.images?.[0]?.src || null,
-    links: r.links || []
+    links: (r.links || []).map((l) => ({ ...l, href: safeUrl(l.href) })).filter((l) => l.href)
   }
 }
 
@@ -76,10 +99,10 @@ const publicationFromRow = (r) => ({
   title: r.title,
   source: r.source,
   date: bi(r.date_en, r.date_id),
-  href: r.href
+  href: safeUrl(r.href)
 })
 
-const blogFromRow = (r) => ({ platform: r.source, title: r.title, href: r.href })
+const blogFromRow = (r) => ({ platform: r.source, title: r.title, href: safeUrl(r.href) })
 
 const internshipFromRow = (r) => ({
   company: r.company,
@@ -90,7 +113,7 @@ const internshipFromRow = (r) => ({
   description: bi(r.description_en, r.description_id),
   highlights: r.highlights || [],
   projects: r.project_slugs || [],
-  certificate: r.certificate
+  certificate: safeUrl(r.certificate)
 })
 
 const educationFromRow = (r) => ({
@@ -204,6 +227,57 @@ function activityRow(a) {
   return { name_en: en(a.name), name_id: id(a.name), role_en: en(a.role), role_id: id(a.role), image: a.image }
 }
 
+// ---------- Pengaturan situs (kolom `extra` di site_settings) ----------
+// Kunci yang tidak ada di `extra` tetap memakai data lokal.
+function applyExtra(x) {
+  const p = content.profile
+  if (x.first_name) p.firstName = x.first_name
+  if (x.last_name !== undefined && x.first_name) p.lastName = x.last_name
+  if (x.photo) p.photo = x.photo
+  if (Array.isArray(x.facts)) p.facts = x.facts.filter((f) => f.value)
+  if (Array.isArray(x.socials)) {
+    content.socials = x.socials
+      .map((s) => ({ ...s, href: safeUrl(s.href) }))
+      .filter((s) => s.label && s.href)
+  }
+  const c = content.contact
+  if (x.whatsapp !== undefined) c.whatsapp = String(x.whatsapp).replace(/\D/g, '')
+  if (x.whatsapp_display !== undefined) c.whatsappDisplay = x.whatsapp_display
+  if (x.email !== undefined) c.email = x.email
+  if (x.address !== undefined) c.address = x.address
+  // peta hanya dari Google Maps embed
+  if (x.map_embed !== undefined) {
+    c.mapEmbedSrc = /^https:\/\/www\.google\.com\/maps\/embed/.test(x.map_embed) ? x.map_embed : ''
+  }
+  if (Array.isArray(x.tools)) content.tools = x.tools.filter((t) => t.label)
+  if (Array.isArray(x.soft_skills)) content.softSkills = x.soft_skills.filter((s) => s.en)
+  if (Array.isArray(x.languages)) content.languages = x.languages.filter((l) => l.name?.en)
+  if (x.texts && typeof x.texts === 'object') content.texts = x.texts
+  if (Array.isArray(x.hidden_sections)) content.hiddenSections = x.hidden_sections
+}
+
+// Isi awal form pengaturan di /admin: data lokal dalam bentuk yang sama dengan `extra`
+export function localExtra() {
+  const clone = (v) => JSON.parse(JSON.stringify(v))
+  return {
+    first_name: localProfile.firstName,
+    last_name: localProfile.lastName,
+    photo: localProfile.photo,
+    facts: clone(localProfile.facts),
+    socials: localSocials.map((s) => ({ label: s.label, href: s.href, brand: s.brand || '', image: s.image || null })),
+    whatsapp: localContact.whatsapp,
+    whatsapp_display: localContact.whatsappDisplay,
+    email: localContact.email,
+    address: localContact.address,
+    map_embed: localContact.mapEmbedSrc,
+    tools: localTools.map((t) => ({ label: t.label, brand: t.brand || '', image: t.image || null })),
+    soft_skills: clone(localSoftSkills),
+    languages: clone(localLanguages),
+    texts: {},
+    hidden_sections: []
+  }
+}
+
 // ---------- Muat dari Supabase ----------
 export async function loadContent() {
   // tanpa env Supabase, library-nya tidak perlu diunduh sama sekali
@@ -246,7 +320,8 @@ export async function loadContent() {
     if (settings.tagline_en) content.profile.tagline = bi(settings.tagline_en, settings.tagline_id)
     if (settings.about_en) content.profile.about = paragraphs(settings.about_en, settings.about_id)
     if (settings.roles?.length) content.profile.roles = settings.roles
-    if (settings.cv_url) content.profile.cv = settings.cv_url
+    if (safeUrl(settings.cv_url)) content.profile.cv = settings.cv_url
+    applyExtra(settings.extra || {})
   }
 
   // Tabel yang masih kosong tidak menimpa data lokal (misalnya sebelum impor pertama).

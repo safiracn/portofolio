@@ -1,8 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { profile, socials } from '../data/profile'
-import { content } from '../content'
+import { content, fullName } from '../content'
 import { t, tr } from '../i18n'
 
 // Angka dihitung dari data, jadi ikut bertambah saat ada project / kegiatan baru
@@ -74,7 +73,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       <div class="hero-text">
         <p class="hello">{{ t('hero.hello') }}</p>
         <h1 class="name">
-          {{ profile.firstName }} <span>{{ profile.lastName }}</span>
+          {{ content.profile.firstName }} <span>{{ content.profile.lastName }}</span>
         </h1>
         <!-- pembaca layar mendapat semua peran sekaligus, bukan huruf yang sedang diketik -->
         <p class="role">
@@ -90,7 +89,7 @@ onBeforeUnmount(() => clearTimeout(timer))
           </a>
           <div class="socials">
             <a
-              v-for="s in socials"
+              v-for="s in content.socials"
               :key="s.label"
               class="social"
               :href="s.href"
@@ -128,7 +127,7 @@ onBeforeUnmount(() => clearTimeout(timer))
           {{ tr(content.status.text) }}
         </p>
         <div class="circle" aria-hidden="true"></div>
-        <img class="photo" :src="profile.photo" :alt="profile.fullName" width="420" height="470" />
+        <img class="photo" :src="content.profile.photo" :alt="fullName()" width="420" height="470" />
       </div>
     </div>
   </section>

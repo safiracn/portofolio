@@ -186,3 +186,37 @@ create policy "admin education" on public.education for all using (public.is_adm
 insert into public.site_settings (id, status_show, status_en, status_id)
 values (1, true, 'Open for Data Analyst internship', 'Terbuka untuk magang Data Analyst')
 on conflict (id) do nothing;
+
+-- ================= Tambahan: keamanan 2FA & pengaturan dinamis (sama dengan supabase/migrations/2026-12-11-keamanan-dan-pengaturan.sql) =================
+-- ---------- Admin = email pemilik + sudah verifikasi 2FA (aal2) ----------
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(auth.jwt() ->> 'email', '') = 'firafizua@gmail.com'
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+$$;
+
+-- ---------- Pengaturan situs yang bisa diubah dari /admin ----------
+-- Nama, foto, fakta, kontak, sosial media, tools, soft skill, bahasa, teks antarmuka,
+-- dan section yang disembunyikan. Disimpan sebagai satu JSON supaya menambah pengaturan
+-- baru tidak perlu migrasi lagi.
+alter table public.site_settings add column if not exists extra jsonb not null default '{}';
+
+-- ---------- Batas file upload ----------
+-- Hanya gambar biasa dan PDF, maksimal 15 MB. SVG ditolak karena bisa berisi script.
+update storage.buckets
+set file_size_limit = 15728640,
+    allowed_mime_types = array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf']
+where id = 'portfolio';
+
+-- ---------- Penanda versi (dibaca /admin untuk mengecek migrasi ini sudah dijalankan) ----------
+create or replace function public.backoffice_version()
+returns int
+language sql
+immutable
+as $$
+  select 2
+$$;

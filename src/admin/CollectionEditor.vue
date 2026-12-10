@@ -1,8 +1,9 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-import { supabase, STORAGE_BUCKET } from '../lib/supabase'
+import { supabase } from '../lib/supabase'
 import { emptyRecord } from './collections'
+import FieldInput from './FieldInput.vue'
 import { toast } from './toast'
 
 const props = defineProps({
@@ -19,8 +20,7 @@ const drawer = ref(null)
 const editing = ref(null) // salinan record yang sedang diedit
 const formError = ref('')
 const saving = ref(false)
-const uploading = ref(false)
-const dragOver = ref('')
+const busy = ref(0) // jumlah upload yang sedang berjalan
 
 const confirmEl = ref(null)
 const toDelete = ref(null)
@@ -59,6 +59,7 @@ const filtered = computed(() => {
 async function openForm(row) {
   editing.value = row ? JSON.parse(JSON.stringify(row)) : emptyRecord(props.collection)
   formError.value = ''
+  busy.value = 0
   await nextTick()
   drawer.value.showModal()
 }
@@ -157,61 +158,6 @@ async function togglePublished(row) {
   load()
 }
 
-// ---------- Upload gambar ----------
-async function upload(file) {
-  const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')
-  const path = `${props.collection.key}/${Date.now()}-${safeName}`
-  const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file)
-  if (error) throw error
-  return supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl
-}
-
-// screenshot HP biasanya lebih tinggi daripada lebar
-function detectKind(file) {
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve(img.naturalHeight > img.naturalWidth ? 'mobile' : 'desktop')
-    img.onerror = () => resolve('desktop')
-    img.src = URL.createObjectURL(file)
-  })
-}
-
-async function addFiles(field, fileList) {
-  const files = [...fileList].filter((f) => f.type.startsWith('image/'))
-  if (!files.length) return
-  uploading.value = true
-  try {
-    for (const file of field.type === 'image' ? files.slice(0, 1) : files) {
-      const src = await upload(file)
-      if (field.type === 'image') editing.value[field.key] = src
-      else editing.value[field.key].push({ src, kind: await detectKind(file) })
-    }
-  } catch (err) {
-    formError.value = `Upload gagal: ${err.message}`
-  }
-  uploading.value = false
-}
-
-function onDrop(field, e) {
-  dragOver.value = ''
-  addFiles(field, e.dataTransfer.files)
-}
-
-function onPick(field, e) {
-  addFiles(field, e.target.files)
-  e.target.value = ''
-}
-
-function moveItem(list, index, step) {
-  const target = index + step
-  if (target < 0 || target >= list.length) return
-  ;[list[index], list[target]] = [list[target], list[index]]
-}
-
-const tagsText = (field) => (editing.value[field.key] || []).join(', ')
-function setTags(field, text) {
-  editing.value[field.key] = text.split(',').map((s) => s.trim()).filter(Boolean)
-}
 </script>
 
 <template>
@@ -308,121 +254,15 @@ function setTags(field, text) {
         </header>
 
         <div class="drawer-body">
-          <div v-for="f in collection.fields" :key="f.key" class="field">
-            <span v-if="f.type !== 'checkbox'" class="field-label">
-              {{ f.label }}<b v-if="f.required"> *</b>
-            </span>
-
-            <input v-if="f.type === 'text'" v-model="editing[f.key]" type="text" :placeholder="f.placeholder" />
-            <textarea v-else-if="f.type === 'textarea'" v-model="editing[f.key]" rows="3"></textarea>
-
-            <!-- dua bahasa -->
-            <div v-else-if="f.type === 'bi' || f.type === 'bi-textarea'" class="bi">
-              <label class="lang-input">
-                <span class="lang">EN</span>
-                <input v-if="f.type === 'bi'" v-model="editing[f.key + '_en']" type="text" />
-                <textarea v-else v-model="editing[f.key + '_en']" rows="3"></textarea>
-              </label>
-              <label class="lang-input">
-                <span class="lang">ID</span>
-                <input v-if="f.type === 'bi'" v-model="editing[f.key + '_id']" type="text" placeholder="Kosongkan kalau sama" />
-                <textarea v-else v-model="editing[f.key + '_id']" rows="3" placeholder="Kosongkan kalau sama"></textarea>
-              </label>
-            </div>
-
-            <select v-else-if="f.type === 'select'" v-model="editing[f.key]">
-              <option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option>
-            </select>
-
-            <input
-              v-else-if="f.type === 'tags'"
-              type="text"
-              :value="tagsText(f)"
-              :placeholder="f.placeholder || 'Laravel, MySQL, Figma'"
-              @change="setTags(f, $event.target.value)"
-            />
-
-            <!-- saklar on/off -->
-            <label v-else-if="f.type === 'checkbox'" class="switch-row">
-              <span>
-                <span class="field-label">{{ f.label }}</span>
-                <small>{{ editing[f.key] ? f.hintOn || 'Terlihat oleh pengunjung' : f.hintOff || 'Tersimpan, tapi tidak tampil di situs' }}</small>
-              </span>
-              <input v-model="editing[f.key]" type="checkbox" class="switch" />
-            </label>
-
-            <!-- poin dua bahasa -->
-            <div v-else-if="f.type === 'points'" class="stack">
-              <div v-for="(pt, k) in editing[f.key]" :key="k" class="point">
-                <span class="point-no">{{ k + 1 }}</span>
-                <div class="point-inputs">
-                  <input v-model="pt.en" type="text" placeholder="English" />
-                  <input v-model="pt.id" type="text" placeholder="Indonesia" />
-                </div>
-                <button type="button" class="icon-btn danger" aria-label="Hapus poin" @click="editing[f.key].splice(k, 1)">
-                  <AppIcon name="trash" :size="15" />
-                </button>
-              </div>
-              <button type="button" class="btn-ghost small" @click="editing[f.key].push({ en: '', id: '' })">
-                <AppIcon name="plus" :size="15" /> Tambah poin
-              </button>
-            </div>
-
-            <!-- tautan -->
-            <div v-else-if="f.type === 'links'" class="stack">
-              <div v-for="(l, k) in editing[f.key]" :key="k" class="link-row">
-                <input v-model="l.label" type="text" placeholder="GitHub" />
-                <input v-model="l.href" type="url" placeholder="https://..." />
-                <button type="button" class="icon-btn danger" aria-label="Hapus tautan" @click="editing[f.key].splice(k, 1)">
-                  <AppIcon name="trash" :size="15" />
-                </button>
-              </div>
-              <button type="button" class="btn-ghost small" @click="editing[f.key].push({ label: '', href: '' })">
-                <AppIcon name="plus" :size="15" /> Tambah tautan
-              </button>
-            </div>
-
-            <!-- gambar (satu atau banyak) -->
-            <div v-else-if="f.type === 'images' || f.type === 'image'" class="stack">
-              <div v-if="f.type === 'images' && editing[f.key].length" class="gallery">
-                <figure v-for="(img, k) in editing[f.key]" :key="img.src" class="shot">
-                  <img :src="img.src" alt="" />
-                  <span v-if="k === 0" class="cover">Cover</span>
-                  <figcaption>
-                    <select v-model="img.kind" aria-label="Jenis gambar">
-                      <option value="desktop">Desktop</option>
-                      <option value="mobile">HP</option>
-                    </select>
-                    <button type="button" class="icon-btn mini" aria-label="Geser ke kiri" @click="moveItem(editing[f.key], k, -1)">←</button>
-                    <button type="button" class="icon-btn mini" aria-label="Geser ke kanan" @click="moveItem(editing[f.key], k, 1)">→</button>
-                    <button type="button" class="icon-btn mini danger" aria-label="Hapus gambar" @click="editing[f.key].splice(k, 1)">
-                      <AppIcon name="trash" :size="14" />
-                    </button>
-                  </figcaption>
-                </figure>
-              </div>
-
-              <figure v-if="f.type === 'image' && editing[f.key]" class="shot single">
-                <img :src="editing[f.key]" alt="" />
-                <figcaption>
-                  <button type="button" class="btn-ghost small" @click="editing[f.key] = null">Hapus foto</button>
-                </figcaption>
-              </figure>
-
-              <label
-                class="drop"
-                :class="{ over: dragOver === f.key, busy: uploading }"
-                @dragover.prevent="dragOver = f.key"
-                @dragleave="dragOver = ''"
-                @drop.prevent="onDrop(f, $event)"
-              >
-                <AppIcon :name="uploading ? 'upload' : 'image'" :size="22" />
-                <strong>{{ uploading ? 'Mengunggah...' : 'Tarik gambar ke sini, atau klik untuk memilih' }}</strong>
-                <small>PNG, JPG, atau WebP{{ f.type === 'images' ? '. Bisa beberapa sekaligus.' : '' }}</small>
-                <input type="file" accept="image/*" :multiple="f.type === 'images'" :disabled="uploading" @change="onPick(f, $event)" />
-              </label>
-            </div>
-          </div>
+          <FieldInput
+            v-for="f in collection.fields"
+            :key="collection.key + f.key"
+            :field="f"
+            :record="editing"
+            :folder="collection.key"
+            @busy="busy += $event ? 1 : -1"
+            @error="formError = $event"
+          />
         </div>
 
         <footer class="drawer-foot">
@@ -431,7 +271,7 @@ function setTags(field, text) {
           </p>
           <div class="foot-actions">
             <button type="button" class="btn-ghost" @click="closeForm">Batal</button>
-            <button type="submit" class="btn-primary" :disabled="saving || uploading">
+            <button type="submit" class="btn-primary" :disabled="saving || busy > 0">
               <AppIcon name="check" :size="16" />
               {{ saving ? 'Menyimpan...' : 'Simpan' }}
             </button>
@@ -726,278 +566,6 @@ function setTags(field, text) {
   font-weight: 600;
 }
 
-/* ---------- Isian ---------- */
-.field {
-  display: grid;
-  gap: 8px;
-}
-
-.field-label {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.field-label b {
-  color: #c0262d;
-}
-
-input[type='text'],
-input[type='url'],
-select,
-textarea {
-  width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-textarea {
-  resize: vertical;
-}
-
-.bi {
-  display: grid;
-  gap: 8px;
-}
-
-/* label bahasa menempel di kiri isian */
-.lang-input {
-  display: grid;
-  grid-template-columns: 38px 1fr;
-  align-items: start;
-}
-
-.lang {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 42px;
-  border: 1px solid var(--border-strong);
-  border-right: none;
-  border-radius: 10px 0 0 10px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.lang-input input,
-.lang-input textarea {
-  border-radius: 0 10px 10px 0;
-}
-
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-.switch-row > span {
-  display: grid;
-  gap: 2px;
-}
-
-.switch-row small {
-  font-size: 0.8rem;
-  color: var(--text-3);
-}
-
-/* saklar on/off dari checkbox */
-.switch {
-  position: relative;
-  flex-shrink: 0;
-  width: 44px;
-  height: 24px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--border-strong);
-  appearance: none;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.switch::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease;
-}
-
-.switch:checked {
-  background: var(--accent);
-}
-
-.switch:checked::after {
-  transform: translateX(20px);
-}
-
-.stack {
-  display: grid;
-  gap: 8px;
-}
-
-.stack > .btn-ghost {
-  justify-self: start;
-}
-
-.point {
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  gap: 8px;
-  align-items: start;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.point-no {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  margin-top: 8px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.point-inputs {
-  display: grid;
-  gap: 6px;
-}
-
-.link-row {
-  display: grid;
-  grid-template-columns: 0.6fr 1.4fr auto;
-  gap: 8px;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-
-.shot {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-
-.shot img {
-  width: 100%;
-  height: 100px;
-  object-fit: cover;
-  object-position: top left;
-}
-
-.shot.single {
-  max-width: 260px;
-}
-
-.shot.single img {
-  height: 160px;
-}
-
-.cover {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.shot figcaption {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-}
-
-.shot select {
-  min-height: 30px;
-  padding: 2px 6px;
-  font-size: 0.76rem;
-}
-
-.drop {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 22px 16px;
-  border: 2px dashed var(--border-strong);
-  border-radius: 12px;
-  color: var(--text-2);
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.drop:hover,
-.drop.over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.drop.busy {
-  cursor: wait;
-  opacity: 0.7;
-}
-
-.drop strong {
-  font-size: 0.88rem;
-}
-
-.drop small {
-  font-size: 0.78rem;
-  color: var(--text-3);
-}
-
-.drop input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 /* ---------- Konfirmasi hapus ---------- */
 .confirm {
   width: min(400px, calc(100vw - 32px));
@@ -1062,10 +630,6 @@ textarea {
 
   .pill {
     display: none;
-  }
-
-  .link-row {
-    grid-template-columns: 1fr;
   }
 }
 

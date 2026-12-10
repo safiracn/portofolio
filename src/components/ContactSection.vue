@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import emailjs from '@emailjs/browser'
 import AppIcon from './AppIcon.vue'
-import { contact } from '../data/profile'
+import { content } from '../content'
 import { t } from '../i18n'
 
 // Nilai dari dashboard EmailJS (Email Services, Email Templates, Account > General).
@@ -32,7 +32,7 @@ async function sendMessage() {
         from_email: form.value.email,
         subject: form.value.subject || '(No subject)',
         message: form.value.message,
-        to_email: contact.email
+        to_email: content.contact.email
       },
       { publicKey: EMAILJS_PUBLIC_KEY }
     )
@@ -55,29 +55,29 @@ async function sendMessage() {
         <div class="info">
           <p class="lead">{{ t('contact.lead') }}</p>
 
-          <a class="channel card" :href="'https://wa.me/' + contact.whatsapp" target="_blank" rel="noopener noreferrer">
+          <a v-if="content.contact.whatsapp" class="channel card" :href="'https://wa.me/' + content.contact.whatsapp" target="_blank" rel="noopener noreferrer">
             <span class="channel-icon"><AppIcon brand="whatsapp" :size="22" /></span>
             <span>
               <small class="label">WhatsApp</small>
-              <strong>{{ contact.whatsappDisplay }}</strong>
+              <strong>{{ content.contact.whatsappDisplay }}</strong>
             </span>
           </a>
 
-          <a class="channel card" :href="'mailto:' + contact.email">
+          <a v-if="content.contact.email" class="channel card" :href="'mailto:' + content.contact.email">
             <span class="channel-icon"><AppIcon brand="gmail" :size="22" /></span>
             <span>
               <small class="label">Email</small>
-              <strong>{{ contact.email }}</strong>
+              <strong>{{ content.contact.email }}</strong>
             </span>
           </a>
 
-          <div class="channel card address">
+          <div v-if="content.contact.address" class="channel card address">
             <span class="channel-icon pin"><AppIcon name="mappin" :size="20" /></span>
-            <small class="label">{{ contact.address }}</small>
+            <small class="label">{{ content.contact.address }}</small>
           </div>
 
-          <div class="map card">
-            <iframe :src="contact.mapEmbedSrc" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div v-if="content.contact.mapEmbedSrc" class="map card">
+            <iframe :src="content.contact.mapEmbedSrc" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
         </div>
 

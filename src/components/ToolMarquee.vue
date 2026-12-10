@@ -1,14 +1,18 @@
 <script setup>
+import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { tools } from '../data/skills'
+import { content } from '../content'
 import { t } from '../i18n'
 
 // Dua baris yang bergerak berlawanan arah
-const half = Math.ceil(tools.length / 2)
-const rows = [
-  { items: tools.slice(0, half), reverse: false },
-  { items: tools.slice(half), reverse: true }
-]
+const rows = computed(() => {
+  const tools = content.tools
+  const half = Math.ceil(tools.length / 2)
+  return [
+    { items: tools.slice(0, half), reverse: false },
+    { items: tools.slice(half), reverse: true }
+  ].filter((r) => r.items.length)
+})
 </script>
 
 <template>

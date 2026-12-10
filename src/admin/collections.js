@@ -29,6 +29,7 @@ const published = { key: 'published', type: 'checkbox', label: 'Tampilkan di sit
 export const collections = [
   {
     key: 'featured',
+    description: 'Sistem klien dari magang. Tampil besar dengan screenshot di section Proyek.',
     label: 'Proyek magang',
     icon: 'briefcase',
     subtitle: (r) => [r.client_en, r.period_en].filter(Boolean).join(' · '),
@@ -51,6 +52,7 @@ export const collections = [
   },
   {
     key: 'projects',
+    description: 'Proyek kuliah dan pribadi, dengan filter kategori di situs.',
     label: 'Proyek lain',
     icon: 'code',
     subtitle: (r) => categoryOptions.find((o) => o.value === r.category)?.label || '',
@@ -70,6 +72,7 @@ export const collections = [
   },
   {
     key: 'organizations',
+    description: 'Organisasi kampus beserta peran dan foto.',
     label: 'Organisasi',
     icon: 'users',
     subtitle: (r) => r.role_en,
@@ -86,6 +89,7 @@ export const collections = [
   },
   {
     key: 'committees',
+    description: 'Kepanitiaan acara beserta peran dan foto.',
     label: 'Kepanitiaan',
     icon: 'award',
     subtitle: (r) => r.role_en,
@@ -102,6 +106,7 @@ export const collections = [
   },
   {
     key: 'publications',
+    description: 'Artikel jurnal dan prosiding.',
     label: 'Publikasi',
     icon: 'stats',
     subtitle: (r) => [r.source, r.date_en].filter(Boolean).join(' · '),
@@ -119,6 +124,7 @@ export const collections = [
   },
   {
     key: 'blog',
+    description: 'Tulisan di Kompasiana atau platform lain.',
     label: 'Blog',
     icon: 'send',
     subtitle: (r) => r.source,
@@ -134,6 +140,7 @@ export const collections = [
   },
   {
     key: 'experiences',
+    description: 'Tempat magang atau kerja, lengkap dengan poin pencapaian.',
     label: 'Pengalaman kerja',
     icon: 'briefcase',
     subtitle: (r) => [r.role_en, r.period_en].filter(Boolean).join(' · '),
@@ -161,6 +168,7 @@ export const collections = [
   },
   {
     key: 'education',
+    description: 'Riwayat sekolah dan kampus di section Tentang saya.',
     label: 'Pendidikan',
     icon: 'graduation',
     subtitle: (r) => r.period_en,

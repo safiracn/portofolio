@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import NavBar from './NavBar.vue'
 import HomeSection from './HomeSection.vue'
 import AboutSection from './AboutSection.vue'
@@ -11,21 +11,31 @@ import ContactSection from './ContactSection.vue'
 import BackToTop from './BackToTop.vue'
 import ToolMarquee from './ToolMarquee.vue'
 import ImageLightbox from './ImageLightbox.vue'
-import { profile } from '../data/profile'
-import { loadContent } from '../content'
+import { content, fullName, loadContent } from '../content'
 
 // Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
-const sectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
+const allSectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
+
+// Section bisa disembunyikan dari /admin > Tampilan section
+const shown = (id) => !content.hiddenSections.includes(id)
+const sectionIds = computed(() => allSectionIds.filter(shown))
 
 // Satu menu bisa mewakili beberapa section (`covers`). Hero tidak punya menu.
-// `label` berisi kunci kamus di i18n.js.
-const navSections = [
+// `label` berisi kunci kamus di i18n.js. Menu hilang kalau semua section-nya disembunyikan,
+// dan mengarah ke section pertama yang masih tampil.
+const allNavSections = [
   { id: 'about', label: 'nav.about', covers: ['about'] },
   { id: 'experience', label: 'nav.experience', covers: ['experience'] },
   { id: 'projects', label: 'nav.projects', covers: ['projects', 'publication'] },
   { id: 'organization', label: 'nav.organization', covers: ['organization'] },
   { id: 'contact', label: 'nav.contact', covers: ['contact'] }
 ]
+const navSections = computed(() =>
+  allNavSections
+    .map((s) => ({ ...s, covers: s.covers.filter(shown) }))
+    .filter((s) => s.covers.length)
+    .map((s) => ({ ...s, id: s.covers[0] }))
+)
 
 const year = new Date().getFullYear()
 const activeSection = ref('')
@@ -38,17 +48,18 @@ function updateActive() {
   const probe = y + window.innerHeight * 0.4
   const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 4
 
-  let section = sectionIds[0]
+  const ids = sectionIds.value
+  let section = ids[0]
   if (atBottom) {
-    section = sectionIds[sectionIds.length - 1]
+    section = ids[ids.length - 1]
   } else {
-    for (const id of sectionIds) {
+    for (const id of ids) {
       const el = document.getElementById(id)
       if (el && el.offsetTop <= probe) section = id
     }
   }
 
-  const item = navSections.find((s) => s.covers.includes(section))
+  const item = navSections.value.find((s) => s.covers.includes(section))
   activeSection.value = item ? item.id : ''
 }
 
@@ -79,16 +90,16 @@ onBeforeUnmount(() => {
   <main>
     <HomeSection />
     <ToolMarquee />
-    <AboutSection />
-    <ExperienceSection />
-    <ProjectsSection />
-    <PublicationBlogSection />
-    <OrganizationCommitteeSection />
-    <ContactSection />
+    <AboutSection v-if="shown('about')" />
+    <ExperienceSection v-if="shown('experience')" />
+    <ProjectsSection v-if="shown('projects')" />
+    <PublicationBlogSection v-if="shown('publication')" />
+    <OrganizationCommitteeSection v-if="shown('organization')" />
+    <ContactSection v-if="shown('contact')" />
   </main>
 
   <footer class="footer">
-    <p>&copy; {{ year }} by {{ profile.fullName }}</p>
+    <p>&copy; {{ year }} by {{ fullName() }}</p>
   </footer>
 
   <ImageLightbox />

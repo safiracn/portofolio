@@ -1,9 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { profile } from '../data/profile'
 import { content } from '../content'
-import { softSkills, languages } from '../data/skills'
 import { parseBold } from '../utils/richText'
 import { t, tr } from '../i18n'
 
@@ -30,7 +28,7 @@ const logoError = ref({})
           </div>
 
           <ul class="facts">
-            <li v-for="f in profile.facts" :key="f.value" class="fact card">
+            <li v-for="f in content.profile.facts" :key="f.value" class="fact card">
               <span class="fact-icon"><AppIcon :name="f.icon" :size="18" /></span>
               <span>
                 <small class="label">{{ tr(f.label) }}</small>
@@ -43,13 +41,13 @@ const logoError = ref({})
             <div>
               <h3 class="sub">{{ t('about.soft') }}</h3>
               <div class="tags">
-                <span v-for="s in softSkills" :key="s.en" class="chip">{{ tr(s) }}</span>
+                <span v-for="s in content.softSkills" :key="s.en" class="chip">{{ tr(s) }}</span>
               </div>
             </div>
             <div>
               <h3 class="sub">{{ t('about.languages') }}</h3>
               <ul class="langs">
-                <li v-for="l in languages" :key="l.name.en">
+                <li v-for="l in content.languages" :key="l.name.en">
                   <span>{{ tr(l.name) }}</span>
                   <span class="label">{{ tr(l.level) }}</span>
                 </li>

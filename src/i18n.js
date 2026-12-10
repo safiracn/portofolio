@@ -1,4 +1,5 @@
 import { ref, watchEffect } from 'vue'
+import { content } from './content'
 
 // Bahasa situs: 'en' atau 'id'. Disimpan di browser; kunjungan pertama mengikuti bahasa browser.
 function initialLang() {
@@ -32,8 +33,8 @@ export function tr(value) {
   return value
 }
 
-// Label antarmuka (tombol, judul section, form)
-const ui = {
+// Label antarmuka (tombol, judul section, form). Bisa diganti dari /admin > Teks situs.
+export const uiTexts = {
   'nav.about': { en: 'About', id: 'Tentang' },
   'nav.experience': { en: 'Experience', id: 'Pengalaman' },
   'nav.projects': { en: 'Projects', id: 'Proyek' },
@@ -112,5 +113,7 @@ const ui = {
 }
 
 export function t(key) {
-  return tr(ui[key]) ?? key
+  const custom = content.texts[key]
+  if (custom?.en) return tr(custom.id ? custom : { en: custom.en, id: custom.en })
+  return tr(uiTexts[key]) ?? key
 }
