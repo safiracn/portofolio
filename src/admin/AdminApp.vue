@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-import { supabase } from '../lib/supabase'
+import { supabase, isRemembered } from '../lib/supabase'
 import { localRows } from '../content'
 import { collections } from './collections'
 import { settingsPages } from './settings'
@@ -122,7 +122,9 @@ const markActive = () => {
   lastActive = Date.now()
 }
 const activityEvents = ['pointerdown', 'keydown', 'scroll', 'visibilitychange']
+// dilewati kalau "Ingat saya di komputer ini" dicentang saat masuk
 function checkIdle() {
+  if (isRemembered()) return
   if (access.value !== 'loading' && access.value !== 'signed-out' && Date.now() - lastActive > IDLE_LIMIT_MS) {
     signOut('Kamu dikeluarkan otomatis karena 30 menit tidak ada aktivitas.')
   }

@@ -74,6 +74,7 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-head, inherit);
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: var(--text);
@@ -119,7 +120,7 @@ ol {
 }
 
 .section {
-  padding: 88px 0;
+  padding: var(--section-pad, 88px) 0;
 }
 
 .section-title {
@@ -225,10 +226,141 @@ ol {
 
 @media (max-width: 640px) {
   .section {
-    padding: 64px 0;
+    padding: calc(var(--section-pad, 88px) * 0.73) 0;
   }
 
   .section-title {
     margin-bottom: 28px;
   }
+}
+
+/* ==========================================================================
+   Pilihan dari /admin > Desain. Atribut data-* di <html> dipasang src/design.js
+   (dan public/theme-init.js sebelum halaman tergambar). Hero ada di HomeSection.vue.
+   ========================================================================== */
+
+/* ---------- Jarak antar bagian ---------- */
+:root[data-density='compact'] {
+  --section-pad: 64px;
+}
+
+:root[data-density='airy'] {
+  --section-pad: 120px;
+}
+
+/* ---------- Latar halaman ---------- */
+:root[data-page-bg='tint'] {
+  --bg: color-mix(in srgb, var(--accent) 7%, #fbfcff);
+}
+
+:root[data-theme='dark'][data-page-bg='tint'] {
+  --bg: color-mix(in srgb, var(--accent) 9%, #070b16);
+}
+
+:root[data-page-bg='dots'] body {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+:root[data-page-bg='glow'] body {
+  background-image: radial-gradient(900px 520px at 100% 0, var(--accent-soft), transparent 65%),
+    radial-gradient(800px 480px at 0 100%, var(--accent-soft), transparent 65%);
+  background-attachment: fixed;
+}
+
+/* ---------- Kartu ---------- */
+:root[data-card='shadow'] .card {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(15, 27, 61, 0.05), 0 14px 34px -18px rgba(15, 27, 61, 0.3);
+}
+
+:root[data-theme='dark'][data-card='shadow'] .card {
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.75);
+}
+
+:root[data-card='flat'] .card {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+:root[data-card='glass'] .card {
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-card='brutal'] .card {
+  border: 2px solid var(--text);
+  box-shadow: 4px 4px 0 var(--text);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-card='brutal'] a.card:hover,
+:root[data-card='brutal'] .card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--text);
+}
+
+/* ---------- Tombol utama ---------- */
+:root[data-button='solid'] .btn:not(.btn-outline) {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-button='soft'] .btn:not(.btn-outline) {
+  background: var(--accent-soft);
+  box-shadow: none;
+  color: var(--accent);
+}
+
+:root[data-button='brutal'] .btn {
+  border: 2px solid var(--text);
+  box-shadow: 3px 3px 0 var(--text);
+}
+
+:root[data-button='brutal'] .btn:not(.btn-outline) {
+  background: var(--accent);
+}
+
+:root[data-button='brutal'] .btn:hover {
+  filter: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--text);
+}
+
+/* ---------- Judul bagian ---------- */
+:root[data-title='center'] .section-title {
+  text-align: center;
+}
+
+:root[data-title='center'] .section-title::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+:root[data-title='bar'] .section-title {
+  position: relative;
+  padding-left: 20px;
+}
+
+:root[data-title='bar'] .section-title::after {
+  position: absolute;
+  top: 0.14em;
+  bottom: 0.14em;
+  left: 0;
+  width: 6px;
+  height: auto;
+  margin: 0;
+}
+
+:root[data-title='highlight'] .section-title {
+  width: fit-content;
+  padding: 0 0.12em;
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 28%, transparent) 58% 90%, transparent 90%);
+}
+
+:root[data-title='highlight'] .section-title::after,
+:root[data-title='plain'] .section-title::after {
+  display: none;
 }

@@ -8,7 +8,9 @@
   }
   document.documentElement.dataset.theme = theme
 
-  // desain pilihan dari /admin > Desain (disimpan src/design.js pada kunjungan sebelumnya)
+  // desain pilihan dari /admin > Desain (disimpan src/design.js pada kunjungan sebelumnya).
+  // Hanya untuk situs; backoffice punya tampilan sendiri.
+  if (location.pathname.replace(/\/+$/, '') === '/admin') return
   try {
     var d = JSON.parse(localStorage.getItem('design') || 'null')
     if (d && typeof d.css === 'string') {

@@ -497,8 +497,28 @@ onBeforeUnmount(() => clearTimeout(timer))
   background-size: 44px 44px;
 }
 
-:root[data-hero-bg='plain'] .hero-bg {
+:root[data-hero-bg='lines'] .hero-bg {
+  background-image: repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 16px);
+  background-size: auto;
+}
+
+:root[data-hero-bg='plain'] .hero-bg,
+:root[data-hero-bg='aurora'] .hero-bg {
   background-image: none;
+}
+
+/* aurora: cahaya lebih besar dan berwarna, tanpa pola */
+:root[data-hero-bg='aurora'] .glow {
+  opacity: 0.85;
+  filter: blur(80px);
+}
+
+:root[data-hero-bg='aurora'] .glow-1 {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+:root[data-hero-bg='aurora'] .glow-2 {
+  background: color-mix(in srgb, var(--accent) 22%, rgba(245, 165, 36, 0.35));
 }
 
 :root[data-shape='squircle'] .circle,
@@ -509,6 +529,21 @@ onBeforeUnmount(() => clearTimeout(timer))
 :root[data-shape='arch'] .circle,
 :root[data-shape='arch'] .orbit {
   border-radius: 999px 999px 28px 28px;
+}
+
+/* blob: lingkaran yang bentuknya pelan-pelan berubah; cincin orbit tetap bulat */
+:root[data-shape='blob'] .circle {
+  border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%;
+  animation: morph 14s ease-in-out infinite alternate;
+}
+
+@keyframes morph {
+  50% {
+    border-radius: 42% 58% 60% 40% / 44% 58% 42% 56%;
+  }
+  to {
+    border-radius: 54% 46% 38% 62% / 60% 40% 60% 40%;
+  }
 }
 
 /* bentuk selain lingkaran tidak diputar, ikon tetap di tempatnya */
@@ -532,6 +567,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   left: 0;
 }
 
+:root[data-motion='off'] .circle,
 :root[data-motion='off'] .glow,
 :root[data-motion='off'] .orbit,
 :root[data-motion='off'] .planet-in,
@@ -550,7 +586,34 @@ onBeforeUnmount(() => clearTimeout(timer))
   }
 }
 
+/* tengah: foto di atas, teks rata tengah (di HP memang selalu begini) */
+:root[data-hero-layout='center'] .hero-grid {
+  grid-template-columns: 1fr;
+  gap: 36px;
+  text-align: center;
+}
+
+:root[data-hero-layout='center'] .visual {
+  order: -1;
+  max-width: 320px;
+}
+
+:root[data-hero-layout='center'] .tagline {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+:root[data-hero-layout='center'] .actions,
+:root[data-hero-layout='center'] .stats {
+  justify-content: center;
+}
+
+:root[data-hero-layout='center'] .stat {
+  text-align: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :root[data-shape] .circle,
   .dot::after,
   .caret,
   .glow,

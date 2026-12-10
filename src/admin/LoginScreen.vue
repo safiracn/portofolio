@@ -7,7 +7,7 @@
 import { ref, watch, onMounted } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import BrandMark from '../components/BrandMark.vue'
-import { supabase } from '../lib/supabase'
+import { supabase, isRemembered, setRemembered } from '../lib/supabase'
 import { ADMIN_EMAIL } from './auth'
 import { theme, toggleTheme } from '../theme'
 
@@ -20,7 +20,19 @@ const emit = defineEmits(['verified', 'signout'])
 
 // ---------- Langkah 1: password atau link email ----------
 const mode = ref('password') // password | link
-const address = ref('')
+// email terakhir diisi otomatis kalau "Ingat saya" aktif; password diisi oleh pengelola password browser
+const EMAIL_KEY = 'admin-email'
+const remember = ref(isRemembered())
+const address = ref((remember.value && localStorage.getItem(EMAIL_KEY)) || '')
+
+// dipanggil sebelum masuk, supaya sesi baru langsung disimpan di tempat yang sesuai
+function applyRemember(email) {
+  setRemembered(remember.value)
+  try {
+    if (remember.value) localStorage.setItem(EMAIL_KEY, email)
+    else localStorage.removeItem(EMAIL_KEY)
+  } catch (e) {}
+}
 const password = ref('')
 const showPassword = ref(false)
 const sent = ref(false)
@@ -38,6 +50,7 @@ async function signInPassword() {
   // Email selain admin tidak dikirim ke server sama sekali; pesannya sama dengan password salah.
   let err = null
   if (value === ADMIN_EMAIL) {
+    applyRemember(value)
     ;({ error: err } = await supabase.auth.signInWithPassword({ email: value, password: password.value }))
   } else {
     await new Promise((r) => setTimeout(r, 700))
@@ -70,6 +83,7 @@ async function sendLink() {
   // Email selain admin tidak dikirimi apa pun, tapi pesannya dibuat sama supaya
   // orang lain tidak bisa menebak email mana yang terdaftar sebagai admin.
   if (value === ADMIN_EMAIL) {
+    applyRemember(value)
     const { error: err } = await supabase.auth.signInWithOtp({
       email: value,
       options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` }
@@ -136,6 +150,8 @@ async function verify() {
     error.value = 'Kode terdiri dari 6 angka.'
     return
   }
+  // sesi yang sudah lolos 2FA disimpan sesuai pilihan "Ingat saya"
+  applyRemember(props.email.toLowerCase())
   verifying.value = true
   const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId.value, code: digits })
   verifying.value = false
@@ -229,12 +245,13 @@ onMounted(() => {
           <form v-if="mode === 'password'" class="auth-form" @submit.prevent="signInPassword">
             <label class="input-icon">
               <AppIcon name="mail" :size="18" />
-              <input v-model="address" type="email" autocomplete="username" placeholder="email@contoh.com" required />
+              <input v-model="address" name="email" type="email" autocomplete="username" placeholder="email@contoh.com" required />
             </label>
             <label class="input-icon">
               <AppIcon name="lock" :size="18" />
               <input
                 v-model="password"
+                name="password"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 placeholder="Password backoffice"
@@ -249,6 +266,10 @@ onMounted(() => {
                 <AppIcon :name="showPassword ? 'eyeoff' : 'eye'" :size="16" />
               </button>
             </label>
+            <label class="remember">
+              <input v-model="remember" type="checkbox" />
+              <span>Ingat saya di komputer ini</span>
+            </label>
             <button class="btn-primary block" type="submit" :disabled="sending">
               {{ sending ? 'Memeriksa...' : 'Masuk' }}
             </button>
@@ -261,6 +282,10 @@ onMounted(() => {
               <label class="input-icon">
                 <AppIcon name="mail" :size="18" />
                 <input v-model="address" type="email" autocomplete="email" placeholder="email@contoh.com" required />
+              </label>
+              <label class="remember">
+                <input v-model="remember" type="checkbox" />
+                <span>Ingat saya di komputer ini</span>
               </label>
               <button class="btn-primary block" type="submit" :disabled="sending">
                 {{ sending ? 'Mengirim...' : 'Kirim link masuk' }}
@@ -316,6 +341,10 @@ onMounted(() => {
             :disabled="preparing || !factorId"
             autofocus
           />
+          <label class="remember">
+            <input v-model="remember" type="checkbox" />
+            <span>Ingat saya di komputer ini</span>
+          </label>
           <button class="btn-primary block" type="submit" :disabled="verifying || preparing || !factorId">
             {{ verifying ? 'Memeriksa...' : 'Verifikasi' }}
           </button>

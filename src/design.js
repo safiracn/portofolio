@@ -1,78 +1,172 @@
-// Desain situs yang bisa diatur dari /admin > Desain: warna aksen, font, sudut, bentuk foto,
-// latar hero, posisi foto, dan animasi. Disimpan di site_settings.extra.design.
+// Desain situs yang bisa diatur dari /admin > Desain: warna aksen, huruf isi dan judul, sudut, bentuk
+// foto, latar dan tata letak hero, gaya kartu, tombol, judul bagian, latar halaman, jarak, dan animasi.
+// Disimpan di site_settings.extra.design.
 //
 // Semua nilai disaring dulu (sanitizeDesign) sebelum dipakai, karena warna dan font masuk ke CSS.
 // Hasil terakhir disimpan di localStorage supaya /theme-init.js bisa memasangnya sebelum halaman
 // tergambar (tidak berkedip dari desain bawaan ke desain pilihan).
+//
+// Pilihan selain warna dan huruf dipasang sebagai atribut data-* di <html>; CSS-nya ada di style.css
+// (kartu, tombol, judul bagian, latar halaman, jarak) dan HomeSection.vue (hero).
 
 export const DESIGN_DEFAULT = {
   accent: '#2f5bea',
   font: 'Plus Jakarta Sans',
+  font_head: 'same',
   radius: 'normal',
   shape: 'circle',
   hero_bg: 'dots',
   hero_layout: 'right',
+  card: 'outline',
+  button: 'gradient',
+  title: 'underline',
+  page_bg: 'plain',
+  density: 'normal',
   motion: true
 }
 
 export const ACCENTS = [
   { value: '#2f5bea', label: 'Safir' },
-  { value: '#6d4aff', label: 'Ungu' },
+  { value: '#0284c7', label: 'Langit' },
   { value: '#0e9f8a', label: 'Teal' },
-  { value: '#e0457b', label: 'Rose' },
+  { value: '#16a34a', label: 'Hijau' },
+  { value: '#65a30d', label: 'Zaitun' },
+  { value: '#d97706', label: 'Kunyit' },
   { value: '#ea6a1f', label: 'Oranye' },
+  { value: '#dc2626', label: 'Merah' },
+  { value: '#e0457b', label: 'Rose' },
+  { value: '#c026d3', label: 'Fuchsia' },
+  { value: '#6d4aff', label: 'Ungu' },
   { value: '#334155', label: 'Grafit' }
 ]
 
-export const FONTS = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'DM Sans', 'Outfit', 'Space Grotesk', 'Lora']
+// nama font Google -> ketebalan yang tersedia (meminta ketebalan yang tidak ada membuat Google Fonts menolak)
+const FULL = '400;500;600;700;800'
+const UPTO_700 = '400;500;600;700'
+export const FONT_WEIGHTS = {
+  'Plus Jakarta Sans': FULL,
+  Inter: FULL,
+  Poppins: FULL,
+  'DM Sans': FULL,
+  Outfit: FULL,
+  Manrope: FULL,
+  Sora: FULL,
+  Figtree: FULL,
+  Nunito: FULL,
+  'Space Grotesk': UPTO_700,
+  'IBM Plex Sans': UPTO_700,
+  Lora: UPTO_700
+}
+export const FONTS = Object.keys(FONT_WEIGHTS)
+
+// huruf khusus judul; 'same' = sama dengan huruf isi
+const HEAD_WEIGHTS = {
+  Fraunces: '600;700;800',
+  'Playfair Display': '600;700;800',
+  'Bricolage Grotesque': '600;700;800',
+  Syne: '600;700;800',
+  Unbounded: '600;700;800',
+  'Space Grotesk': '600;700',
+  'JetBrains Mono': '600;700;800'
+}
+export const HEAD_FONTS = ['same', ...Object.keys(HEAD_WEIGHTS)]
 
 export const RADII = {
+  square: { label: 'Kotak', radius: 0, sm: 0, btn: 0 },
   sharp: { label: 'Tajam', radius: 6, sm: 4, btn: 6 },
   normal: { label: 'Normal', radius: 14, sm: 8, btn: 10 },
   round: { label: 'Bulat', radius: 22, sm: 12, btn: 999 }
 }
 
-export const SHAPES = { circle: 'Lingkaran', squircle: 'Kotak tumpul', arch: 'Lengkung' }
-export const HERO_BGS = { dots: 'Titik', grid: 'Garis kotak', plain: 'Polos' }
-export const HERO_LAYOUTS = { right: 'Foto di kanan', left: 'Foto di kiri' }
+export const SHAPES = { circle: 'Lingkaran', squircle: 'Kotak tumpul', arch: 'Lengkung', blob: 'Blob' }
+export const HERO_BGS = { dots: 'Titik', grid: 'Garis kotak', lines: 'Garis miring', aurora: 'Aurora', plain: 'Polos' }
+export const HERO_LAYOUTS = { right: 'Foto kanan', left: 'Foto kiri', center: 'Tengah' }
+
+export const CARDS = {
+  outline: { label: 'Garis', note: 'Garis tipis' },
+  shadow: { label: 'Bayangan', note: 'Tanpa garis, melayang' },
+  flat: { label: 'Datar', note: 'Blok warna lembut' },
+  glass: { label: 'Kaca', note: 'Transparan buram' },
+  brutal: { label: 'Brutal', note: 'Garis tebal, bayangan tegas' }
+}
+export const BUTTONS = { gradient: 'Gradasi', solid: 'Polos', soft: 'Lembut', brutal: 'Brutal' }
+export const TITLES = { underline: 'Garis bawah', center: 'Tengah', bar: 'Garis samping', highlight: 'Stabilo', plain: 'Polos' }
+export const PAGE_BGS = { plain: 'Polos', tint: 'Warna aksen', dots: 'Titik', glow: 'Cahaya' }
+export const DENSITIES = { compact: 'Rapat', normal: 'Normal', airy: 'Lega' }
 
 // Kombinasi siap pakai; klik satu untuk mengisi semua pilihan sekaligus
+const preset = (name, note, design) => ({ name, note, design: { ...DESIGN_DEFAULT, ...design } })
 export const PRESETS = [
-  { name: 'Safir', note: 'Bawaan, biru bersih', design: { ...DESIGN_DEFAULT } },
-  {
-    name: 'Minimal',
-    note: 'Grafit, tajam, tanpa animasi',
-    design: { accent: '#334155', font: 'Inter', radius: 'sharp', shape: 'squircle', hero_bg: 'plain', hero_layout: 'right', motion: false }
-  },
-  {
-    name: 'Hangat',
-    note: 'Oranye, bulat, ramah',
-    design: { accent: '#ea6a1f', font: 'Outfit', radius: 'round', shape: 'arch', hero_bg: 'dots', hero_layout: 'right', motion: true }
-  },
-  {
-    name: 'Elegan',
-    note: 'Ungu dengan font serif',
-    design: { accent: '#6d4aff', font: 'Lora', radius: 'normal', shape: 'arch', hero_bg: 'plain', hero_layout: 'left', motion: true }
-  },
-  {
-    name: 'Segar',
-    note: 'Teal, kotak, latar grid',
-    design: { accent: '#0e9f8a', font: 'Poppins', radius: 'round', shape: 'squircle', hero_bg: 'grid', hero_layout: 'right', motion: true }
-  }
+  preset('Safir', 'Bawaan, biru bersih', {}),
+  preset('Minimal', 'Grafit, tajam, tenang', {
+    accent: '#334155', font: 'Inter', radius: 'sharp', shape: 'squircle', hero_bg: 'plain', button: 'solid', title: 'plain', density: 'airy', motion: false
+  }),
+  preset('Hangat', 'Oranye, bulat, ramah', {
+    accent: '#ea6a1f', font: 'Outfit', radius: 'round', shape: 'arch', card: 'shadow', button: 'solid', page_bg: 'tint'
+  }),
+  preset('Elegan', 'Ungu, judul serif', {
+    accent: '#6d4aff', font: 'DM Sans', font_head: 'Playfair Display', shape: 'arch', hero_bg: 'plain', hero_layout: 'left', card: 'shadow', title: 'center', density: 'airy'
+  }),
+  preset('Segar', 'Teal, latar grid', {
+    accent: '#0e9f8a', font: 'Poppins', radius: 'round', shape: 'squircle', hero_bg: 'grid', card: 'flat', button: 'soft'
+  }),
+  preset('Brutal', 'Garis tebal, berani', {
+    accent: '#d97706', font: 'Space Grotesk', font_head: 'Unbounded', radius: 'square', shape: 'squircle', hero_bg: 'grid', card: 'brutal', button: 'brutal', title: 'highlight', density: 'compact'
+  }),
+  preset('Kaca', 'Aurora dan kartu transparan', {
+    accent: '#6d4aff', font: 'Sora', radius: 'round', shape: 'blob', hero_bg: 'aurora', card: 'glass', page_bg: 'glow'
+  }),
+  preset('Editorial', 'Seperti majalah', {
+    accent: '#dc2626', font: 'Lora', font_head: 'Fraunces', radius: 'square', shape: 'arch', hero_bg: 'plain', hero_layout: 'center', button: 'solid', title: 'bar', density: 'airy'
+  }),
+  preset('Teknis', 'Huruf kode, garis miring', {
+    accent: '#16a34a', font: 'IBM Plex Sans', font_head: 'JetBrains Mono', radius: 'sharp', shape: 'squircle', hero_bg: 'lines', card: 'outline', button: 'solid', title: 'bar', page_bg: 'dots'
+  }),
+  preset('Pastel', 'Rose lembut, blob', {
+    accent: '#e0457b', font: 'Nunito', radius: 'round', shape: 'blob', hero_bg: 'aurora', card: 'flat', button: 'soft', title: 'highlight', page_bg: 'tint'
+  }),
+  preset('Korporat', 'Biru langit, rapi', {
+    accent: '#0284c7', font: 'Manrope', radius: 'sharp', shape: 'squircle', hero_bg: 'plain', card: 'shadow', button: 'solid', title: 'bar', density: 'compact'
+  }),
+  preset('Kreatif', 'Fuchsia, judul nyentrik', {
+    accent: '#c026d3', font: 'Figtree', font_head: 'Syne', radius: 'round', shape: 'blob', hero_bg: 'dots', hero_layout: 'center', card: 'shadow', title: 'center', page_bg: 'glow'
+  })
 ]
 
 const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
 
 export function sanitizeDesign(d) {
   const x = d && typeof d === 'object' ? d : {}
+  const D = DESIGN_DEFAULT
   return {
-    accent: /^#[0-9a-f]{6}$/i.test(x.accent || '') ? x.accent.toLowerCase() : DESIGN_DEFAULT.accent,
-    font: pick(x.font, FONTS, DESIGN_DEFAULT.font),
-    radius: pick(x.radius, Object.keys(RADII), DESIGN_DEFAULT.radius),
-    shape: pick(x.shape, Object.keys(SHAPES), DESIGN_DEFAULT.shape),
-    hero_bg: pick(x.hero_bg, Object.keys(HERO_BGS), DESIGN_DEFAULT.hero_bg),
-    hero_layout: pick(x.hero_layout, Object.keys(HERO_LAYOUTS), DESIGN_DEFAULT.hero_layout),
+    accent: /^#[0-9a-f]{6}$/i.test(x.accent || '') ? x.accent.toLowerCase() : D.accent,
+    font: pick(x.font, FONTS, D.font),
+    font_head: pick(x.font_head, HEAD_FONTS, D.font_head),
+    radius: pick(x.radius, Object.keys(RADII), D.radius),
+    shape: pick(x.shape, Object.keys(SHAPES), D.shape),
+    hero_bg: pick(x.hero_bg, Object.keys(HERO_BGS), D.hero_bg),
+    hero_layout: pick(x.hero_layout, Object.keys(HERO_LAYOUTS), D.hero_layout),
+    card: pick(x.card, Object.keys(CARDS), D.card),
+    button: pick(x.button, Object.keys(BUTTONS), D.button),
+    title: pick(x.title, Object.keys(TITLES), D.title),
+    page_bg: pick(x.page_bg, Object.keys(PAGE_BGS), D.page_bg),
+    density: pick(x.density, Object.keys(DENSITIES), D.density),
     motion: x.motion !== false
+  }
+}
+
+// atribut data-* di <html> untuk pilihan yang diatur lewat CSS
+function designAttrs(d) {
+  return {
+    shape: d.shape,
+    heroBg: d.hero_bg,
+    heroLayout: d.hero_layout,
+    card: d.card,
+    button: d.button,
+    title: d.title,
+    pageBg: d.page_bg,
+    density: d.density,
+    motion: d.motion ? 'on' : 'off'
   }
 }
 
@@ -110,6 +204,7 @@ export function designCss(design) {
   const r = RADII[d.radius]
   const rules = [`--radius: ${r.radius}px; --radius-sm: ${r.sm}px; --radius-btn: ${r.btn}px;`]
   if (d.font !== DESIGN_DEFAULT.font) rules.push(`--font: '${d.font}';`)
+  if (d.font_head !== 'same') rules.push(`--font-head: '${d.font_head}';`)
 
   let css = ''
   if (d.accent !== DESIGN_DEFAULT.accent) {
@@ -126,10 +221,15 @@ export function designCss(design) {
   return `html:root{${rules.join('')}}` + css
 }
 
-export function fontHref(font) {
-  if (font === DESIGN_DEFAULT.font) return ''
-  const family = font.replace(/ /g, '+')
-  return `https://fonts.googleapis.com/css2?family=${family}:wght@400;500;600;700;800&display=swap`
+// satu link Google Fonts untuk huruf isi dan huruf judul (kosong kalau semuanya bawaan)
+export function fontHref(design) {
+  const d = sanitizeDesign(design)
+  const families = []
+  if (d.font !== DESIGN_DEFAULT.font) families.push([d.font, FONT_WEIGHTS[d.font]])
+  if (d.font_head !== 'same' && d.font_head !== d.font) families.push([d.font_head, HEAD_WEIGHTS[d.font_head]])
+  if (!families.length) return ''
+  const q = families.map(([f, w]) => `family=${f.replace(/ /g, '+')}:wght@${w}`).join('&')
+  return `https://fonts.googleapis.com/css2?${q}&display=swap`
 }
 
 // Pasang desain ke halaman. `persist` = simpan untuk kunjungan berikutnya (bukan saat pratinjau).
@@ -137,7 +237,8 @@ export function applyDesign(design, { persist = true } = {}) {
   const d = sanitizeDesign(design)
   const root = document.documentElement
   const css = designCss(d)
-  const href = fontHref(d.font)
+  const href = fontHref(d)
+  const attrs = designAttrs(d)
 
   let style = document.getElementById('design-vars')
   if (!style) {
@@ -160,14 +261,11 @@ export function applyDesign(design, { persist = true } = {}) {
     link.remove()
   }
 
-  root.dataset.shape = d.shape
-  root.dataset.heroBg = d.hero_bg
-  root.dataset.heroLayout = d.hero_layout
-  root.dataset.motion = d.motion ? 'on' : 'off'
+  Object.assign(root.dataset, attrs)
 
   if (persist) {
     try {
-      localStorage.setItem('design', JSON.stringify({ css, href, attrs: { shape: d.shape, heroBg: d.hero_bg, heroLayout: d.hero_layout, motion: root.dataset.motion } }))
+      localStorage.setItem('design', JSON.stringify({ css, href, attrs }))
     } catch (e) {}
   }
 }
