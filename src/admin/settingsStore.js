@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { localExtra } from '../content'
 import { profile as localProfile } from '../data/profile'
 import { SETTINGS_COLUMNS } from './settings'
+import { sanitizeDesign } from '../design'
 
 // Satu salinan baris site_settings untuk semua halaman pengaturan di /admin.
 // `record` berbentuk datar: kolom tabel + isi `extra`. Nilai kosong diisi data lokal,
@@ -43,6 +44,8 @@ export async function loadSettings(force = false) {
     roles: row.roles?.length ? row.roles : [...localProfile.roles],
     cv_url: row.cv_url || null
   }
+  // desain selalu lengkap dan valid, walau tersimpan sebagian atau belum pernah disimpan
+  settings.record.design = sanitizeDesign(settings.record.design)
   settings.saved = JSON.stringify(settings.record)
 }
 

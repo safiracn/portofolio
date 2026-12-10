@@ -23,12 +23,18 @@ const displayPage = {
   icon: 'layout',
   description: 'Sembunyikan section dan ganti teks tombol, judul, atau pesan form.'
 }
+const designPage = {
+  key: 'design',
+  label: 'Desain',
+  icon: 'palette',
+  description: 'Warna, huruf, bentuk, dan hero situs. Hasilnya langsung terlihat di pratinjau.'
+}
 const overviewPage = { key: 'overview', label: 'Ringkasan', icon: 'office', description: '' }
 
 // urutan menu konten mengikuti urutan section di situs
 const contentOrder = ['featured', 'projects', 'experiences', 'education', 'organizations', 'committees', 'publications', 'blog']
 const contentPages = contentOrder.map((k) => collections.find((c) => c.key === k))
-const sitePages = [...settingsPages, displayPage]
+const sitePages = [...settingsPages, designPage, displayPage]
 const allPages = [overviewPage, ...contentPages, ...sitePages]
 
 const pageFromHash = () => {
@@ -219,7 +225,8 @@ async function importLocal() {
     for (const table of tables) {
       const rows = all[table] || []
       if (!rows.length) continue
-      const { error } = await supabase.from(table).insert(rows)
+      // defaultToNull: false = kolom yang tidak diisi (mis. client_en pada proyek lain) memakai default tabel, bukan null
+      const { error } = await supabase.from(table).insert(rows, { defaultToNull: false })
       if (error) throw error
       done.push(`${rows.length} ${table}`)
     }
@@ -277,7 +284,7 @@ const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'nu
         <div class="brand">
           <BrandMark :size="38" />
           <span>
-            <strong>Safira</strong>
+            <strong>Safira's Portfolio</strong>
             <small>Backoffice</small>
           </span>
         </div>

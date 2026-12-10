@@ -2,12 +2,13 @@
 import { ref, computed, onMounted } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import FieldInput from './FieldInput.vue'
+import DesignPanel from './DesignPanel.vue'
 import { settings, loadSettings, saveSettings, isDirty } from './settingsStore'
 import { SECTIONS } from './settings'
 import { uiTexts } from '../i18n'
 import { toast } from './toast'
 
-// page = salah satu dari settingsPages, atau { key: 'display' } untuk Tampilan & teks
+// page = salah satu dari settingsPages, { key: 'design' } untuk Desain, atau { key: 'display' } untuk Tampilan & teks
 const props = defineProps({
   page: { type: Object, required: true }
 })
@@ -133,6 +134,9 @@ function resetText(key) {
           </div>
         </div>
       </form>
+
+      <!-- ---------- Desain ---------- -->
+      <DesignPanel v-else-if="page.key === 'design'" :design="settings.record.design" />
 
       <!-- ---------- Tampilan & teks ---------- -->
       <div v-else class="card-stack">

@@ -5,6 +5,7 @@ import { featuredProjects, projects } from './data/projects'
 import { organizations, committees, internships } from './data/experience'
 import { education } from './data/education'
 import { publications, blogPosts } from './data/publications'
+import { applyDesign, isPreview, DESIGN_DEFAULT } from './design'
 
 // Konten yang bisa diubah dari /admin. Dimulai dengan data lokal (src/data/), lalu diganti
 // data Supabase kalau tersedia. Tiap bagian berdiri sendiri: tabel yang kosong, belum dibuat,
@@ -254,6 +255,8 @@ function applyExtra(x) {
   if (Array.isArray(x.languages)) content.languages = x.languages.filter((l) => l.name?.en)
   if (x.texts && typeof x.texts === 'object') content.texts = x.texts
   if (Array.isArray(x.hidden_sections)) content.hiddenSections = x.hidden_sections
+  // di iframe pratinjau /admin > Desain, desain datang dari halaman admin, bukan dari database
+  if (!isPreview) applyDesign(x.design)
 }
 
 // Isi awal form pengaturan di /admin: data lokal dalam bentuk yang sama dengan `extra`
@@ -270,6 +273,7 @@ export function localExtra() {
     email: localContact.email,
     address: localContact.address,
     map_embed: localContact.mapEmbedSrc,
+    design: { ...DESIGN_DEFAULT },
     tools: localTools.map((t) => ({ label: t.label, brand: t.brand || '', image: t.image || null })),
     soft_skills: clone(localSoftSkills),
     languages: clone(localLanguages),

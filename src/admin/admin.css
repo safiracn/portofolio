@@ -9,11 +9,8 @@
   --side-muted: var(--text-3);
   --side-strong: var(--text);
   --side-hover: var(--surface-2);
-  --side-active-bg: var(--accent-soft);
-  --side-active-text: var(--accent);
   --side-line: var(--border);
   --side-chip: var(--surface-2);
-  --side-bar: var(--accent);
   /* panel merek di halaman login selalu biru tua */
   --brand-navy: #0c1534;
   --brand-navy-2: #101d47;
@@ -44,11 +41,8 @@
   --side-muted: rgba(226, 233, 255, 0.42);
   --side-strong: #fff;
   --side-hover: rgba(255, 255, 255, 0.06);
-  --side-active-bg: rgba(91, 128, 255, 0.24);
-  --side-active-text: #fff;
   --side-line: rgba(255, 255, 255, 0.08);
   --side-chip: rgba(255, 255, 255, 0.08);
-  --side-bar: #7b9bff;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1250,20 +1244,11 @@
   color: var(--side-strong);
 }
 
-.admin .nav-item.on {
-  background: var(--side-active-bg);
-  color: var(--side-active-text);
-}
-
-.admin .nav-item.on::before {
-  content: '';
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: -14px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--side-bar);
+.admin .nav-item.on,
+.admin .nav-item.on:hover {
+  background: linear-gradient(135deg, #5b8cff 0%, #3b6cff 55%, #2f5bea 100%);
+  box-shadow: 0 10px 22px -12px rgba(47, 91, 234, 0.7);
+  color: #fff;
 }
 
 .admin .count {
@@ -1278,12 +1263,8 @@
 }
 
 .admin .nav-item.on .count {
-  background: var(--surface);
-  color: var(--side-active-text);
-}
-
-:root[data-theme='dark'] .admin .nav-item.on .count {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
 }
 
 .admin .side-foot {
@@ -1719,7 +1700,11 @@
   }
 
   .admin .auth-mobile-mark {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
   }
 
   .admin .shell {

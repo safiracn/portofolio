@@ -1,7 +1,7 @@
 <script setup>
 // Buat / ganti password backoffice. Password ini milik akun Supabase, bukan password Gmail.
 // Masuk dengan password tetap wajib kode 2FA sesudahnya.
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import { supabase } from '../lib/supabase'
 import { toast } from './toast'
@@ -14,7 +14,12 @@ const nonce = ref('')
 const needsNonce = ref(false) // Supabase minta kode konfirmasi dari email dulu
 const saving = ref(false)
 const error = ref('')
-const show = ref(false)
+// tiap kolom punya tombol mata sendiri
+const show = reactive({ password: false, confirm: false })
+const fields = [
+  { key: 'password', label: `Password baru (minimal ${MIN_LENGTH} karakter)`, model: password },
+  { key: 'confirm', label: 'Ulangi password', model: confirm }
+]
 
 function validate() {
   if (password.value.length < MIN_LENGTH) return `Password minimal ${MIN_LENGTH} karakter.`
@@ -70,16 +75,20 @@ async function save() {
       Kode 2FA tetap diminta.
     </p>
 
-    <div class="field">
-      <span class="field-label">Password baru (minimal {{ MIN_LENGTH }} karakter)</span>
-      <input v-model="password" :type="show ? 'text' : 'password'" autocomplete="new-password" />
-    </div>
-    <div class="field">
-      <span class="field-label">Ulangi password</span>
-      <input v-model="confirm" :type="show ? 'text' : 'password'" autocomplete="new-password" />
-    </div>
-    <label class="show-pass">
-      <input v-model="show" type="checkbox" /> Tampilkan password
+    <label v-for="f in fields" :key="f.key" class="field">
+      <span class="field-label">{{ f.label }}</span>
+      <span class="pass-wrap">
+        <input v-model="f.model.value" :type="show[f.key] ? 'text' : 'password'" autocomplete="new-password" />
+        <button
+          type="button"
+          class="icon-btn eye"
+          :aria-label="show[f.key] ? 'Sembunyikan password' : 'Tampilkan password'"
+          :aria-pressed="show[f.key]"
+          @click="show[f.key] = !show[f.key]"
+        >
+          <AppIcon :name="show[f.key] ? 'eyeoff' : 'eye'" :size="17" />
+        </button>
+      </span>
     </label>
 
     <div v-if="needsNonce" class="field">
@@ -97,14 +106,22 @@ async function save() {
 </template>
 
 <style scoped>
-.show-pass {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: -4px;
-  font-size: 0.84rem;
-  color: var(--text-2);
-  cursor: pointer;
+.pass-wrap {
+  position: relative;
+  display: block;
+}
+
+/* lebih spesifik dari aturan .admin .field input[type=...] supaya ada ruang untuk tombol mata */
+.field .pass-wrap input[type] {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
 }
 
 .card-head svg {

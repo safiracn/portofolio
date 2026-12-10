@@ -12,6 +12,7 @@ import BackToTop from './BackToTop.vue'
 import ToolMarquee from './ToolMarquee.vue'
 import ImageLightbox from './ImageLightbox.vue'
 import { content, fullName, loadContent } from '../content'
+import { listenForPreview } from '../design'
 
 // Urutan semua section di halaman (dipakai untuk menentukan menu aktif)
 const allSectionIds = ['home', 'about', 'experience', 'projects', 'publication', 'organization', 'contact']
@@ -71,6 +72,8 @@ function onScroll() {
 }
 
 onMounted(() => {
+  // di iframe pratinjau /admin > Desain: terima desain dari halaman admin
+  listenForPreview()
   // konten dari Supabase (kalau sudah diisi); sampai selesai, data lokal yang tampil
   loadContent().then(() => requestAnimationFrame(updateActive))
   updateActive()

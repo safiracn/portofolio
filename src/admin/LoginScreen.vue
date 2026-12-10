@@ -170,8 +170,8 @@ onMounted(() => {
       <div class="auth-brand-top">
         <BrandMark :size="44" on-dark />
         <span>
-          <strong>Safira</strong>
-          <small>Backoffice portofolio</small>
+          <strong>Safira's Portfolio</strong>
+          <small>Backoffice</small>
         </span>
       </div>
       <div class="auth-brand-copy">
@@ -205,7 +205,10 @@ onMounted(() => {
       </div>
 
       <div class="auth-card">
-        <BrandMark class="auth-mobile-mark" :size="44" />
+        <div class="auth-mobile-mark">
+          <BrandMark :size="40" />
+          <strong>Safira's Portfolio</strong>
+        </div>
 
         <!-- langkah 1 -->
         <template v-if="step === 'email'">

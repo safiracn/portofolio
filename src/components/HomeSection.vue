@@ -391,7 +391,9 @@ onBeforeUnmount(() => clearTimeout(timer))
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-grad);
+  /* halo tipis di luar lingkaran + bayangan biru lembut */
+  box-shadow: 0 0 0 18px var(--accent-soft), 0 30px 60px -24px var(--accent-glow);
 }
 
 /* cincin putus-putus sedikit lebih besar dari lingkaran, berputar pelan */
@@ -452,11 +454,11 @@ onBeforeUnmount(() => clearTimeout(timer))
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--accent-grad);
+  box-shadow: 0 12px 26px -12px var(--accent-glow);
   font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 700;
+  color: var(--on-accent);
   white-space: nowrap;
 }
 
@@ -467,6 +469,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   height: 9px;
   border-radius: 50%;
   background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 .dot::after {
@@ -486,6 +489,65 @@ onBeforeUnmount(() => clearTimeout(timer))
   to {
     transform: scale(3);
     opacity: 0;
+  }
+}
+
+/* ---------- Pilihan dari /admin > Desain (atribut di <html>, dipasang src/design.js) ---------- */
+:root[data-hero-bg='grid'] .hero-bg {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+:root[data-hero-bg='plain'] .hero-bg {
+  background-image: none;
+}
+
+:root[data-shape='squircle'] .circle,
+:root[data-shape='squircle'] .orbit {
+  border-radius: 30%;
+}
+
+:root[data-shape='arch'] .circle,
+:root[data-shape='arch'] .orbit {
+  border-radius: 999px 999px 28px 28px;
+}
+
+/* bentuk selain lingkaran tidak diputar, ikon tetap di tempatnya */
+:root[data-shape='squircle'] .orbit,
+:root[data-shape='arch'] .orbit,
+:root[data-shape='squircle'] .planet-in,
+:root[data-shape='arch'] .planet-in {
+  animation: none;
+}
+
+/* bentuk bersudut: ikon samping ditaruh tepat di garis tepi */
+:root[data-shape='squircle'] .p-database,
+:root[data-shape='arch'] .p-database {
+  top: 70%;
+  left: 100%;
+}
+
+:root[data-shape='squircle'] .p-stats,
+:root[data-shape='arch'] .p-stats {
+  top: 70%;
+  left: 0;
+}
+
+:root[data-motion='off'] .glow,
+:root[data-motion='off'] .orbit,
+:root[data-motion='off'] .planet-in,
+:root[data-motion='off'] .hero-text > *,
+:root[data-motion='off'] .visual {
+  animation: none;
+}
+
+@media (min-width: 881px) {
+  :root[data-hero-layout='left'] .hero-grid {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+
+  :root[data-hero-layout='left'] .visual {
+    order: -1;
   }
 }
 

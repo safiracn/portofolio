@@ -39,7 +39,7 @@ defineProps({
   stroke-linejoin: round;
 }
 
-:global(:root[data-theme='dark']) .brace,
+:root[data-theme='dark'] .brace,
 .on-dark .brace {
   stroke: #7b9bff;
 }

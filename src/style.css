@@ -15,6 +15,9 @@
   --accent: #2f5bea;
   --accent-soft: #e6ecfd;
   --on-accent: #ffffff;
+  /* gradasi biru lembut untuk tombol utama, lingkaran foto, garis judul */
+  --accent-grad: linear-gradient(135deg, #5b8cff 0%, #3b6cff 55%, #2f5bea 100%);
+  --accent-glow: rgba(59, 108, 255, 0.35);
 
   --radius: 14px;
   --radius-sm: 8px;
@@ -37,6 +40,8 @@
   --accent: #7b9bff;
   --accent-soft: #1d2a52;
   --on-accent: #0b1020;
+  --accent-grad: linear-gradient(135deg, #a9c1ff 0%, #7b9bff 55%, #6585f5 100%);
+  --accent-glow: rgba(123, 155, 255, 0.28);
 
   color-scheme: dark;
 }
@@ -58,7 +63,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font, 'Plus Jakarta Sans'), system-ui, -apple-system, sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -130,7 +135,7 @@ ol {
   height: 4px;
   margin-top: 14px;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--accent-grad);
 }
 
 /* ---------- Komponen bersama ---------- */
@@ -147,24 +152,27 @@ ol {
   gap: 8px;
   min-height: 46px;
   padding: 0 22px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn, 10px);
+  background: var(--accent-grad);
+  box-shadow: 0 10px 24px -12px var(--accent-glow);
   color: var(--on-accent);
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
   transform: translateY(-1px);
+  box-shadow: 0 14px 28px -12px var(--accent-glow);
 }
 
 .btn-outline {
   background: transparent;
+  box-shadow: none;
   color: var(--text);
   border-color: var(--border-strong);
 }
