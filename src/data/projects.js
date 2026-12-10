@@ -19,25 +19,21 @@ export const featuredProjects = [
     client: { en: 'LPG distributor', id: 'Distributor LPG' },
     period: { en: 'Oct to Nov 2026', id: 'Okt sampai Nov 2026' },
     summary: {
-      en: 'ERP back office for an LPG distributor with 57 menus: purchasing, delivery orders, stock, sales, invoices, tax invoices, cash flow, and driver allowance.',
-      id: 'ERP back office untuk distributor LPG dengan 57 menu: pembelian, delivery order, stok, penjualan, invoice, faktur pajak, kas, dan uang jalan sopir.'
+      en: 'ERP for an LPG distributor, from purchasing to daily cash.',
+      id: 'ERP untuk distributor LPG, dari pembelian sampai kas harian.'
     },
     points: [
       {
-        en: 'Built the system from the ground up: 57 menus across Master Data, Back Office, Front Office, Cash Flow, Sangu, Reports, and Configuration.',
-        id: 'Membangun sistem dari awal: 57 menu di Master Data, Back Office, Front Office, Cash Flow, Sangu, Report, dan Configuration.'
+        en: 'Built 57 menus, from master data to tax invoices.',
+        id: 'Membangun 57 menu, dari master data sampai faktur pajak.'
       },
       {
-        en: 'Built 9 operational and financial reports (DO, SPS, sales, payments, products, fuel, cash flow) with live totals and Excel/PDF export.',
-        id: 'Membangun 9 laporan operasional dan keuangan (DO, SPS, penjualan, pembayaran, produk, BBM, kas) dengan total otomatis serta ekspor Excel/PDF.'
+        en: 'Built 9 financial and operational reports with Excel and PDF export.',
+        id: 'Membuat 9 laporan keuangan dan operasional yang bisa diekspor ke Excel dan PDF.'
       },
       {
-        en: 'Replaced 20+ dropdown lists on every page with server-side search, so forms stay fast on large data.',
-        id: 'Mengganti 20+ dropdown di semua halaman dengan pencarian dari server, jadi form tetap cepat walau datanya besar.'
-      },
-      {
-        en: 'Covered tax (PPN), stock, and audit rules with 328 automated tests across 225 commits in 6 weeks.',
-        id: 'Menjaga aturan PPN, stok, dan audit trail dengan 328 tes otomatis, lewat 225 commit dalam 6 minggu.'
+        en: 'Made forms faster with search in every dropdown.',
+        id: 'Mempercepat form dengan pencarian di semua dropdown.'
       }
     ],
     stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
@@ -55,25 +51,21 @@ export const featuredProjects = [
     client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
     period: { en: 'Oct to Dec 2026', id: 'Okt sampai Des 2026' },
     summary: {
-      en: 'Accounting system that turns sales and purchase notes from the client\'s desktop system into journals automatically, from chart of accounts to tax and period closing.',
-      id: 'Sistem akuntansi yang otomatis mengubah nota penjualan dan pembelian dari sistem desktop klien menjadi jurnal, dari daftar akun sampai pajak dan tutup buku.'
+      en: 'Accounting system that turns store sales and purchases into journals automatically.',
+      id: 'Sistem akuntansi yang otomatis mengubah penjualan dan pembelian toko menjadi jurnal.'
     },
     points: [
       {
-        en: 'Built the whole system from scratch as the main developer (202 of 208 commits): 18 menus from setup wizard to year-end closing.',
-        id: 'Membangun seluruh sistem dari nol sebagai developer utama (202 dari 208 commit): 18 menu dari pengaturan awal sampai tutup tahun.'
+        en: 'Built 18 menus, from chart of accounts to year-end closing.',
+        id: 'Membangun 18 menu, dari daftar akun sampai tutup tahun.'
       },
       {
-        en: 'Built the auto journal engine, general ledger, 8 financial report tabs, and tax invoices with Coretax XML export.',
-        id: 'Membangun mesin jurnal otomatis, buku besar, 8 tab laporan keuangan, dan faktur pajak dengan ekspor XML Coretax.'
+        en: 'Built automatic journals, a general ledger, and 8 financial reports.',
+        id: 'Membuat jurnal otomatis, buku besar, dan 8 laporan keuangan.'
       },
       {
-        en: 'Wrote 418 automated tests and 266 UAT test cases across 22 menus for the client and their accounting consultant.',
-        id: 'Menulis 418 tes otomatis dan 266 test case UAT untuk 22 menu, dipakai klien dan konsultan akuntansinya.'
-      },
-      {
-        en: 'Wrote the user guide (Word and an in-app Help Center) and a handover document for the next developer.',
-        id: 'Menulis panduan pengguna (Word dan Pusat Bantuan di aplikasi) serta dokumen serah terima untuk developer berikutnya.'
+        en: 'Built tax invoices that export straight to Coretax.',
+        id: 'Membuat faktur pajak yang langsung bisa diekspor ke Coretax.'
       }
     ],
     stack: ['Laravel', 'SQL Server', 'Alpine.js', 'Tailwind CSS'],
@@ -89,25 +81,21 @@ export const featuredProjects = [
     client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
     period: { en: 'Aug to Nov 2026', id: 'Agu sampai Nov 2026' },
     summary: {
-      en: 'Web back office built on the client\'s live SQL Server database for stock, warehouses, and stock opname results.',
-      id: 'Back office web di atas database SQL Server klien yang sedang berjalan, untuk stok, gudang, dan hasil stock opname.'
+      en: 'Stock back office running on the client\'s live database.',
+      id: 'Back office stok yang berjalan di atas database klien yang sedang dipakai.'
     },
     points: [
       {
-        en: 'Built 16 menus from scratch: dashboard, stock, sales and purchase recaps, returns, stock mutation, warehouse transfer, adjustments, users, and activity log.',
-        id: 'Membangun 16 menu dari awal: dashboard, rekap stok, penjualan, dan pembelian, retur, mutasi stok, pindah gudang, penyesuaian, pengguna, dan log aktivitas.'
+        en: 'Built 16 menus: dashboard, stock recaps, returns, warehouse transfers, and adjustments.',
+        id: 'Membangun 16 menu: dashboard, rekap stok, retur, pindah gudang, dan penyesuaian stok.'
       },
       {
-        en: 'Wrote back to the client\'s live database through 3 guarded posting flows (opname, adjustment, transfer) without breaking their desktop app.',
-        id: 'Menulis ke database klien yang sedang berjalan lewat 3 alur posting yang dijaga (opname, penyesuaian, pindah gudang) tanpa mengganggu aplikasi desktop mereka.'
+        en: 'Connected to the client\'s desktop system without disrupting daily operations.',
+        id: 'Tersambung ke sistem desktop klien tanpa mengganggu operasional harian.'
       },
       {
-        en: 'Built opname review: check results, recount, and post stock adjustments, covered by 553 automated tests.',
-        id: 'Membangun review opname: cek hasil, hitung ulang, dan posting penyesuaian stok, dijaga 553 tes otomatis.'
-      },
-      {
-        en: 'Merged Inventory and Accounting into one app with a shared login, user management, and report downloads (1,000+ automated tests in one suite).',
-        id: 'Menggabungkan Inventori dan Akuntansi jadi satu aplikasi dengan login, manajemen pengguna, dan unduhan laporan bersama (1.000+ tes dalam satu suite).'
+        en: 'Merged inventory and accounting into one app with a single login.',
+        id: 'Menggabungkan inventori dan akuntansi jadi satu aplikasi dengan satu login.'
       }
     ],
     stack: ['Laravel', 'SQL Server', 'Alpine.js', 'Tailwind CSS'],
@@ -120,17 +108,17 @@ export const featuredProjects = [
     client: { en: 'Motorcycle parts retailer', id: 'Toko suku cadang motor' },
     period: { en: 'Aug to Nov 2026', id: 'Agu sampai Nov 2026' },
     summary: {
-      en: 'Phone app (PWA) for warehouse staff to count stock by scanning barcodes.',
-      id: 'Aplikasi HP (PWA) untuk petugas gudang menghitung stok dengan scan barcode.'
+      en: 'Phone app for warehouse staff to count stock by scanning barcodes.',
+      id: 'Aplikasi HP untuk petugas gudang menghitung stok dengan scan barcode.'
     },
     points: [
       {
-        en: 'Built 8 mobile screens from scratch: login, opname per warehouse, barcode counting, drafts, opname detail, history, and stock, sales, and purchase recaps.',
-        id: 'Membangun 8 layar HP dari awal: login, opname per gudang, hitung dengan scan barcode, draf, detail opname, riwayat, serta rekap stok, penjualan, dan pembelian.'
+        en: 'Built 8 screens, from barcode counting to stock recaps.',
+        id: 'Membangun 8 layar, dari hitung stok dengan scan barcode sampai rekap stok.'
       },
       {
-        en: 'Counts are saved as drafts and sent to the back office for review, so no count is lost when the browser closes.',
-        id: 'Hitungan tersimpan sebagai draf lalu dikirim ke back office untuk direview, jadi tidak ada hitungan yang hilang saat browser tertutup.'
+        en: 'Saved counts as drafts, so no count is lost.',
+        id: 'Menyimpan hitungan sebagai draf, jadi tidak ada yang hilang.'
       },
       {
         en: 'Added offline mode and push notifications.',
@@ -151,20 +139,20 @@ export const featuredProjects = [
     period: { en: 'Jul to Nov 2026', id: 'Jul sampai Nov 2026' },
     summary: {
       en: 'Back office for customer service, WhatsApp, and promo banners of a grocery delivery app.',
-      id: 'Back office untuk customer service, WhatsApp, dan banner promo aplikasi pesan antar belanja.'
+      id: 'Back office untuk customer service, WhatsApp, dan banner promo aplikasi belanja antar.'
     },
     points: [
       {
-        en: 'Deployed GOWA, a WhatsApp gateway written in Go, and connected it to the back office: OTP, CS chat, and follow-ups through one WhatsApp number.',
-        id: 'Men-deploy GOWA, gateway WhatsApp berbasis Go, dan menyambungkannya ke back office: OTP, chat CS, dan follow-up lewat satu nomor WhatsApp.'
+        en: 'Deployed a WhatsApp gateway (GOWA) for OTP, CS chat, and follow-ups.',
+        id: 'Men-deploy gateway WhatsApp (GOWA) untuk OTP, chat CS, dan follow-up.'
       },
       {
-        en: 'Built Customer Service end to end: support tickets, CS assignment with offline and full-load locks, conversations, internal notes, and real-time chat over WebSocket.',
-        id: 'Membangun Customer Service dari awal sampai akhir: tiket support, pembagian CS dengan kunci offline dan penuh, percakapan, catatan internal, dan chat real-time lewat WebSocket.'
+        en: 'Built Customer Service: support tickets, CS assignment, and real-time chat.',
+        id: 'Membangun Customer Service: tiket support, pembagian CS, dan chat real-time.'
       },
       {
-        en: 'Built Banner Management with placement, rotation, frequency, and display order.',
-        id: 'Membangun Banner Management dengan posisi tampil, rotasi, frekuensi, dan urutan.'
+        en: 'Built Banner Management with rotation, frequency, and display order.',
+        id: 'Membangun Banner Management dengan rotasi, frekuensi, dan urutan tampil.'
       }
     ],
     stack: ['Laravel', 'Livewire', 'Tailwind CSS', 'GOWA'],
@@ -182,21 +170,21 @@ export const featuredProjects = [
     client: { en: 'Grocery retail and delivery', id: 'Ritel dan pesan antar kebutuhan harian' },
     period: { en: 'Jul to Aug 2026', id: 'Jul sampai Agu 2026' },
     summary: {
-      en: 'Flutter app for customers to shop, pay, and track grocery orders.',
+      en: 'Flutter app for customers to shop, pay, and track orders.',
       id: 'Aplikasi Flutter untuk pelanggan belanja, bayar, dan lacak pesanan.'
     },
     points: [
       {
-        en: 'Built most of the app: 19 of its 21 feature modules, from home, shelves, and search to checkout, coupons, and order tracking.',
-        id: 'Membangun hampir seluruh aplikasi: 19 dari 21 modul fitur, dari beranda, rak, dan pencarian sampai checkout, kupon, dan lacak pesanan.'
+        en: 'Built most of the app, from home and search to checkout and order tracking.',
+        id: 'Membangun hampir seluruh aplikasi, dari beranda dan pencarian sampai checkout dan lacak pesanan.'
       },
       {
-        en: 'Built phone number login with WhatsApp OTP, plus guest mode.',
-        id: 'Membangun login nomor HP dengan OTP lewat WhatsApp, plus mode tamu.'
+        en: 'Built phone login with WhatsApp OTP, plus guest mode.',
+        id: 'Membuat login nomor HP dengan OTP WhatsApp, plus mode tamu.'
       },
       {
-        en: 'Built map pin addresses, payment, and live order status, with home banners and promos driven by the back office.',
-        id: 'Membangun alamat dengan pin peta, pembayaran, dan status pesanan, dengan banner beranda dan promo yang diatur dari back office.'
+        en: 'Built map pin addresses, payment, and order status.',
+        id: 'Membuat alamat dengan pin peta, pembayaran, dan status pesanan.'
       }
     ],
     stack: ['Flutter', 'Dart', 'GetX', 'Firebase', 'Google Maps'],

@@ -79,16 +79,16 @@ export const internships = [
     },
     highlights: [
       {
-        en: 'Built 6 apps across 4 client projects in 6 months: 4 back offices, a Flutter customer app, and a stock opname PWA (~980 commits).',
-        id: 'Membangun 6 aplikasi di 4 proyek klien dalam 6 bulan: 4 back office, aplikasi pelanggan Flutter, dan PWA stock opname (~980 commit).'
+        en: 'Built 6 apps across 4 client projects in 6 months: 4 back offices, a Flutter app, and a PWA.',
+        id: 'Membangun 6 aplikasi di 4 proyek klien dalam 6 bulan: 4 back office, aplikasi Flutter, dan PWA.'
       },
       {
-        en: 'Built on top of a client\'s live SQL Server database without breaking their existing desktop system.',
-        id: 'Membangun di atas database SQL Server klien yang sedang berjalan tanpa mengganggu sistem desktop mereka.'
+        en: 'Connected new apps to a client\'s live database without disrupting their desktop system.',
+        id: 'Menyambungkan aplikasi baru ke database klien yang sedang dipakai tanpa mengganggu sistem desktop mereka.'
       },
       {
-        en: 'Wrote 1,300+ automated tests, 266 UAT test cases, and 2 user guides.',
-        id: 'Menulis 1.300+ tes otomatis, 266 test case UAT, dan 2 panduan pengguna.'
+        en: 'Tested with automated tests and UAT with clients, and wrote user guides.',
+        id: 'Menguji dengan tes otomatis dan UAT bersama klien, serta menulis panduan pengguna.'
       }
     ],
     projects: ['tulus-bahagia', 'varia-accounting', 'varia-inventory', 'varia-stock-opname', 'xymart-back-office', 'xymart-customer-app'],

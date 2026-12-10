@@ -23,8 +23,8 @@ export const profile = {
       id: 'Mahasiswa Sistem Informasi yang tertarik pada **data analytics dan fullstack development**, dengan pengalaman langsung di sistem basis data, pengembangan aplikasi, dan analisis proses bisnis.'
     },
     {
-      en: 'During my internship at **PT. ORDO Teknologi Karya** I built back office, accounting, inventory, and mobile apps across four client projects: six apps in six months.',
-      id: 'Selama magang di **PT. ORDO Teknologi Karya** saya membangun fitur back office, akuntansi, inventori, dan aplikasi mobile di empat proyek klien: enam aplikasi dalam enam bulan.'
+      en: 'During my internship at **PT. ORDO Teknologi Karya** I built back office, accounting, inventory, and mobile apps for four client projects.',
+      id: 'Selama magang di **PT. ORDO Teknologi Karya** saya membangun fitur back office, akuntansi, inventori, dan aplikasi mobile untuk empat proyek klien.'
     },
     {
       en: 'Through campus organizations and committees I sharpened my **communication, teamwork, and problem solving**.',
