@@ -123,6 +123,7 @@ alter table public.site_settings add column if not exists cv_url text;
 
 -- ---------- Tampil / sembunyi untuk organisasi, kepanitiaan, publikasi, blog ----------
 alter table public.activities add column if not exists published boolean not null default true;
+alter table public.activities add column if not exists certificate text;
 alter table public.writings add column if not exists published boolean not null default true;
 
 drop policy if exists "read activities" on public.activities;

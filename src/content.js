@@ -93,7 +93,12 @@ export function projectFromRow(r) {
   }
 }
 
-const activityFromRow = (r) => ({ name: bi(r.name_en, r.name_id), role: bi(r.role_en, r.role_id), image: r.image })
+const activityFromRow = (r) => ({
+  name: bi(r.name_en, r.name_id),
+  role: bi(r.role_en, r.role_id),
+  image: r.image,
+  certificate: safeUrl(r.certificate)
+})
 
 const publicationFromRow = (r) => ({
   type: bi(r.type_en, r.type_id),
@@ -225,7 +230,14 @@ export function localRows() {
 }
 
 function activityRow(a) {
-  return { name_en: en(a.name), name_id: id(a.name), role_en: en(a.role), role_id: id(a.role), image: a.image }
+  return {
+    name_en: en(a.name),
+    name_id: id(a.name),
+    role_en: en(a.role),
+    role_id: id(a.role),
+    image: a.image,
+    certificate: a.certificate || null
+  }
 }
 
 // ---------- Pengaturan situs (kolom `extra` di site_settings) ----------

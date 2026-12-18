@@ -55,6 +55,10 @@ function selectTab(key) {
           <div class="body">
             <h3 class="name">{{ tr(item.name) }}</h3>
             <p class="role">{{ tr(item.role) }}</p>
+            <a v-if="item.certificate" class="cert" :href="item.certificate" target="_blank" rel="noopener noreferrer">
+              <AppIcon name="award" :size="15" />
+              {{ t('exp.certificate') }}
+            </a>
           </div>
         </article>
       </div>
@@ -142,6 +146,20 @@ function selectTab(key) {
   margin-top: 4px;
   font-size: 0.84rem;
   font-weight: 500;
+  color: var(--accent);
+}
+
+.cert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.cert:hover {
   color: var(--accent);
 }
 

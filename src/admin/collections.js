@@ -92,6 +92,7 @@ export const collections = [
       { key: 'name', type: 'bi', label: 'Nama organisasi', required: true },
       { key: 'role', type: 'bi', label: 'Peran' },
       { key: 'image', type: 'image', label: 'Foto' },
+      { key: 'certificate', type: 'image', label: 'Sertifikat (opsional, tombol muncul kalau diisi)' },
       published
     ]
   },
@@ -109,6 +110,7 @@ export const collections = [
       { key: 'name', type: 'bi', label: 'Nama kegiatan', required: true },
       { key: 'role', type: 'bi', label: 'Peran' },
       { key: 'image', type: 'image', label: 'Foto' },
+      { key: 'certificate', type: 'image', label: 'Sertifikat (opsional, tombol muncul kalau diisi)' },
       published
     ]
   },
