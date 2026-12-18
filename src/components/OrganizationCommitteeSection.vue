@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { content } from '../content'
 import { t, tr } from '../i18n'
+import { openLightbox } from '../lightbox'
 
 // tab yang semua itemnya disembunyikan tidak ditampilkan
 const tabs = computed(() =>
@@ -55,10 +56,15 @@ function selectTab(key) {
           <div class="body">
             <h3 class="name">{{ tr(item.name) }}</h3>
             <p class="role">{{ tr(item.role) }}</p>
-            <a v-if="item.certificate" class="cert" :href="item.certificate" target="_blank" rel="noopener noreferrer">
+            <button
+              v-if="item.certificate"
+              type="button"
+              class="cert"
+              @click="openLightbox([{ src: item.certificate, kind: 'desktop' }], 0, tr(item.name))"
+            >
               <AppIcon name="award" :size="15" />
               {{ t('exp.certificate') }}
-            </a>
+            </button>
           </div>
         </article>
       </div>
@@ -154,6 +160,11 @@ function selectTab(key) {
   align-items: center;
   gap: 6px;
   margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: zoom-in;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-2);

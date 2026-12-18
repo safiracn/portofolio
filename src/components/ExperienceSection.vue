@@ -2,6 +2,7 @@
 import AppIcon from './AppIcon.vue'
 import { content } from '../content'
 import { t, tr } from '../i18n'
+import { openLightbox } from '../lightbox'
 
 const projectTitle = (id) => tr(content.featuredProjects.find((p) => p.id === id)?.title) || id
 
@@ -46,10 +47,15 @@ function go(id) {
               </a>
             </div>
           </div>
-          <a v-if="job.certificate" class="btn btn-outline" :href="job.certificate" target="_blank" rel="noopener noreferrer">
+          <button
+            v-if="job.certificate"
+            type="button"
+            class="btn btn-outline"
+            @click="openLightbox([{ src: job.certificate, kind: 'desktop' }], 0, job.company)"
+          >
             <AppIcon name="award" :size="16" />
             {{ t('exp.certificate') }}
-          </a>
+          </button>
         </footer>
       </article>
     </div>
